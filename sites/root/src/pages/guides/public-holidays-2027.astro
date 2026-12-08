@@ -1,0 +1,161 @@
+---
+import Guide from "./_Guide.astro";
+import { toGregorian, hijriMonthLength } from "@bt/tools/hijri";
+import { SITES } from "@bt/ui/sites";
+
+const YEAR = 2027;
+const DAY = 86_400_000;
+const d = (m: number, day: number) => new Date(Date.UTC(YEAR, m - 1, day));
+const plus = (x: Date, n: number) => new Date(x.getTime() + n * DAY);
+/** The nth given weekday (0 = Sunday) of a month. */
+const nth = (m: number, weekday: number, n: number) => {
+  const first = d(m, 1);
+  return d(m, 1 + ((weekday - first.getUTCDay() + 7) % 7) + 7 * (n - 1));
+};
+/** Easter Sunday (Gregorian computus). */
+const easter = (y: number) => {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), gg = Math.floor((b - f + 1) / 3), h = (19 * a + b - dd - gg + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return d(month, day);
+};
+const fmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+const wd = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
+const hj = (y: number, m: number, day: number) => toGregorian({ year: y, month: m, day });
+const range = (a: Date, n: number) => (n === 1 ? fmt.format(a) : `${fmt.format(a)} to ${fmt.format(plus(a, n - 1))}`);
+
+type Row = { date: Date; days?: number; name: string; note?: string };
+// Mexico: Ley Federal del Trabajo, article 74 (fractions I to VIII), plus federal election day (fraction IX).
+const mx: Row[] = [
+  { date: d(1, 1), name: "New Year's Day" },
+  { date: nth(2, 1, 1), name: "Constitution Day (5 February)", note: "First Monday of February" },
+  { date: nth(3, 1, 3), name: "Benito Juárez's birthday (21 March)", note: "Third Monday of March" },
+  { date: d(5, 1), name: "Labour Day" },
+  { date: d(6, 6), name: "Federal election day", note: "Election years only" },
+  { date: d(9, 16), name: "Independence Day" },
+  { date: nth(11, 1, 3), name: "Revolution Day (20 November)", note: "Third Monday of November" },
+  { date: d(12, 25), name: "Christmas Day" },
+];
+// Brazil: national holidays by federal law. Carnival and Corpus Christi are optional days (pontos facultativos).
+const e = easter(YEAR);
+const br: Row[] = [
+  { date: d(1, 1), name: "New Year's Day (Confraternização Universal)" },
+  { date: plus(e, -48), days: 2, name: "Carnival", note: "Optional day, not a national holiday" },
+  { date: plus(e, -2), name: "Good Friday (Paixão de Cristo)" },
+  { date: d(4, 21), name: "Tiradentes" },
+  { date: d(5, 1), name: "Labour Day" },
+  { date: plus(e, 60), name: "Corpus Christi", note: "Optional day, not a national holiday" },
+  { date: d(9, 7), name: "Independence Day" },
+  { date: d(10, 12), name: "Our Lady of Aparecida" },
+  { date: d(11, 2), name: "All Souls' Day (Finados)" },
+  { date: d(11, 15), name: "Proclamation of the Republic" },
+  { date: d(11, 20), name: "Black Consciousness Day" },
+  { date: d(12, 25), name: "Christmas Day" },
+];
+// Saudi Arabia, private sector: Founding Day, both Eids (4 days each) and National Day.
+const sa: Row[] = [
+  { date: d(2, 22), name: "Founding Day" },
+  { date: plus(hj(1448, 9, 29), 1), days: 4, name: "Eid al-Fitr", note: "From the day after 29 Ramadan" },
+  { date: hj(1448, 12, 9), days: 4, name: "Eid al-Adha", note: "From the Day of Arafah" },
+  { date: d(9, 23), name: "National Day" },
+];
+// UAE, public and private sectors: Cabinet Resolution No. 27 of 2024.
+const ram30 = hijriMonthLength(1448, 9) === 30;
+const ae: Row[] = [
+  { date: d(1, 1), name: "New Year's Day" },
+  { date: ram30 ? hj(1448, 9, 30) : hj(1448, 10, 1), days: ram30 ? 4 : 3, name: "Eid al-Fitr", note: "Plus 30 Ramadan if the month has 30 days" },
+  { date: hj(1448, 12, 9), name: "Day of Arafah" },
+  { date: hj(1448, 12, 10), days: 3, name: "Eid al-Adha" },
+  { date: hj(1449, 1, 1), name: "Islamic New Year 1449" },
+  { date: hj(1449, 3, 12), name: "Prophet's Birthday" },
+  { date: d(12, 2), days: 2, name: "National Day (Eid Al Etihad)" },
+];
+/** Holidays (by day) that fall on a working day, for a given weekend. */
+const onWorkdays = (rows: Row[], weekend: number[], skip = (r: Row) => false) =>
+  rows.filter((r) => !skip(r)).reduce((n, r) => n + Array.from({ length: r.days ?? 1 }, (_, i) => plus(r.date, i)).filter((x) => !weekend.includes(x.getUTCDay())).length, 0);
+const mxWork = onWorkdays(mx, [0, 6]);
+const brWork = onWorkdays(br, [0, 6], (r) => !!r.note);
+const brNational = br.filter((r) => !r.note).length;
+const aeWork = onWorkdays(ae, [0, 6]);
+const tables = [
+  { id: "mexico", title: "Mexico", rows: mx },
+  { id: "brazil", title: "Brazil", rows: br },
+  { id: "saudi-arabia", title: "Saudi Arabia", rows: sa },
+  { id: "uae", title: "UAE", rows: ae },
+];
+const L = {
+  diff: { href: SITES.ar.url + "/en/alfarq-bayna-tarikhayn/", label: "Days between two dates" },
+  vac: { href: SITES.es.url + "/en/calculadora-vacaciones/", label: "Mexico holiday entitlement calculator" },
+  fer: { href: SITES.pt.url + "/en/calculadora-ferias/", label: "Brazil holiday pay calculator" },
+  eid: { href: "/guides/eid-2027-holidays-saudi-arabia-uae/", label: "Eid 2027 holidays" },
+};
+const faqs = [
+  {
+    q: "How many public holidays does Mexico have in 2027?",
+    a: `Eight days of obligatory rest: the seven in article 74 of the Federal Labour Law, plus federal election day on 6 June 2027. ${mxWork} of them fall on a weekday. Easter week (Semana Santa) and 12 December are not obligatory rest days, though many employers give them.`,
+    links: [L.vac],
+  },
+  {
+    q: "Is Carnival a holiday in Brazil?",
+    a: `Not nationally. Carnival (${range(plus(e, -48), 2)} in 2027) and Corpus Christi are optional days (pontos facultativos) for federal offices. In private companies it depends on state or city law, the collective agreement or the employer. Brazil has ${brNational} national holidays in 2027.`,
+    links: [L.fer],
+  },
+  {
+    q: "What happens if a holiday falls on a weekend?",
+    a: "In Mexico and Brazil the holiday is not moved. In Saudi Arabia the worker gets an equivalent day before or after the holiday. In the UAE, a holiday on a Saturday or Sunday is not moved to a working day.",
+  },
+  {
+    q: "How much am I paid if I work on a public holiday?",
+    a: "Mexico: the normal wage plus double, so triple pay (article 75). Brazil: double pay, unless the employer gives another day off. Saudi Arabia: paid as overtime. UAE: another day off, or the wage plus at least 50% of the basic wage.",
+  },
+  {
+    q: "Are the Islamic holiday dates final?",
+    a: "No. The Eid, Arafah, Islamic New Year and Prophet's Birthday dates here come from the Umm al-Qura calendar and are confirmed by moon sighting, so each can move by a day.",
+    links: [L.eid],
+  },
+];
+---
+<Guide
+  title="Public holidays 2027: Mexico, Brazil, Saudi Arabia and the UAE"
+  description="Every national public holiday in 2027 in Mexico, Brazil, Saudi Arabia and the UAE, with the day of the week, the long weekends and the pay for working on one."
+  heading="Public holidays 2027 in Mexico, Brazil, Saudi Arabia and the UAE"
+  lead={`In 2027 Mexico has 8 days of obligatory rest (${mxWork} on weekdays), Brazil ${brNational} national holidays (${brWork} on weekdays), Saudi Arabia's private sector 10 days off around four occasions, and the UAE ${ae.reduce((n, r) => n + (r.days ?? 1), 0)} days (${aeWork} on weekdays). Dates of Islamic holidays are expected dates from the Umm al-Qura calendar.`}
+  updated="Last checked: December 2026"
+  {faqs}
+  sources={[
+    { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Mexico: Ley Federal del Trabajo, articles 74 and 75" },
+    { href: "https://www.planalto.gov.br/ccivil_03/leis/l0662.htm", label: "Brazil: Law 662/1949 (national holidays), with Laws 6.802/1980, 9.093/1995 and 14.759/2023" },
+    { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Brazil: Law 605/1949, article 9 (work on holidays)" },
+    { href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "Saudi Arabia: Ministry of Human Resources, holidays under the Labour Law" },
+    { href: "https://www.hrsd.gov.sa/sites/default/files/2023-02/E131235.pdf", label: "Saudi Arabia: Labour Law Implementing Regulations amendment (National Day and Founding Day)" },
+    { href: "https://uaelegislation.gov.ae/en/legislations/2595/download", label: "UAE: Cabinet Resolution No. 27 of 2024 on public holidays" },
+  ]}
+>
+  {tables.map((t) => (
+    <>
+      <h2 id={t.id}>{t.title}</h2>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Date</th><th>Day</th><th>Holiday</th></tr></thead>
+          <tbody>
+            {t.rows.map((r) => (
+              <tr>
+                <td>{range(r.date, r.days ?? 1)}</td>
+                <td>{r.days && r.days > 1 ? `${wd.format(r.date)} to ${wd.format(plus(r.date, r.days - 1))}` : wd.format(r.date)}</td>
+                <td>{r.name}{r.note && <span class="text-muted"> · {r.note}</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {t.id === "mexico" && <p>Three of the holidays always fall on a Monday, which makes three long weekends. Federal election day only counts in election years; 2027 has federal and local elections on 6 June, a Sunday. Many employers also close on 12 December and during Easter week, but the law doesn't require it.</p>}
+      {t.id === "brazil" && <p>States and cities add their own holidays, such as 9 July in São Paulo state or 20 January in Rio de Janeiro city, so check the local calendar too. Carnival and Corpus Christi are optional days set by the federal government each year; most banks close, and private employers decide.</p>}
+      {t.id === "saudi-arabia" && <p>These are the private-sector holidays under the Labour Law. If a holiday falls on the weekly rest day, the worker gets an equivalent day before or after; if National Day or Founding Day falls during an Eid holiday, there is no extra day. Government employees have longer Eid breaks.</p>}
+      {t.id === "uae" && <p>One list applies to both the public and private sectors. The Cabinet can move most holidays to the start or end of the week to make a long weekend, but not the Eids, and not a holiday that falls on a Saturday or Sunday. In 2027 the Islamic New Year and the Prophet's Birthday are both expected on weekends.</p>}
+    </>
+  ))}
+
+  <h2>Planning around the holidays</h2>
+  <p>To count the working days between two dates, use the <a class="text-link underline" href={L.diff.href}>days between two dates calculator</a>, then take off the holidays above that fall on a working day. The Eid dates and rules are covered in more detail in the <a class="text-link underline" href={L.eid.href}>Eid 2027 holidays guide</a>.</p>
+</Guide>

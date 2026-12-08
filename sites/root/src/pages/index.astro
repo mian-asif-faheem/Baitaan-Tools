@@ -1,4 +1,5 @@
 ---
+import { GUIDES } from "../guides";
 import Hero from "@bt/ui/Hero.astro";
 import Icon from "@bt/ui/Icon.astro";
 import { arrowLeft, arrowRight, arrowUpRight, bookOpen, calendarBlank, checkCircle, lockSimple } from "@bt/ui/icons";
@@ -412,9 +413,9 @@ const faqs = [
         <p>The rules compared across countries, with worked examples. <a class="text-link underline" href="/guides/">All guides</a></p>
       </div>
       <ul class="bt-all__guides">
-        <li><a href="/guides/severance-pay-mexico-brazil-gulf/"><span class="bt-all__name">Severance pay in Mexico, Brazil, Saudi Arabia and the UAE</span><span class="bt-all__line">What you are owed when you resign or are dismissed, worked out for five years in each country.</span></a></li>
-        <li><a href="/guides/year-end-bonus-aguinaldo-13th-salary/"><span class="bt-all__name">Year-end bonus 2026: aguinaldo and 13th salary</span><span class="bt-all__line">How much, the 2026 deadlines, and how each is taxed.</span></a></li>
-        <li><a href="/guides/hijri-calendar-1448/"><span class="bt-all__name">Hijri calendar 1448 AH</span><span class="bt-all__line">The Gregorian dates of every Hijri month, Ramadan and both Eids.</span></a></li>
+        {GUIDES.map((g) => (
+          <li><a href={g.href}><span class="bt-all__name">{g.title}</span><span class="bt-all__line">{g.text}</span></a></li>
+        ))}
       </ul>
     </section>
 

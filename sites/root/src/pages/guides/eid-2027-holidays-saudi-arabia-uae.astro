@@ -1,0 +1,116 @@
+---
+import Guide from "./_Guide.astro";
+import { toGregorian, hijriMonthLength } from "@bt/tools/hijri";
+import { SITES } from "@bt/ui/sites";
+
+// Dates from the Umm al-Qura calendar (same code as the Eid countdowns).
+const Y = 1448;
+const DAY = 86_400_000;
+const long = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const dm = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const g = (m: number, d: number) => toGregorian({ year: Y, month: m, day: d });
+const D = (d: Date) => long.format(d).replace(",", "");
+const plus = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+const range = (a: Date, n: number) => `${dm.format(a)} to ${dm.format(plus(a, n - 1))}`;
+
+const ramadanDays = hijriMonthLength(Y, 9);
+const fitr = g(10, 1);
+const arafah = g(12, 9);
+const adha = g(12, 10);
+// Saudi private sector: 4 days from the day after 29 Ramadan, and 4 days from the Day of Arafah.
+const saFitrStart = plus(g(9, 29), 1);
+// UAE: 1 to 3 Shawwal (plus 30 Ramadan if the month has 30 days); Arafah plus 10 to 12 Dhu al-Hijjah.
+const aeFitrStart = ramadanDays === 30 ? g(9, 30) : fitr;
+const aeFitrDays = ramadanDays === 30 ? 4 : 3;
+
+const L = {
+  fitr: { href: SITES.ar.url + "/en/kam-baqi-ala-eid-alfitr/", label: "Eid al-Fitr countdown" },
+  adha: { href: SITES.ar.url + "/en/kam-baqi-ala-eid-aladha/", label: "Eid al-Adha countdown" },
+  ramadan: { href: "/guides/ramadan-2027-dates-working-hours/", label: "Ramadan 2027 guide" },
+  holidays: { href: "/guides/public-holidays-2027/", label: "All public holidays in 2027" },
+};
+const faqs = [
+  {
+    q: "When is Eid al-Fitr 2027?",
+    a: `${D(fitr)} by the Umm al-Qura calendar, after a Ramadan of ${ramadanDays} days. It is confirmed by the moon sighting on the evening of 29 Ramadan and can be a day later.`,
+    links: [L.fitr],
+  },
+  {
+    q: "When is Eid al-Adha 2027?",
+    a: `${D(adha)}, with the Day of Arafah on ${D(arafah)}. Both depend on the sighting of the Dhu al-Hijjah crescent about ten days earlier.`,
+    links: [L.adha],
+  },
+  {
+    q: "How many days off do private-sector workers get for Eid in Saudi Arabia?",
+    a: "Four days for each Eid. For Eid al-Fitr the holiday starts the day after 29 Ramadan; for Eid al-Adha it starts on the Day of Arafah. Government employees get a longer break set by the Cabinet.",
+  },
+  {
+    q: "What if an Eid holiday falls on my weekly day off?",
+    a: "In Saudi Arabia, the Ministry's guidance is that the worker gets an equivalent day off before or after the holiday. In the UAE, Eid holidays are never moved, and a day that falls on the weekend is not replaced.",
+  },
+  {
+    q: "Do I get paid extra if I work during Eid?",
+    a: "In both countries, work on an official holiday must be compensated. In Saudi Arabia it is treated as overtime. In the UAE the employee gets another day off in exchange, or the day's wage plus at least 50% of the basic wage.",
+  },
+];
+---
+<Guide
+  title="Eid 2027 holidays in Saudi Arabia and the UAE: dates, days off"
+  description={`Eid al-Fitr 2027 is expected on ${dm.format(fitr)} and Eid al-Adha on ${dm.format(adha)}. The private-sector holidays in Saudi Arabia and the UAE, day by day.`}
+  heading="Eid 2027: holidays in Saudi Arabia and the UAE"
+  lead={`Eid al-Fitr 1448 is expected on ${D(fitr)} and Eid al-Adha on ${D(adha)}. Private-sector workers in Saudi Arabia get 4 days off for each Eid; in the UAE the Eid al-Fitr break is 3 days (4 if Ramadan has 30 days) and the Eid al-Adha break, with the Day of Arafah, is 4.`}
+  updated="Last checked: December 2026"
+  {faqs}
+  sources={[
+    { href: "https://www.ummulqura.org.sa/", label: "Umm al-Qura calendar (Saudi Arabia)" },
+    { href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "Saudi Arabia: Ministry of Human Resources, holidays and leave under the Labour Law" },
+    { href: "https://uaelegislation.gov.ae/en/legislations/2595/download", label: "UAE: Cabinet Resolution No. 27 of 2024 on public holidays" },
+  ]}
+>
+  <h2>Expected dates</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Occasion</th><th>Hijri date</th><th>Expected date</th></tr></thead>
+      <tbody>
+        <tr><td>Eid al-Fitr</td><td>1 Shawwal 1448</td><td>{D(fitr)}</td></tr>
+        <tr><td>Day of Arafah</td><td>9 Dhu al-Hijjah 1448</td><td>{D(arafah)}</td></tr>
+        <tr><td>Eid al-Adha</td><td>10 Dhu al-Hijjah 1448</td><td>{D(adha)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>These are Umm al-Qura dates. Each Eid is confirmed by the sighting of the new moon, so the official day can be one day later; Saudi Arabia's Supreme Court and the UAE's moon-sighting committee announce it on the evening of the 29th.</p>
+  <p>
+    <a class="text-link underline" href={L.fitr.href}>Eid al-Fitr countdown</a> ·
+    <a class="text-link underline" href={L.adha.href}>Eid al-Adha countdown</a>
+  </p>
+
+  <h2>Saudi Arabia: private sector</h2>
+  <p>The Labour Law gives private-sector and non-profit workers <strong>4 days off for each Eid</strong>, and the Ministry of Human Resources confirms the dates a few weeks before.</p>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>Eid al-Fitr:</strong> from the day after 29 Ramadan, so expected {range(saFitrStart, 4)}.</li>
+    <li><strong>Eid al-Adha:</strong> from the Day of Arafah, so expected {range(arafah, 4)}.</li>
+  </ul>
+  <p>If the holiday overlaps the worker's weekly rest day, the Ministry's guidance is that an equivalent day is given before or after it. If it falls during annual leave, the leave is extended by the holiday days. Government employees follow a separate, longer Eid break set by the Cabinet.</p>
+
+  <h2>UAE: public and private sector</h2>
+  <p>Since 2025, one list of public holidays applies to both sectors (Cabinet Resolution No. 27 of 2024).</p>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>Eid al-Fitr:</strong> 1 to 3 Shawwal, plus 30 Ramadan if the month completes 30 days. Expected {range(aeFitrStart, aeFitrDays)} ({aeFitrDays} days); if Ramadan runs to 30 days, the break grows to 4 days.</li>
+    <li><strong>Day of Arafah and Eid al-Adha:</strong> 9 to 12 Dhu al-Hijjah, expected {range(arafah, 4)} (4 days).</li>
+  </ul>
+  <p>The Cabinet can move most public holidays to the start or end of the week, but never the Eid holidays, and a holiday that falls on a Saturday or Sunday is not moved to a working day.</p>
+
+  <h2>Side by side</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th></th><th>Saudi Arabia (private sector)</th><th>UAE (all sectors)</th></tr></thead>
+      <tbody>
+        <tr><td>Eid al-Fitr</td><td>4 days, from the day after 29 Ramadan</td><td>3 days (4 if Ramadan has 30 days)</td></tr>
+        <tr><td>Eid al-Adha</td><td>4 days, from the Day of Arafah</td><td>4 days, Arafah to 12 Dhu al-Hijjah</td></tr>
+        <tr><td>Holiday on a day off</td><td>An equivalent day before or after</td><td>Not replaced</td></tr>
+        <tr><td>Work during Eid</td><td>Paid as overtime</td><td>Another day off, or the wage plus 50% of basic</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Before Eid al-Fitr comes Ramadan, with shorter working days in both countries: see the <a class="text-link underline" href={L.ramadan.href}>Ramadan 2027 guide</a>. National days and the other holidays are in <a class="text-link underline" href={L.holidays.href}>public holidays 2027</a>.</p>
+</Guide>

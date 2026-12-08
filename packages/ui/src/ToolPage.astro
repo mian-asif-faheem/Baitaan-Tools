@@ -10,6 +10,7 @@ import Icon from "./Icon.astro";
 import * as I from "./icons";
 import { shell } from "./shell";
 import AdSlot from "./AdSlot.astro";
+import { relatedGuides, relatedLabel } from "./related-guides";
 
 interface Props {
   heading: string;
@@ -82,6 +83,7 @@ const ld = {
       : []),
   ],
 };
+const related = relatedGuides(here);
 const crumb = nav.find((n) => n.href === here)?.label;
 const others = nav.filter((n) => n.href !== here);
 ---
@@ -120,6 +122,18 @@ const others = nav.filter((n) => n.href !== here);
       <article class="bt-guide pt-2">
         <Fragment set:html={guide} />
       </article>
+
+      {related.length > 0 && (
+        <section class="bt-sources mt-4 max-w-[60ch]">
+          <h2 class="m-0 text-base font-semibold">{relatedLabel(bt?.lang, related.length)}</h2>
+          {related.map((g) => (
+            <a href={g.href} lang="en" dir="ltr">
+              <Icon d={I.caretRight} size={16} class="bt-flip flex-none" />
+              <span>{g.title}</span>
+            </a>
+          ))}
+        </section>
+      )}
 
       {sources.length > 0 && (
         <section class="bt-sources mt-4 max-w-[60ch]">

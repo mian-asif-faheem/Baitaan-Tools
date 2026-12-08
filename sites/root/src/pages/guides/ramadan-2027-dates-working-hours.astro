@@ -1,0 +1,111 @@
+---
+import Guide from "./_Guide.astro";
+import { toGregorian, hijriMonthLength } from "@bt/tools/hijri";
+import { SITES } from "@bt/ui/sites";
+
+// All dates from the Umm al-Qura calendar, the same code as the Ramadan countdown.
+const Y = 1448;
+const long = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const short = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+const g = (m: number, d: number) => toGregorian({ year: Y, month: m, day: d });
+const D = (m: number, d: number) => long.format(g(m, d)).replace(",", "");
+const ramadanDays = hijriMonthLength(Y, 9);
+const first = D(9, 1);
+const last = D(9, ramadanDays);
+const eid = D(10, 1);
+const lastTen = short.format(g(9, 21));
+// A worked week: a six-day, eight-hour week in Saudi Arabia, and a five-day week in the UAE.
+const saNormal = 8 * 6, saRamadan = 36;
+const aeNormal = 8 * 5, aeRamadan = (8 - 2) * 5;
+const L = {
+  ram: { href: SITES.ar.url + "/en/kam-baqi-ala-ramadan/", label: "Ramadan countdown" },
+  fitr: { href: SITES.ar.url + "/en/kam-baqi-ala-eid-alfitr/", label: "Eid al-Fitr countdown" },
+  zakat: { href: SITES.ar.url + "/en/hasibat-azzakat/", label: "Zakat calculator" },
+  hijri: { href: SITES.ar.url + "/en/tahweel-altareekh/", label: "Hijri date converter" },
+  eidGuide: { href: "/guides/eid-2027-holidays-saudi-arabia-uae/", label: "Eid 2027 holidays" },
+};
+const faqs = [
+  {
+    q: "When does Ramadan 2027 start?",
+    a: `On ${first}, according to the Umm al-Qura calendar used in Saudi Arabia. The first fast is that day; the first tarawih prayer is the evening before. If the crescent is not seen on the evening of 29 Sha'ban, Ramadan starts a day later.`,
+    links: [L.ram],
+  },
+  {
+    q: "How many days is Ramadan 1448?",
+    a: `${ramadanDays} days in the Umm al-Qura calendar, ending on ${last}, so Eid al-Fitr is ${eid}. A lunar month has 29 or 30 days; the official end is announced after the moon sighting on the evening of 29 Ramadan.`,
+    links: [L.fitr],
+  },
+  {
+    q: "Do non-Muslims get reduced hours in Ramadan?",
+    a: "In the UAE, yes: the two-hour reduction applies to every private-sector employee, whatever their religion. In Saudi Arabia the Labour Law reduces hours for Muslim workers only, although many employers apply the shorter day to everyone.",
+  },
+  {
+    q: "Is my salary lower because I work fewer hours in Ramadan?",
+    a: "No. In both countries the shorter Ramadan day is paid at the full normal wage. Hours worked beyond the reduced limit count as overtime.",
+  },
+  {
+    q: "When should I pay zakat?",
+    a: "Zakat on savings is due once a full lunar year has passed with your wealth above the nisab, and many people choose Ramadan to pay it. Zakat al-fitr is separate: a small fixed amount per person, paid before the Eid prayer.",
+    links: [L.zakat],
+  },
+];
+---
+<Guide
+  title="Ramadan 2027: dates and working hours in Saudi Arabia and UAE"
+  description={`Ramadan 1448 starts on ${short.format(g(9, 1))} 2027. The Umm al-Qura dates, the last ten nights, Eid al-Fitr, and the Ramadan working hours in Saudi Arabia and the UAE.`}
+  heading="Ramadan 2027: dates and working hours in Saudi Arabia and the UAE"
+  lead={`Ramadan 1448 begins on ${first} and, by the Umm al-Qura calendar, lasts ${ramadanDays} days, so Eid al-Fitr falls on ${eid}. During the month, Muslim workers in Saudi Arabia work at most 6 hours a day, and every private-sector employee in the UAE works 2 hours less each day, for the same pay.`}
+  updated="Last checked: December 2026"
+  {faqs}
+  sources={[
+    { href: "https://www.ummulqura.org.sa/", label: "Umm al-Qura calendar (Saudi Arabia)" },
+    { href: "https://hrsd.gov.sa/en/knowledge-centre/articles/312", label: "Saudi Arabia: Ministry of Human Resources, working hours under Labour Law article 98" },
+    { href: "https://mohre.gov.ae/en/media-center/news/12/2/2026/reduction-of-working-hours-for-private-sector-employees-by-two-hours-daily-during-the-holy-month-of", label: "UAE: Ministry of Human Resources and Emiratisation, Ramadan working hours circular (February 2026)" },
+  ]}
+>
+  <h2>Key dates of Ramadan 1448</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Day</th><th>Date (Umm al-Qura)</th></tr></thead>
+      <tbody>
+        <tr><td>First tarawih prayer</td><td>The evening of {long.format(new Date(g(9, 1).getTime() - 86400000)).replace(",", "")}</td></tr>
+        <tr><td>1 Ramadan, first fast</td><td>{first}</td></tr>
+        <tr><td>Last ten nights begin (21 Ramadan)</td><td>The night before {lastTen}</td></tr>
+        <tr><td>Last fast ({ramadanDays} Ramadan)</td><td>{last}</td></tr>
+        <tr><td>Eid al-Fitr (1 Shawwal)</td><td>{eid}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Umm al-Qura is the calculated calendar Saudi Arabia uses for official dates. The start and end of Ramadan are still confirmed by sighting the crescent moon on the evening of the 29th, so the observed dates can be one day later. The UAE announces its own sighting, which usually matches Saudi Arabia but not always.</p>
+  <p>
+    <a class="text-link underline" href={L.ram.href}>Ramadan countdown</a> ·
+    <a class="text-link underline" href={L.hijri.href}>Hijri date converter</a>
+  </p>
+
+  <h2>Working hours in Saudi Arabia</h2>
+  <p>Article 98 of the Saudi Labour Law sets the normal limit at 8 hours a day or 48 hours a week. In Ramadan, the actual working hours of <strong>Muslim workers</strong> must not exceed <strong>6 hours a day or 36 hours a week</strong>. The rule is in the law itself, so it applies every year without a new announcement.</p>
+  <p>The reduction doesn't cover non-Muslim workers, though many companies give everyone the same shorter day. Government offices follow hours set separately by the Ministry each year, usually a short day of about five hours.</p>
+  <p><strong>Example:</strong> someone who normally works 8 hours, six days a week ({saNormal} hours) works at most {saRamadan} hours in a Ramadan week, {saNormal - saRamadan} hours less, for the same monthly wage. Any hour beyond 6 in a day is overtime and must be paid as overtime.</p>
+
+  <h2>Working hours in the UAE</h2>
+  <p>Under the UAE's employment law, normal working hours in the private sector are <strong>reduced by 2 hours a day</strong> during Ramadan. The Ministry of Human Resources and Emiratisation confirms this each year in a circular; in 2026 it was issued on 12 February, a week before Ramadan. Unlike in Saudi Arabia, the reduction applies to <strong>all employees, whatever their religion</strong>, and the wage stays the same.</p>
+  <p>Companies may also use flexible or remote working within the shorter day. Employers in the DIFC and ADGM free zones follow their own employment laws, which don't include the same rule, though many apply it anyway.</p>
+  <p><strong>Example:</strong> an 8-hour day becomes 6 hours. On a five-day week that is {aeRamadan} hours instead of {aeNormal}. Hours worked beyond the reduced day count as overtime.</p>
+
+  <h2>Side by side</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th></th><th>Saudi Arabia</th><th>UAE</th></tr></thead>
+      <tbody>
+        <tr><td>Ramadan limit</td><td>6 hours a day or 36 a week</td><td>Normal hours minus 2 a day</td></tr>
+        <tr><td>Who it covers</td><td>Muslim workers</td><td>All private-sector employees</td></tr>
+        <tr><td>Where the rule comes from</td><td>Labour Law, article 98</td><td>Employment law, confirmed each year by MoHRE</td></tr>
+        <tr><td>Pay</td><td>Unchanged</td><td>Unchanged</td></tr>
+        <tr><td>Extra hours</td><td>Overtime</td><td>Overtime</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>After Ramadan</h2>
+  <p>Eid al-Fitr follows the last fast. In Saudi Arabia private-sector workers get 4 days off; in the UAE the holiday is 1 to 3 Shawwal, plus 30 Ramadan if the month runs to 30 days. The dates and rules for both Eids are in the <a class="text-link underline" href={L.eidGuide.href}>Eid 2027 holidays guide</a>.</p>
+</Guide>

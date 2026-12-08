@@ -1,12 +1,8 @@
 ---
 import Layout from "../../components/Layout.astro";
-const guides = [
-  { href: "/guides/severance-pay-mexico-brazil-gulf/", title: "Severance pay in Mexico, Brazil, Saudi Arabia and the UAE", text: "What you are owed when you resign or are dismissed, with one five-year example worked out under each country's rules." },
-  { href: "/guides/year-end-bonus-aguinaldo-13th-salary/", title: "Year-end bonus 2026: aguinaldo and 13th salary", text: "How much, when it is paid in 2026, how it is taxed, and why the Gulf has no legal year-end bonus." },
-  { href: "/guides/hijri-calendar-1448/", title: "Hijri calendar 1448 AH (Umm al-Qura)", text: "The Gregorian start date and length of every Hijri month, with Ramadan and both Eids." },
-];
+import { GUIDES as guides } from "../../guides";
 ---
-<Layout title="Guides: pay, severance and the Hijri calendar | Baitaan" description="Guides that compare the rules across Mexico, Brazil and the Gulf: severance pay, year-end bonuses and the Hijri calendar, with worked examples.">
+<Layout title="Guides: pay, holidays, Ramadan and the Hijri calendar | Baitaan" description="Guides comparing the rules in Mexico, Brazil, Saudi Arabia and the UAE: severance, year-end bonuses, public holidays, Ramadan, Eid and the Hijri calendar.">
   <article class="space-y-4 leading-relaxed text-ink">
     <h1 class="text-3xl font-bold tracking-tight text-ink">Guides</h1>
     <p class="text-lg">Each guide compares the rules across the countries Baitaan covers, with examples worked out by the same code as the calculators and links to the official sources.</p>
