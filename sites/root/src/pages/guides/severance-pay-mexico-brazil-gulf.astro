@@ -21,13 +21,46 @@ const brl = new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL",
 const sar = new Intl.NumberFormat("en-US", { style: "currency", currency: "SAR", currencyDisplay: "code" });
 const aed = new Intl.NumberFormat("en-US", { style: "currency", currency: "AED", currencyDisplay: "code" });
 const mxLiq = Object.fromEntries(mxFired.liquidacion.map((l) => [l.key, l.amount]));
+const L = {
+  mx: { href: SITES.es.url + "/en/calculadora-finiquito/", label: "Calculate your finiquito and liquidación" },
+  br: { href: SITES.pt.url + "/en/calculadora-rescisao/", label: "Calculate your rescisão" },
+  sa: { href: SITES.ar.url + "/en/nihayat-alkhidma-saudi/", label: "Calculate your Saudi end-of-service award" },
+  ae: { href: SITES.ar.url + "/en/nihayat-alkhidma-uae/", label: "Calculate your UAE gratuity" },
+};
+const faqs = [
+  {
+    q: "Do I get severance pay if I resign?",
+    a: `Yes, in all four countries, and in three of them it is less than on dismissal. In Mexico you still get the finiquito (${mxn.format(mxQuit.total)} in the five-year example); in Brazil you get your final pay but can't withdraw your FGTS and there is no 40% fine; in Saudi Arabia resigning after five years pays a third of the award (${sar.format(saQuit.award)}). Only in the UAE is the amount the same either way (${aed.format(ae.gratuity)}).`,
+    links: [L.mx, L.ae],
+  },
+  {
+    q: "Why is being dismissed worth so much more than resigning in Mexico?",
+    a: `Because dismissal without just cause adds the liquidación on top of the finiquito: three months of integrated salary (${mxn.format(mxLiq.tresMeses)}) plus the seniority premium of 12 days per year (${mxn.format(mxLiq.primaAntiguedad)}). In the example that takes the total from ${mxn.format(mxQuit.total)} to ${mxn.format(mxFired.total)}, about ${Math.round(mxFired.total / mxQuit.total)} times as much.`,
+    links: [L.mx],
+  },
+  {
+    q: "How is the 40% FGTS fine calculated in Brazil?",
+    a: `It is 40% of your whole FGTS balance (every deposit your employers made, plus the returns), not 40% of one month's pay. On dismissal without just cause you can also withdraw the balance itself, so the fine comes on top of the money you take out. In the example the worker's net rescisão is ${brl.format(brFired.net)} before the FGTS withdrawal and fine.`,
+    links: [L.br],
+  },
+  {
+    q: "Does my Saudi end-of-service award use my basic salary or my full pay?",
+    a: `Your actual wage: basic pay plus housing, transport and other fixed allowances. That is why the payslip matters, because an award worked out on basic pay alone would be too low. For five years at SAR 8,000 actual wage the full award is ${sar.format(saFired.fullAward)}; resigning at exactly five years pays a third, ${sar.format(saQuit.award)}.`,
+    links: [L.sa],
+  },
+  {
+    q: "How quickly must severance be paid?",
+    a: "Brazil: within 10 days of the contract ending. Saudi Arabia: within a week, or two weeks if you resigned. UAE: within 14 days. Mexico has no fixed payment day, but you have one year to claim the finiquito and two months to contest a dismissal. If the deadline passes, put the claim in writing and go to the labour authority.",
+  },
+];
 ---
 <Guide
   title="Severance pay in Mexico, Brazil, Saudi Arabia and the UAE (2026) | Baitaan"
   description="What you are owed when you resign or are dismissed in Mexico, Brazil, Saudi Arabia and the UAE, with one five-year example worked out under each country's 2026 rules."
   heading="Severance pay in Mexico, Brazil, Saudi Arabia and the UAE"
   lead="Leave a job after five years and you are owed money in all four countries, but how much depends far more on why the job ended than on where. Being dismissed without cause pays about five times as much as resigning in Mexico and three times as much in Saudi Arabia, and in Brazil it also unlocks your FGTS savings and a 40% fine. In the UAE, the amount is the same whether you resign or are dismissed."
-  updated="Last checked: November 2026"
+  updated="Last checked: December 2026"
+  {faqs}
   sources={[
     { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Mexico: Ley Federal del Trabajo, articles 48, 50, 87, 162" },
     { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "Brazil: CLT (Consolidação das Leis do Trabalho), articles 477 and 487" },

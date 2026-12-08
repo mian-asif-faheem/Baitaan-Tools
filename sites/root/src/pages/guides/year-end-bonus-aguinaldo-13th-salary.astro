@@ -11,13 +11,48 @@ const mx = aguinaldo({ dailySalary: 500, daysWorked: 365 }).fullYearAmount; // M
 const mxHalf = aguinaldo({ dailySalary: 500, daysWorked: 184 }).proportionalAmount; // started 1 July
 const br = decimoTerceiro({ monthlySalary: 3000, monthsWorked: 12 });
 const brHalf = decimoTerceiro({ monthlySalary: 3000, monthsWorked: 6 });
+const L = {
+  ag: { href: SITES.es.url + "/en/calculadora-aguinaldo/", label: "Aguinaldo calculator" },
+  d13: { href: SITES.pt.url + "/en/calculadora-13-salario/", label: "13th salary calculator" },
+  fin: { href: SITES.es.url + "/en/calculadora-finiquito/", label: "Calculate your finiquito" },
+  res: { href: SITES.pt.url + "/en/calculadora-rescisao/", label: "Calculate your rescisão" },
+  sev: { href: "/guides/severance-pay-mexico-brazil-gulf/", label: "Severance pay compared" },
+};
+const faqs = [
+  {
+    q: "How much aguinaldo do I get if I started work during the year?",
+    a: `A proportional share: daily salary × 15 days × days worked ÷ 365. Someone on MXN 15,000 a month (MXN 500 a day) who started on 1 July, 184 days in the year, gets ${mxn.format(mxHalf)}. A full year at the same salary is ${mxn.format(mx)}.`,
+    links: [L.ag],
+  },
+  {
+    q: "Do I pay tax on the aguinaldo?",
+    a: `No ISR on the first 30 UMA, ${mxn.format(exempt)} in 2026. Only the amount above that is added to your month's income for ISR. On a full-year aguinaldo of ${mxn.format(mx)}, ${mxn.format(exempt)} is tax-free.`,
+    links: [L.ag],
+  },
+  {
+    q: "When is the 13th salary paid, and what is taken out of it?",
+    a: `In two instalments: the first half by Monday 30 November 2026, with no deductions, and the second by Friday 18 December 2026 (the 20th is a Sunday). All the INSS and income tax on the whole 13th comes out of the second instalment: on BRL 3,000 a month that is INSS of ${brl.format(br.inss)}, so the second instalment is ${brl.format(br.secondInstallment)}. Since 2026 there is no income tax up to BRL 5,000.`,
+    links: [L.d13],
+  },
+  {
+    q: "Do I still get the bonus if I leave my job before December?",
+    a: "In Mexico, yes: the proportional aguinaldo is paid in your finiquito whatever the reason for leaving. In Brazil, the proportional 13th is paid in your rescisão, except on dismissal for just cause, when it is not owed.",
+    links: [L.fin, L.res],
+  },
+  {
+    q: "Is there a year-end bonus in Saudi Arabia or the UAE?",
+    a: "No. Neither country's labour law requires a year-end or 13th-month bonus. Any annual, Ramadan or Eid bonus comes from your contract or company policy, not the law. What the law does guarantee in both countries is the end-of-service award when you leave.",
+    links: [L.sev],
+  },
+];
 ---
 <Guide
   title="Year-end bonus 2026: aguinaldo vs 13th salary, and the Gulf | Baitaan"
   description="Mexico's aguinaldo and Brazil's 13th salary compared: how much, when it is paid in 2026, how it is taxed and what you get after part of a year. Plus why Saudi Arabia and the UAE have no legal year-end bonus."
   heading="Year-end bonus 2026: Mexico's aguinaldo and Brazil's 13th salary"
   lead="Mexico and Brazil both oblige employers to pay a bonus at the end of the year, but Brazil's is twice as generous: a full month's pay, against at least 15 days' pay in Mexico. Saudi Arabia and the UAE have no legal year-end bonus at all; any bonus there comes from your contract."
-  updated="Last checked: November 2026"
+  updated="Last checked: December 2026"
+  {faqs}
   sources={[
     { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Mexico: Ley Federal del Trabajo, article 87" },
     { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf", label: "Mexico: Income Tax Law, article 93, section XIV (aguinaldo exemption)" },

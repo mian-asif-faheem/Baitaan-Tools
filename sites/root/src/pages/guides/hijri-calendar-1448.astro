@@ -15,13 +15,53 @@ const months = HIJRI_MONTHS_EN.map((name, i) => ({
 const total = months.reduce((s, m) => s + m.days, 0);
 const d = (m: number, day: number) => fmt.format(toGregorian({ year: Y, month: m, day }));
 const next = fmt.format(toGregorian({ year: Y + 1, month: 1, day: 1 }));
+// Plain dates for the FAQ answers ("Monday 8 February 2027").
+const long = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const dl = (m: number, day: number) => long.format(toGregorian({ year: Y, month: m, day })).replace(",", "");
+const dayMonthYear = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const firstDay = dayMonthYear.format(toGregorian({ year: Y, month: 1, day: 1 }));
+const lastDay = dayMonthYear.format(toGregorian({ year: Y, month: 12, day: months[11].days }));
+const L = {
+  ram: { href: SITES.ar.url + "/en/kam-baqi-ala-ramadan/", label: "Ramadan countdown" },
+  fitr: { href: SITES.ar.url + "/en/kam-baqi-ala-eid-alfitr/", label: "Eid al-Fitr countdown" },
+  adha: { href: SITES.ar.url + "/en/kam-baqi-ala-eid-aladha/", label: "Eid al-Adha countdown" },
+  conv: { href: SITES.ar.url + "/en/tahweel-altareekh/", label: "Hijri date converter" },
+  age: { href: SITES.ar.url + "/en/hisab-alumr-bilhijri/", label: "Age in Hijri years" },
+};
+const faqs = [
+  {
+    q: "When does Ramadan start in 2027, and when is Eid al-Fitr?",
+    a: `Ramadan ${Y} begins on ${dl(9, 1)}, and Eid al-Fitr (1 Shawwal) falls on ${dl(10, 1)}. Both dates are from the Umm al-Qura calendar and can move by a day if the crescent moon is sighted a day later.`,
+    links: [L.ram, L.fitr],
+  },
+  {
+    q: "When is Eid al-Adha in 2027?",
+    a: `${dl(12, 10)} (10 Dhu al-Hijjah). The Day of Arafah is the day before, ${dl(12, 9)}.`,
+    links: [L.adha],
+  },
+  {
+    q: "Why do the dates sometimes change by a day?",
+    a: "Umm al-Qura is a calculated calendar, but the start of Ramadan, Shawwal and Dhu al-Hijjah is officially announced after the crescent moon is sighted on the evening of the 29th. If the moon is not seen, the month starts a day later, and countries that follow their own sighting can differ by a day too.",
+  },
+  {
+    q: "Why is the Hijri year shorter than the Gregorian year?",
+    a: `A Hijri month follows the moon and lasts 29 or 30 days, so a Hijri year has 354 or 355 days, about 11 days fewer than a Gregorian year. That is why Ramadan falls about 11 days earlier each year and moves through all the seasons over about 33 years. The year ${Y} has ${total} days, from ${firstDay} to ${lastDay}.`,
+    links: [L.conv],
+  },
+  {
+    q: "How do I find today's date in Hijri, or my age in Hijri years?",
+    a: "Use the Hijri date converter for any Gregorian date, and the Hijri age calculator to work out your age in Hijri years from your birth date.",
+    links: [L.conv, L.age],
+  },
+];
 ---
 <Guide
   title="Hijri calendar 1448 AH: Gregorian dates of every month (Umm al-Qura) | Baitaan"
   description="The Umm al-Qura calendar for 1448 AH: the Gregorian start date and length of each Hijri month, with Ramadan, Eid al-Fitr, the Day of Arafah and Eid al-Adha."
   heading={`Hijri calendar ${Y} AH (Umm al-Qura)`}
   lead={`The Hijri year ${Y} runs from ${months[0].start} to the day before ${next}: ${total} days. Ramadan begins on ${d(9, 1)} and Eid al-Adha falls on ${d(12, 10)}.`}
-  updated="Last checked: November 2026"
+  updated="Last checked: December 2026"
+  {faqs}
   sources={[
     { href: "https://www.ummulqura.org.sa/", label: "Umm al-Qura calendar (Saudi Arabia)" },
   ]}

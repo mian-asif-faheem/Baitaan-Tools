@@ -8,8 +8,10 @@ interface Props {
   lead: string;
   updated: string;
   sources: { href: string; label: string }[];
+  /** Optional FAQ block, shown before the sources. `links` are calculator links under the answer. */
+  faqs?: { q: string; a: string; links?: { href: string; label: string }[] }[];
 }
-const { title, description, heading, lead, updated, sources } = Astro.props;
+const { title, description, heading, lead, updated, sources, faqs = [] } = Astro.props;
 const url = new URL(Astro.url.pathname, "https://baitaandessigns.com").href;
 const ld = {
   "@context": "https://schema.org",
@@ -18,7 +20,7 @@ const ld = {
   description,
   url,
   inLanguage: "en",
-  dateModified: "2026-11-25",
+  dateModified: faqs.length ? "2026-12-08" : "2026-11-25",
   author: { "@type": "Organization", name: "Baitaan", url: "https://baitaandessigns.com/" },
   reviewedBy: { "@type": "Person", name: "Mian Asif Faheem", jobTitle: "Founder", url: "https://baitaandessigns.com/about/#reviewer" },
 };
@@ -30,6 +32,25 @@ const ld = {
     <p class="text-lg">{lead}</p>
     <p class="text-sm text-muted">{updated} · Reviewed by <a class="text-link underline" href="/about/#reviewer">Mian Asif Faheem</a>, founder of Baitaan</p>
     <slot />
+    {faqs.length > 0 && (
+      <section class="bt-faqs" data-animate>
+        <header class="bt-faqs__head">
+          <h2>Frequently asked questions</h2>
+          <p>Didn’t find your answer? <a href="/contact/">Write to us<span class="bt-faqs__arrow" aria-hidden="true"></span></a></p>
+        </header>
+        <div class="bt-faqs__list">
+          {faqs.map((f) => (
+            <details class="bt-faq">
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+              {f.links && f.links.length > 0 && (
+                <p>{f.links.map((l, i) => <>{i > 0 && " · "}<a class="text-link underline" href={l.href}>{l.label}</a></>)}</p>
+              )}
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
     <h2 class="text-xl font-semibold">Sources</h2>
     <ul class="ms-5 list-disc space-y-1">
       {sources.map((s) => <li><a class="text-link underline" href={s.href} rel="noopener">{s.label}</a></li>)}
@@ -37,6 +58,9 @@ const ld = {
     <p class="text-sm text-muted">These are estimates made with the official rules, not legal or tax advice. Your employer, the authorities or a court have the final figure, and your contract can give you more. Found a mistake? Write to <a class="text-link underline" href="mailto:hello@baitaandessigns.com">hello@baitaandessigns.com</a>.</p>
   </article>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  {faqs.length > 0 && (
+    <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) })} />
+  )}
 </Layout>
 <style>
   .bt-guide :global(h2) { font-size: 1.25rem; font-weight: 600; margin-top: 2rem; }
