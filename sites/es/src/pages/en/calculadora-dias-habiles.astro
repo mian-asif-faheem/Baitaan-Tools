@@ -1,0 +1,86 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import WorkingDaysCalc from "@bt/ui/WorkingDaysCalc.tsx";
+import { addWorkingDays, mxHolidays, workingDays } from "@bt/tools/holidays";
+import en from "../../i18n/en.json";
+
+const Y = 2027;
+const hol = mxHolidays(Y);
+const long = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" });
+const d = (iso: string) => long.format(new Date(`${iso}T00:00:00Z`));
+const last = (m: number) => new Date(Date.UTC(Y, m, 0)).getUTCDate();
+const pad = (n: number) => String(n).padStart(2, "0");
+const months = Array.from({ length: 12 }, (_, i) => {
+  const a = `${Y}-${pad(i + 1)}-01`, b = `${Y}-${pad(i + 1)}-${pad(last(i + 1))}`;
+  return { name: monthName.format(new Date(`${a}T00:00:00Z`)), r: workingDays(a, b, { holidays: hol }), sat: workingDays(a, b, { holidays: hol, weekend: [0] }) };
+});
+const year = workingDays(`${Y}-01-01`, `${Y}-12-31`, { holidays: hol });
+const exStart = `${Y}-03-10`;
+const exEnd = addWorkingDays(exStart, 15, { holidays: hol });
+const exR = workingDays(exStart, exEnd, { holidays: hol, includeStart: false });
+---
+<Layout
+  bleed
+  lang="en"
+  title="Mexico working days calculator 2027 (with holidays) | Baitaan"
+  description="Count the working days between two dates in Mexico, or add working days to a date, skipping weekends and the statutory holidays. With a 2027 table."
+>
+  <ToolPage
+    heading="Mexico working days calculator"
+    lead={`Count the working days between two dates, or find the date a deadline in working days falls on, without weekends or Mexico's obligatory rest days. ${Y} has ${year.workingDays} working days from Monday to Friday.`}
+    updated="Updated: December 2026 · Holidays 2026 to 2028"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Federal Labour Law (LFT), articles 74 and 75" },
+      { href: "https://www.ine.mx/", label: "INE: election calendar (6 June 2027)" },
+    ]}
+  >
+    <WorkingDaysCalc country="mx" L={en.dias} client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How working days are counted</h2>
+      <p>A working day is Monday to Friday, without the obligatory rest days in article 74 of the Federal Labour Law. If Saturday is a working day in your job, tick the box and the calculator will count it.</p>
+      <p>For a deadline in working days, the day it starts running from doesn't count: if you are notified on a Tuesday, the first working day is Wednesday.</p>
+
+      <h2>Example: a 15-working-day deadline</h2>
+      <p>A 15-working-day deadline running from {d(exStart)} {Y} ends on <strong>{d(exEnd)}</strong>. In between there are {exR.calendarDays} calendar days, {exR.weekendDays} weekend days and {exR.holidays.length} holiday{exR.holidays.length === 1 ? "" : "s"} ({exR.holidays.map((h) => `${d(h.date)}, ${h.name.en}`).join("; ")}).</p>
+
+      <h2>Statutory holidays in {Y}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Date</th><th class="py-2 text-start font-medium">Holiday</th></tr></thead>
+          <tbody>
+            {hol.map((h) => (
+              <tr class="border-t border-hair"><td class="py-2">{d(h.date)}</td><td class="py-2">{h.name.en}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>Federal and local elections are held on 6 June {Y}, which article 74 also makes a rest day. It falls on a Sunday.</p>
+
+      <h2>Working days by month in {Y}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Month</th><th class="py-2 text-end font-medium">Mon–Fri</th><th class="py-2 text-end font-medium">Mon–Sat</th><th class="py-2 text-end font-medium">Holidays on workdays</th></tr></thead>
+          <tbody>
+            {months.map((m) => (
+              <tr class="border-t border-hair"><td class="py-2">{m.name}</td><td class="py-2 text-end tabular-nums">{m.r.workingDays}</td><td class="py-2 text-end tabular-nums">{m.sat.workingDays}</td><td class="py-2 text-end tabular-nums">{m.r.holidays.length}</td></tr>
+            ))}
+            <tr class="border-t border-hair font-semibold"><td class="py-2">Total</td><td class="py-2 text-end tabular-nums">{year.workingDays}</td><td class="py-2 text-end tabular-nums">{months.reduce((n, m) => n + m.sat.workingDays, 0)}</td><td class="py-2 text-end tabular-nums">{year.holidays.length}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>What is not a statutory holiday</h2>
+      <p>12 December, Maundy Thursday and Good Friday, 2 November and 10 May are not obligatory rest days by law, although many employers give them. Nor are the non-working days of SAT or the courts, which have their own calendars. For a procedure with an authority, check that authority's calendar.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>Is Saturday a working day?</summary><p>It depends on your working week. The law doesn't make Saturday a non-working day: if your contract includes Saturday, it is a working day for you. For procedures with authorities, Saturday is usually not a working day.</p></details>
+      <details class="bt-faq"><summary>How much am I paid for working on a holiday?</summary><p>The day's wage plus double, so triple pay (article 75 of the Federal Labour Law).</p></details>
+      <details class="bt-faq"><summary>What if a holiday falls on a weekend?</summary><p>It isn't moved. In {Y}, 1 May and 25 December fall on a Saturday and election day on a Sunday.</p></details>
+      <details class="bt-faq"><summary>Does the start date count?</summary><p>When counting days between two dates, the calculator includes the start and end dates; you can untick the start date. When adding working days, the start date never counts.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

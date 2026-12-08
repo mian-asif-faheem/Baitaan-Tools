@@ -1,0 +1,83 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import UaeLeaveCalc from "../components/UaeLeaveCalc.tsx";
+import { uaeLeave } from "@bt/tools/gulf-payroll";
+
+const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+const aed = (n: number) => `${nf.format(n)} درهم`;
+const n2 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const ex = uaeLeave({ basic: 8000, allowances: 4000, startDate: "2024-01-01", endDate: "2026-12-08", daysTaken: 50, leaveDays: 30 });
+const exShort = uaeLeave({ basic: 6000, startDate: "2026-04-01", endDate: "2026-12-08" });
+const byService = [
+  ["6 أشهر", "2026-01-01", "2026-07-01"],
+  ["9 أشهر", "2026-01-01", "2026-10-01"],
+  ["سنة", "2025-01-01", "2026-01-01"],
+  ["سنة و6 أشهر", "2025-01-01", "2026-07-01"],
+  ["سنتان", "2024-01-01", "2026-01-01"],
+  ["5 سنوات", "2021-01-01", "2026-01-01"],
+].map(([l, a, b]) => ({ l, r: uaeLeave({ basic: 8000, startDate: a, endDate: b }) }));
+---
+<Layout
+  bleed
+  title="حاسبة راتب الإجازة في الإمارات 2026: الإجازة السنوية وبدلها | بيتان"
+  description="احسب راتب إجازتك السنوية في الإمارات وبدل الإجازة غير المستخدمة عند ترك العمل، وفق المادة 29 من قانون العمل الاتحادي. مجانية ودون تسجيل."
+>
+  <ToolPage
+    heading="حاسبة راتب الإجازة في الإمارات"
+    lead="في الإمارات تستحق 30 يومًا من الإجازة السنوية مدفوعة الأجر عن كل سنة خدمة، بالأجر الكامل مع البدلات. أما الأيام التي لم تستخدمها عند ترك العمل فتُدفع على أساس الأجر الأساسي فقط."
+    updated="آخر تحديث: ديسمبر 2026"
+    sourcesHeading="المصادر"
+    sources={[
+      { href: "https://u.ae/ar-ae/information-and-services/jobs/employment-in-the-private-sector/types-of-leaves-and-entitlements-in-the-private-sector/annual-leave", label: "البوابة الرسمية لحكومة الإمارات: الإجازة السنوية" },
+      { href: "https://www.mohre.gov.ae/", label: "وزارة الموارد البشرية والتوطين: المرسوم بقانون اتحادي رقم 33 لسنة 2021، المادة 29" },
+    ]}
+  >
+    <UaeLeaveCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>كم يومًا من الإجازة تستحق</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>أقل من 6 أشهر:</strong> لا إجازة سنوية بعد.</li>
+        <li><strong>من 6 أشهر إلى أقل من سنة:</strong> يومان عن كل شهر خدمة.</li>
+        <li><strong>بعد سنة:</strong> 30 يومًا عن كل سنة، وعن كسر السنة الأخيرة بنسبة ما عملته منها.</li>
+      </ul>
+
+      <h2>راتب الإجازة وبدلها: ما الفرق؟</h2>
+      <p><strong>راتب الإجازة</strong> هو ما تتقاضاه وأنت في إجازتك، ويكون بالأجر الكامل: الأساسي مع البدلات النقدية في عقدك، مثل السكن والمواصلات. ويُحسب الأجر اليومي بقسمة الأجر الشهري على 30.</p>
+      <p><strong>بدل الإجازة غير المستخدمة</strong> هو ما يُدفع لك عند ترك العمل عن الأيام التي استحققتها ولم تأخذها، ويُحسب على <strong>الأجر الأساسي فقط</strong>، وفق المادة 19 من القرار التنفيذي لقانون العمل.</p>
+
+      <h2>مثال: أجر أساسي 8,000 درهم وبدلات 4,000</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>راتب إجازة 30 يومًا:</strong> (8,000 + 4,000) ÷ 30 = {aed(ex.dailyFull)} في اليوم، × 30 = <strong>{aed(ex.leaveSalary)}</strong>.</li>
+        <li><strong>الإجازة المستحقة:</strong> من 1 يناير 2024 إلى 8 ديسمبر 2026 تستحق {n2.format(ex.accrued)} يومًا.</li>
+        <li><strong>بدل الأيام المتبقية:</strong> أخذتَ 50 يومًا، فبقي لك {n2.format(ex.unused)} يومًا. 8,000 ÷ 30 = {aed(ex.dailyBasic)}، × {n2.format(ex.unused)} = <strong>{aed(ex.encashment)}</strong>.</li>
+      </ol>
+      <p>ومن بدأ العمل في 1 أبريل 2026 يستحق حتى 8 ديسمبر 2026 {n2.format(exShort.accrued)} يومًا (يومان عن كل شهر من 8 أشهر).</p>
+
+      <h2>أيام الإجازة المستحقة حسب مدة الخدمة</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">مدة الخدمة</th><th class="py-2 text-end font-medium">أيام الإجازة</th><th class="py-2 text-end font-medium">بدلها على أجر أساسي 8,000</th></tr></thead>
+          <tbody>
+            {byService.map((s) => (<tr class="border-t border-hair"><td class="py-2">{s.l}</td><td class="py-2 text-end tabular-nums">{n2.format(s.r.accrued)}</td><td class="py-2 text-end tabular-nums">{aed(s.r.encashment)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>بفرض أنك لم تأخذ أي إجازة خلال المدة.</p>
+
+      <h2>قواعد أخرى للإجازة السنوية</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>يحدد صاحب العمل موعد الإجازة حسب ظروف العمل، ويُبلغك به قبل شهر على الأقل.</li>
+        <li>يمكن ترحيل الأيام غير المستخدمة إلى السنة التالية أو صرف بدلها، وفق نظام المنشأة.</li>
+        <li>عند انتهاء الخدمة، يُدفع بدل الأيام المتبقية مع مكافأة نهاية الخدمة.</li>
+      </ul>
+
+      <h2>أسئلة شائعة</h2>
+      <details class="bt-faq"><summary>هل يُدفع راتب الإجازة بالأساسي فقط أم مع البدلات؟</summary><p>مع البدلات. ينص القانون على أن الإجازة السنوية بالأجر الكامل، والأجر يشمل الأساسي والبدلات النقدية. أما بدل الأيام غير المستخدمة عند ترك العمل فبالأساسي فقط.</p></details>
+      <details class="bt-faq"><summary>هل أستحق بدل الإجازة إذا استقلت؟</summary><p>نعم. بدل الأيام المستحقة وغير المستخدمة يُدفع عند انتهاء الخدمة أيًّا كان سببها، بما فيه الاستقالة، وكذلك عن كسر السنة الأخيرة.</p></details>
+      <details class="bt-faq"><summary>هل يُحسب الأجر اليومي على 30 أم 365؟</summary><p>تستخدم الحاسبة الأجر الشهري ÷ 30، كما في مكافأة نهاية الخدمة. بعض الشركات تقسم الأجر السنوي على 365، فيكون الفرق صغيرًا.</p></details>
+      <details class="bt-faq"><summary>هل تنطبق هذه القواعد في المناطق الحرة؟</summary><p>تنطبق في البر الرئيسي والمناطق الحرة التي تتبع قانون العمل الاتحادي. أما مركز دبي المالي العالمي (DIFC) وسوق أبوظبي العالمي (ADGM) فلهما قانونا عمل خاصان.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

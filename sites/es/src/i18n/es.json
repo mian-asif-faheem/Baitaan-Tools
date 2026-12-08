@@ -209,5 +209,42 @@
     "reviewerName": "Mian Asif Faheem",
     "reviewerRole": ", fundador de Baitaan",
     "reviewerHref": "/acerca/#reviewer"
+  },
+  "isr": {
+    "period": "Periodo de pago",
+    "mensual": "Mensual",
+    "quincenal": "Quincenal",
+    "semanal": "Semanal",
+    "income": "Ingreso gravable del periodo (MXN)",
+    "incomeHint": "Tu sueldo bruto del periodo, sin las partes exentas.",
+    "result": "ISR a retener",
+    "effective": "Tasa efectiva",
+    "lower": "Límite inferior",
+    "excess": "Excedente del límite inferior",
+    "rate": "Impuesto marginal",
+    "fixed": "Cuota fija",
+    "isrBefore": "ISR según la tarifa",
+    "subsidio": "Subsidio para el empleo",
+    "net": "Ingreso después de ISR",
+    "minWage": "Ganas el salario mínimo: no se te retiene ISR.",
+    "disclaimer": "Estimación con la tarifa del artículo 96 de la LISR para 2026 (Anexo 8) y el subsidio para el empleo vigente. No incluye IMSS ni el ajuste anual."
+  },
+  "dias": {
+    "mode": "¿Qué quieres calcular?",
+    "modeCount": "Días entre fechas",
+    "modeAdd": "Sumar días hábiles",
+    "start": "Fecha de inicio",
+    "end": "Fecha final",
+    "days": "Días hábiles a sumar",
+    "daysHint": "Usa un número negativo para contar hacia atrás.",
+    "saturdays": "El sábado es día laboral",
+    "includeStart": "Contar el día de inicio",
+    "resultCount": "Días hábiles",
+    "resultAdd": "Fecha resultante",
+    "calendar": "Días naturales",
+    "weekends": "Días de descanso semanal",
+    "holidays": "Días festivos en días hábiles",
+    "none": "No hay días festivos de ley en estas fechas.",
+    "note": "Cuenta los días de descanso obligatorio del artículo 74 de la Ley Federal del Trabajo. No incluye días festivos locales, de tu contrato ni vacaciones."
   }
 }

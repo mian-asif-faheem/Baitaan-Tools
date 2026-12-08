@@ -209,5 +209,42 @@
     "reviewerName": "Mian Asif Faheem",
     "reviewerRole": ", founder of Baitaan",
     "reviewerHref": "/en/acerca/#reviewer"
+  },
+  "isr": {
+    "period": "Pay period",
+    "mensual": "Monthly",
+    "quincenal": "Fortnightly",
+    "semanal": "Weekly",
+    "income": "Taxable income for the period (MXN)",
+    "incomeHint": "Your gross pay for the period, without the exempt parts.",
+    "result": "ISR withheld",
+    "effective": "Effective rate",
+    "lower": "Lower limit",
+    "excess": "Amount over the lower limit",
+    "rate": "Marginal tax",
+    "fixed": "Fixed fee",
+    "isrBefore": "ISR from the table",
+    "subsidio": "Employment subsidy",
+    "net": "Income after ISR",
+    "minWage": "You earn the minimum wage: no ISR is withheld.",
+    "disclaimer": "Estimate with the 2026 article 96 LISR table (Anexo 8) and the current employment subsidy. It doesn't include IMSS or the annual adjustment."
+  },
+  "dias": {
+    "mode": "What do you want to work out?",
+    "modeCount": "Days between dates",
+    "modeAdd": "Add working days",
+    "start": "Start date",
+    "end": "End date",
+    "days": "Working days to add",
+    "daysHint": "Use a negative number to count backwards.",
+    "saturdays": "Saturday is a working day",
+    "includeStart": "Count the start date",
+    "resultCount": "Working days",
+    "resultAdd": "Resulting date",
+    "calendar": "Calendar days",
+    "weekends": "Weekly rest days",
+    "holidays": "Holidays on working days",
+    "none": "No statutory holidays in these dates.",
+    "note": "Counts the obligatory rest days in article 74 of the Federal Labour Law. It doesn't include local holidays, holidays in your contract, or leave."
   }
 }

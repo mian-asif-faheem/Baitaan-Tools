@@ -1,0 +1,122 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import IsrCalc from "../components/IsrCalc.tsx";
+import { MX_2026, calculoIsr, isrTable } from "@bt/tools/mx";
+
+const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+const pct = (r: number) => `${(r * 100).toLocaleString("es-MX", { maximumFractionDigits: 2 })} %`;
+const table = isrTable(30.4);
+const ex = calculoIsr({ income: 15000 });
+const exQ = calculoIsr({ income: 7500, period: "quincenal" });
+const exSub = calculoIsr({ income: 10000 });
+const examples = [8000, 10000, 12000, 15000, 20000, 30000, 50000, 80000].map((g) => calculoIsr({ income: g }));
+const uma = MX_2026.uma.daily;
+---
+<Layout
+  bleed
+  title="Calculadora ISR 2026: sueldos y salarios (tarifa SAT) | Baitaan"
+  description="Calcula el ISR que te retienen en 2026 por sueldos y salarios: tarifa mensual, quincenal o semanal del SAT, subsidio para el empleo y tasa efectiva."
+>
+  <ToolPage
+    heading="Calculadora de ISR 2026 por sueldos y salarios"
+    lead={`El ISR que te retiene tu patrón sale de la tarifa del artículo 96 de la Ley del ISR: un porcentaje sobre lo que ganas por encima del límite inferior de tu renglón, más una cuota fija. Con $15,000 al mes son ${mxn.format(ex.isr)}.`}
+    updated="Actualizado: diciembre de 2026 · Tarifa ISR 2026 (Anexo 8 RMF)"
+    sources={[
+      { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf", label: "Ley del Impuesto sobre la Renta, artículos 93 y 96" },
+      { href: "https://www.sat.gob.mx/", label: "SAT: Anexo 8 de la Resolución Miscelánea Fiscal 2026 (tarifas)" },
+      { href: "https://www.dof.gob.mx/", label: "DOF 31/12/2025: decreto del subsidio para el empleo" },
+      { href: "https://www.inegi.org.mx/temas/uma/", label: "INEGI: valor de la UMA 2026" },
+    ]}
+  >
+    <IsrCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>Cómo se calcula el ISR de tu sueldo</h2>
+      <ol class="ms-5 list-decimal space-y-1">
+        <li>Toma tu ingreso gravable del periodo: el sueldo bruto menos las partes exentas.</li>
+        <li>Busca en la tarifa del periodo el renglón donde cae ese ingreso.</li>
+        <li>Resta el límite inferior del renglón y multiplica el excedente por su porcentaje.</li>
+        <li>Suma la cuota fija del renglón. Ese es el ISR según la tarifa.</li>
+        <li>Si ganas hasta {mxn.format(MX_2026.subsidio.incomeCeiling)} al mes, resta el subsidio para el empleo, de hasta {mxn.format(MX_2026.subsidio.monthly)}.</li>
+      </ol>
+
+      <h2>Ejemplo: $15,000 al mes</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Renglón:</strong> $15,000 está entre {mxn.format(ex.row.lower)} y {mxn.format(ex.row.upper!)}.</li>
+        <li><strong>Excedente:</strong> $15,000 − {mxn.format(ex.row.lower)} = {mxn.format(ex.excess)}.</li>
+        <li><strong>Impuesto marginal:</strong> {mxn.format(ex.excess)} × {pct(ex.row.rate)} = {mxn.format(ex.marginalTax)}.</li>
+        <li><strong>Cuota fija:</strong> {mxn.format(ex.row.fixed)}. ISR: {mxn.format(ex.marginalTax)} + {mxn.format(ex.row.fixed)} = <strong>{mxn.format(ex.isr)}</strong>.</li>
+        <li><strong>Subsidio:</strong> no aplica, porque $15,000 supera el tope de {mxn.format(MX_2026.subsidio.incomeCeiling)}.</li>
+      </ol>
+      <p>Tu tasa efectiva es {pct(ex.effectiveRate)}: aunque tu renglón marca {pct(ex.row.rate)}, ese porcentaje solo se aplica al excedente.</p>
+      <p><strong>Con subsidio, $10,000 al mes:</strong> la tarifa da {mxn.format(exSub.isrBeforeSubsidio)}; menos {mxn.format(exSub.subsidio)} de subsidio, te retienen <strong>{mxn.format(exSub.isr)}</strong>.</p>
+      <p><strong>Si te pagan por quincena:</strong> se usa la tarifa quincenal, que es la mensual entre 30.4 por 15 días. Con $7,500 a la quincena el ISR es {mxn.format(exQ.isr)}.</p>
+
+      <h2>Tarifa mensual de ISR 2026</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-muted">
+              <th class="py-2 text-start font-medium">Límite inferior</th>
+              <th class="py-2 text-start font-medium">Límite superior</th>
+              <th class="py-2 text-end font-medium">Cuota fija</th>
+              <th class="py-2 text-end font-medium">% sobre excedente</th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.map((r) => (
+              <tr class="border-t border-hair">
+                <td class="py-2 tabular-nums">{mxn.format(r.lower)}</td>
+                <td class="py-2 tabular-nums">{r.upper ? mxn.format(r.upper) : "En adelante"}</td>
+                <td class="py-2 text-end tabular-nums">{mxn.format(r.fixed)}</td>
+                <td class="py-2 text-end tabular-nums">{pct(r.rate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>ISR mensual por nivel de sueldo</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-muted">
+              <th class="py-2 text-start font-medium">Ingreso mensual</th>
+              <th class="py-2 text-end font-medium">ISR retenido</th>
+              <th class="py-2 text-end font-medium">Tasa efectiva</th>
+              <th class="py-2 text-end font-medium">Después de ISR</th>
+            </tr>
+          </thead>
+          <tbody>
+            {examples.map((r) => (
+              <tr class="border-t border-hair">
+                <td class="py-2 tabular-nums">{mxn.format(r.income)}</td>
+                <td class="py-2 text-end tabular-nums">{mxn.format(r.isr)}</td>
+                <td class="py-2 text-end tabular-nums">{pct(r.effectiveRate)}</td>
+                <td class="py-2 text-end font-semibold tabular-nums">{mxn.format(r.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>Para ver también las cuotas del IMSS y tu pago final, usa la <a href="/calculadora-sueldo-neto/">calculadora de sueldo neto</a>.</p>
+
+      <h2>Qué parte de tu ingreso está exenta</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Aguinaldo:</strong> hasta 30 UMA ({mxn.format(uma * 30)} en 2026).</li>
+        <li><strong>Prima vacacional y PTU:</strong> hasta 15 UMA cada una ({mxn.format(uma * 15)}).</li>
+        <li><strong>Horas extra:</strong> si ganas más del mínimo, la mitad está exenta, con un tope de 5 UMA por semana.</li>
+        <li><strong>Salario mínimo:</strong> quien gana el mínimo no paga ISR por su sueldo.</li>
+      </ul>
+      <p>Lo que pasa de esos topes se suma al ingreso gravable del mes en que lo recibes.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <details class="bt-faq"><summary>¿Qué es el subsidio para el empleo?</summary><p>Un apoyo que reduce el ISR de quien gana poco. En 2026 es de hasta {mxn.format(MX_2026.subsidio.monthly)} al mes para ingresos de hasta {mxn.format(MX_2026.subsidio.incomeCeiling)}. Nunca se paga en efectivo: si es mayor que tu ISR, el ISR queda en cero.</p></details>
+      <details class="bt-faq"><summary>¿Por qué mi recibo muestra otro ISR?</summary><p>Tu patrón calcula con tu ingreso gravable exacto del periodo, que puede incluir horas extra, bonos o descuentos, y puede usar la tarifa diaria o semanal. Revisa también si te aplicaron el subsidio.</p></details>
+      <details class="bt-faq"><summary>¿El porcentaje de mi renglón es lo que pago sobre todo mi sueldo?</summary><p>No. El porcentaje solo se aplica a lo que ganas por encima del límite inferior. Por eso tu tasa efectiva siempre es menor: con $15,000 al mes es {pct(ex.effectiveRate)}, no {pct(ex.row.rate)}.</p></details>
+      <details class="bt-faq"><summary>¿Tengo que hacer declaración anual?</summary><p>Si solo tuviste un patrón y ganaste hasta $400,000 en el año, tu patrón hace el cálculo anual y no estás obligado a declarar. Con dos patrones o ingresos de otro tipo, normalmente sí debes presentarla en abril.</p></details>
+      <details class="bt-faq"><summary>¿Cuándo cambia la tarifa?</summary><p>La tarifa se actualiza cuando la inflación acumulada pasa del 10 %. La de 2026 se publicó en el DOF en diciembre de 2025. Actualizaremos esta página en cuanto salga una nueva.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

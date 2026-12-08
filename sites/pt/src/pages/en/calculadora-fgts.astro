@@ -1,0 +1,110 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import FgtsCalc from "../../components/FgtsCalc.tsx";
+import { fgts } from "@bt/tools/br";
+import { money } from "../../components/form";
+
+const brl = money("en");
+const ex = fgts({ monthlySalary: 3000, months: 36 });
+const exAcordo = fgts({ monthlySalary: 3000, months: 36, exit: "acordo" });
+const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({
+  s,
+  y1: fgts({ monthlySalary: s, months: 12 }),
+  y3: fgts({ monthlySalary: s, months: 36 }),
+  y5: fgts({ monthlySalary: s, months: 60 }),
+}));
+---
+<Layout
+  bleed
+  lang="en"
+  title="Brazil FGTS calculator 2026: balance, 40% fine, withdrawal | Baitaan"
+  description="Work out your FGTS balance in Brazil, the 8% monthly deposit, the 40% fine (20% on an agreement) and how much you can withdraw when you leave a job."
+>
+  <ToolPage
+    heading="Brazil FGTS calculator 2026"
+    lead={`Every month your employer deposits 8% of your salary into your FGTS account. If you are dismissed without just cause you withdraw the balance and get a 40% fine on top: on BRL 3,000 a month for 3 years, about ${brl.format(ex.totalAvailable)}.`}
+    updated="Updated: December 2026"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm", label: "Law 8.036/1990 (FGTS), articles 13, 15, 18 and 20" },
+      { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, article 484-A (termination by agreement)" },
+      { href: "https://www.fgts.gov.br/", label: "FGTS (Caixa): balance and birthday withdrawal" },
+    ]}
+  >
+    <FgtsCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How FGTS is worked out</h2>
+      <ol class="ms-5 list-decimal space-y-1">
+        <li><strong>Monthly deposit:</strong> 8% of gross pay, including overtime, premiums and commissions. 2% for apprentices.</li>
+        <li><strong>13th salary and holidays:</strong> 8% is also deposited on the 13th salary and on holiday pay with its one-third bonus.</li>
+        <li><strong>Returns:</strong> the balance earns 3% a year plus TR, and gets a share of the fund's profit each year.</li>
+        <li><strong>When you leave:</strong> the type of termination decides whether you can withdraw the balance and what fine the employer pays.</li>
+      </ol>
+      <p>FGTS is not taken out of your salary: it is an employer cost, on top of what you are paid.</p>
+
+      <h2>Example: BRL 3,000 a month for 3 years</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Monthly deposit:</strong> 8% × BRL 3,000 = {brl.format(ex.monthlyDeposit)}.</li>
+        <li><strong>A year, with the 13th and the holiday 1/3:</strong> {brl.format(ex.yearlyDeposits)}.</li>
+        <li><strong>Over 36 months:</strong> {brl.format(ex.deposits)} in deposits plus {brl.format(ex.interest)} of returns: a balance of about <strong>{brl.format(ex.balance)}</strong>.</li>
+        <li><strong>Dismissed without just cause:</strong> 40% fine = {brl.format(ex.fine)}. Total to withdraw: <strong>{brl.format(ex.totalAvailable)}</strong>.</li>
+        <li><strong>On an agreement:</strong> a 20% fine ({brl.format(exAcordo.fine)}) and 80% of the balance ({brl.format(exAcordo.balanceWithdrawable)}): {brl.format(exAcordo.totalAvailable)}.</li>
+      </ol>
+
+      <h2>Estimated balance by salary and time worked</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-muted">
+              <th class="py-2 text-start font-medium">Salary</th>
+              <th class="py-2 text-end font-medium">1 year</th>
+              <th class="py-2 text-end font-medium">3 years</th>
+              <th class="py-2 text-end font-medium">5 years</th>
+              <th class="py-2 text-end font-medium">40% fine (5 years)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.map((r) => (
+              <tr class="border-t border-hair">
+                <td class="py-2 tabular-nums">{brl.format(r.s)}</td>
+                <td class="py-2 text-end tabular-nums">{brl.format(r.y1.balance)}</td>
+                <td class="py-2 text-end tabular-nums">{brl.format(r.y3.balance)}</td>
+                <td class="py-2 text-end tabular-nums">{brl.format(r.y5.balance)}</td>
+                <td class="py-2 text-end tabular-nums">{brl.format(r.y5.fine)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>The first row is the 2026 minimum wage. Figures include deposits on the 13th and the holiday 1/3 and returns of 3% a year, without TR or profit distribution.</p>
+
+      <h2>How much you withdraw for each way of leaving</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Termination</th><th class="py-2 text-start font-medium">Balance withdrawn</th><th class="py-2 text-start font-medium">Fine</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-hair"><td class="py-2">Dismissed without just cause</td><td class="py-2">100%</td><td class="py-2">40%</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Agreement (article 484-A)</td><td class="py-2">80%</td><td class="py-2">20%</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">End of a trial or fixed-term contract</td><td class="py-2">100%</td><td class="py-2">No</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Resignation</td><td class="py-2">No</td><td class="py-2">No</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Dismissed for just cause</td><td class="py-2">No</td><td class="py-2">No</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Any balance left in the account is still yours and keeps earning. You can withdraw it later in other cases, such as retirement, buying a home, serious illness, or after 3 years without formal employment.</p>
+
+      <h2>The 40% fine</h2>
+      <p>The fine is worked out on all deposits made during the contract, with returns, even if part has already been withdrawn (for example through the birthday withdrawal or to buy a home). The employer pays it into your FGTS account with the rest of the termination pay, within 10 days of the contract ending.</p>
+      <p>For the full termination pay, with notice, 13th salary and holiday pay, use the <a href="/en/calculadora-rescisao/">termination pay calculator</a>.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>Is FGTS deducted from my salary?</summary><p>No. The 8% is paid by the employer on top of your salary. On your payslip FGTS is shown for information only, not as a deduction.</p></details>
+      <details class="bt-faq"><summary>How do I see my exact balance?</summary><p>In the FGTS app, on Caixa's website or in the statement Caixa sends. Enter this job's balance in the calculator for a more precise fine.</p></details>
+      <details class="bt-faq"><summary>Do I get the fine if I chose the birthday withdrawal?</summary><p>Yes. On dismissal without just cause the 40% fine is paid as normal, but the balance stays locked. It is only released in cases such as retirement or buying a home, or if you switch back to the termination-withdrawal option and wait out the waiting period.</p></details>
+      <details class="bt-faq"><summary>Do domestic workers get FGTS?</summary><p>Yes. The household employer deposits 8% for FGTS plus 3.2% a month into a fund that pays the fine on dismissal without just cause.</p></details>
+      <details class="bt-faq"><summary>When must the employer deposit it?</summary><p>Every month, with the payroll. If deposits are late you can claim them in the Labour Court; check in the app that every month appears on your statement.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

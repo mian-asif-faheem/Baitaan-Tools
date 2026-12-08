@@ -1,0 +1,87 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import WorkingDaysCalc from "@bt/ui/WorkingDaysCalc.tsx";
+import { addWorkingDays, brHolidays, workingDays } from "@bt/tools/holidays";
+import pt from "../i18n/pt.json";
+
+const Y = 2027;
+const all = brHolidays(Y);
+const hol = all.filter((h) => !h.optional);
+const long = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
+const d = (iso: string) => long.format(new Date(`${iso}T00:00:00Z`));
+const last = (m: number) => new Date(Date.UTC(Y, m, 0)).getUTCDate();
+const pad = (n: number) => String(n).padStart(2, "0");
+const months = Array.from({ length: 12 }, (_, i) => {
+  const a = `${Y}-${pad(i + 1)}-01`, b = `${Y}-${pad(i + 1)}-${pad(last(i + 1))}`;
+  return { name: monthName.format(new Date(`${a}T00:00:00Z`)), r: workingDays(a, b, { holidays: hol }), sat: workingDays(a, b, { holidays: hol, weekend: [0] }) };
+});
+const year = workingDays(`${Y}-01-01`, `${Y}-12-31`, { holidays: hol });
+const yearOpt = workingDays(`${Y}-01-01`, `${Y}-12-31`, { holidays: all });
+const exStart = `${Y}-03-22`;
+const exEnd = addWorkingDays(exStart, 10, { holidays: hol });
+const exR = workingDays(exStart, exEnd, { holidays: hol, includeStart: false });
+---
+<Layout
+  bleed
+  title="Calculadora de dias úteis 2027 (com feriados nacionais) | Baitaan"
+  description="Conte os dias úteis entre duas datas ou some dias úteis a uma data, sem fins de semana e feriados nacionais. Com a tabela de dias úteis de 2027 mês a mês."
+>
+  <ToolPage
+    heading="Calculadora de dias úteis"
+    lead={`Conte os dias úteis entre duas datas ou descubra em que dia vence um prazo em dias úteis, sem fins de semana e feriados nacionais. Em ${Y} há ${year.workingDays} dias úteis de segunda a sexta, ou ${yearOpt.workingDays} se você folga no Carnaval e no Corpus Christi.`}
+    updated="Atualizado: dezembro de 2026 · Feriados nacionais de 2026 a 2028"
+    sourcesHeading="Fontes"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l0662.htm", label: "Lei 662/1949 (feriados nacionais), com as Leis 6.802/1980, 9.093/1995 e 14.759/2023" },
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Lei 605/1949, art. 9º (trabalho em feriados)" },
+    ]}
+  >
+    <WorkingDaysCalc country="br" lang="pt" L={pt.dias} client:load />
+
+    <Fragment slot="guide">
+      <h2>Como os dias úteis são contados</h2>
+      <p>Dia útil é de segunda a sexta-feira, sem os feriados nacionais. Se na sua empresa o sábado é dia de trabalho, marque a opção e a calculadora conta o sábado como útil. Carnaval e Corpus Christi não são feriados nacionais, e sim pontos facultativos: marque a opção se você folga nesses dias.</p>
+      <p>Em prazos contados em dias úteis, o dia do início não conta: se você é notificado numa segunda, o primeiro dia útil é a terça.</p>
+
+      <h2>Exemplo: prazo de 10 dias úteis</h2>
+      <p>Um prazo de 10 dias úteis contado a partir de {d(exStart)} de {Y} termina em <strong>{d(exEnd)}</strong>. Nesse intervalo há {exR.calendarDays} dias corridos, {exR.weekendDays} de fim de semana e {exR.holidays.length} feriado{exR.holidays.length === 1 ? "" : "s"} ({exR.holidays.map((h) => `${d(h.date)}, ${h.name.local}`).join("; ")}).</p>
+
+      <h2>Feriados nacionais de {Y}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Data</th><th class="py-2 text-start font-medium">Feriado</th></tr></thead>
+          <tbody>
+            {all.map((h) => (
+              <tr class="border-t border-hair"><td class="py-2">{d(h.date)}</td><td class="py-2">{h.name.local}{h.optional && <span class="text-muted"> · ponto facultativo</span>}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Dias úteis por mês em {Y}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Mês</th><th class="py-2 text-end font-medium">Seg. a sex.</th><th class="py-2 text-end font-medium">Seg. a sáb.</th><th class="py-2 text-end font-medium">Feriados em dia útil</th></tr></thead>
+          <tbody>
+            {months.map((m) => (
+              <tr class="border-t border-hair"><td class="py-2 capitalize">{m.name}</td><td class="py-2 text-end tabular-nums">{m.r.workingDays}</td><td class="py-2 text-end tabular-nums">{m.sat.workingDays}</td><td class="py-2 text-end tabular-nums">{m.r.holidays.length}</td></tr>
+            ))}
+            <tr class="border-t border-hair font-semibold"><td class="py-2">Total</td><td class="py-2 text-end tabular-nums">{year.workingDays}</td><td class="py-2 text-end tabular-nums">{months.reduce((n, m) => n + m.sat.workingDays, 0)}</td><td class="py-2 text-end tabular-nums">{year.holidays.length}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Sem Carnaval e Corpus Christi como folga. Estados e cidades têm feriados próprios, como 9 de julho em São Paulo e 20 de janeiro na cidade do Rio de Janeiro: desconte também os da sua cidade.</p>
+
+      <h2>Dias úteis no trabalho e na Justiça</h2>
+      <p>Para salário e horas, a CLT conta o sábado como dia útil não trabalhado quando a jornada é de segunda a sexta; é por isso que o DSR e alguns descontos usam outra contagem. Prazos processuais na Justiça seguem o calendário de cada tribunal, que também suspende os prazos de 20 de dezembro a 20 de janeiro.</p>
+
+      <h2>Perguntas frequentes</h2>
+      <details class="bt-faq"><summary>Sábado é dia útil?</summary><p>Para a maior parte das contas de prazos, não. Mas na legislação trabalhista o sábado é dia útil não trabalhado para quem trabalha de segunda a sexta. Marque a opção se o sábado é dia de trabalho para você.</p></details>
+      <details class="bt-faq"><summary>Carnaval é feriado?</summary><p>Não nacionalmente. É ponto facultativo nos órgãos federais; nas empresas depende de lei estadual ou municipal, da convenção coletiva ou do empregador.</p></details>
+      <details class="bt-faq"><summary>Quanto recebo se trabalhar num feriado?</summary><p>O dia em dobro, a não ser que o empregador dê outro dia de folga (Lei 605/1949, art. 9º).</p></details>
+      <details class="bt-faq"><summary>O dia inicial conta?</summary><p>Para contar dias entre duas datas, a calculadora inclui a data inicial e a final; você pode desmarcar a inicial. Para somar dias úteis, o dia inicial nunca conta.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

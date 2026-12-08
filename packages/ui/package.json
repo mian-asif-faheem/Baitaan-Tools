@@ -24,11 +24,13 @@
     "./shell": "./src/shell.ts",
     "./design.css": "./src/design.css",
     "./NotFound.astro": "./src/NotFound.astro",
-    "./sections/*": "./src/sections/*"
+    "./sections/*": "./src/sections/*",
+    "./WorkingDaysCalc.tsx": "./src/tools/WorkingDaysCalc.tsx"
   },
   "dependencies": {
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.4.299",
-    "preact": "^11.1.1"
+    "preact": "^11.1.1",
+    "@bt/tools": "workspace:*"
   }
 }

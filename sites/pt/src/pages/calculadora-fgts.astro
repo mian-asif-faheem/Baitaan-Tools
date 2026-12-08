@@ -1,0 +1,108 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import FgtsCalc from "../components/FgtsCalc.tsx";
+import { fgts } from "@bt/tools/br";
+
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const ex = fgts({ monthlySalary: 3000, months: 36 });
+const exAcordo = fgts({ monthlySalary: 3000, months: 36, exit: "acordo" });
+const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({
+  s,
+  y1: fgts({ monthlySalary: s, months: 12 }),
+  y3: fgts({ monthlySalary: s, months: 36 }),
+  y5: fgts({ monthlySalary: s, months: 60 }),
+}));
+---
+<Layout
+  bleed
+  title="Calculadora de FGTS 2026: saldo, multa de 40% e saque | Baitaan"
+  description="Calcule quanto você tem de FGTS, o depósito mensal de 8%, a multa de 40% (ou 20% no acordo) e quanto pode sacar na demissão. Grátis e sem cadastro."
+>
+  <ToolPage
+    heading="Calculadora de FGTS 2026"
+    lead={`Todo mês o empregador deposita 8% do seu salário no FGTS. Se você for demitido sem justa causa, saca o saldo e recebe uma multa de 40% sobre ele: com R$ 3.000 de salário e 3 anos de trabalho, são cerca de ${brl.format(ex.totalAvailable)}.`}
+    updated="Atualizado: dezembro de 2026"
+    sourcesHeading="Fontes"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm", label: "Lei 8.036/1990 (FGTS), arts. 13, 15, 18 e 20" },
+      { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, art. 484-A (rescisão por acordo)" },
+      { href: "https://www.fgts.gov.br/", label: "FGTS (Caixa): consulta de saldo e saque-aniversário" },
+    ]}
+  >
+    <FgtsCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>Como o FGTS é calculado</h2>
+      <ol class="ms-5 list-decimal space-y-1">
+        <li><strong>Depósito mensal:</strong> 8% do salário bruto, incluindo horas extras, adicionais e comissões. Para aprendizes, 2%.</li>
+        <li><strong>13º e férias:</strong> também há depósito de 8% sobre o 13º salário e sobre as férias com o 1/3.</li>
+        <li><strong>Rendimento:</strong> o saldo rende 3% ao ano mais a TR, e recebe parte do lucro do fundo todo ano.</li>
+        <li><strong>Na saída:</strong> o tipo de rescisão decide se você saca o saldo e qual multa o empregador paga.</li>
+      </ol>
+      <p>O FGTS não é descontado do seu salário: é um custo do empregador, a mais do que você recebe.</p>
+
+      <h2>Exemplo: R$ 3.000 por mês, 3 anos</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Depósito mensal:</strong> 8% × R$ 3.000 = {brl.format(ex.monthlyDeposit)}.</li>
+        <li><strong>Por ano, com 13º e 1/3 de férias:</strong> {brl.format(ex.yearlyDeposits)}.</li>
+        <li><strong>Em 36 meses:</strong> {brl.format(ex.deposits)} em depósitos, mais {brl.format(ex.interest)} de rendimento: saldo de cerca de <strong>{brl.format(ex.balance)}</strong>.</li>
+        <li><strong>Demissão sem justa causa:</strong> multa de 40% = {brl.format(ex.fine)}. Total para sacar: <strong>{brl.format(ex.totalAvailable)}</strong>.</li>
+        <li><strong>No acordo:</strong> multa de 20% ({brl.format(exAcordo.fine)}) e saque de 80% do saldo ({brl.format(exAcordo.balanceWithdrawable)}): {brl.format(exAcordo.totalAvailable)}.</li>
+      </ol>
+
+      <h2>Saldo estimado por salário e tempo de trabalho</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-muted">
+              <th class="py-2 text-start font-medium">Salário</th>
+              <th class="py-2 text-end font-medium">1 ano</th>
+              <th class="py-2 text-end font-medium">3 anos</th>
+              <th class="py-2 text-end font-medium">5 anos</th>
+              <th class="py-2 text-end font-medium">Multa de 40% (5 anos)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.map((r) => (
+              <tr class="border-t border-hair">
+                <td class="py-2 tabular-nums">{brl.format(r.s)}</td>
+                <td class="py-2 text-end tabular-nums">{brl.format(r.y1.balance)}</td>
+                <td class="py-2 text-end tabular-nums">{brl.format(r.y3.balance)}</td>
+                <td class="py-2 text-end tabular-nums">{brl.format(r.y5.balance)}</td>
+                <td class="py-2 text-end tabular-nums">{brl.format(r.y5.fine)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>A primeira linha é o salário mínimo de 2026. Valores com depósitos sobre o 13º e o 1/3 de férias e rendimento de 3% ao ano, sem TR nem distribuição de lucros.</p>
+
+      <h2>Quanto você saca em cada tipo de saída</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Saída</th><th class="py-2 text-start font-medium">Saque do saldo</th><th class="py-2 text-start font-medium">Multa</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-hair"><td class="py-2">Demissão sem justa causa</td><td class="py-2">100%</td><td class="py-2">40%</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Acordo (art. 484-A)</td><td class="py-2">80%</td><td class="py-2">20%</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Fim de contrato de experiência ou por prazo</td><td class="py-2">100%</td><td class="py-2">Não</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Pedido de demissão</td><td class="py-2">Não</td><td class="py-2">Não</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Justa causa</td><td class="py-2">Não</td><td class="py-2">Não</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>O saldo que fica na conta continua seu e rende. Você pode sacá-lo depois em outras situações, como aposentadoria, compra da casa própria, doenças graves ou após 3 anos sem carteira assinada.</p>
+
+      <h2>A multa de 40%</h2>
+      <p>A multa é calculada sobre todos os depósitos feitos durante o contrato, com o rendimento, mesmo que parte já tenha sido sacada (por exemplo, no saque-aniversário ou para comprar a casa). O empregador deposita a multa na sua conta do FGTS junto com as verbas da rescisão, em até 10 dias após o fim do contrato.</p>
+      <p>Para ver a rescisão completa, com aviso prévio, 13º e férias, use a <a href="/calculadora-rescisao/">calculadora de rescisão</a>.</p>
+
+      <h2>Perguntas frequentes</h2>
+      <details class="bt-faq"><summary>O FGTS é descontado do meu salário?</summary><p>Não. Os 8% são pagos pelo empregador, a mais do salário. No contracheque o FGTS aparece só como informação, não como desconto.</p></details>
+      <details class="bt-faq"><summary>Como vejo meu saldo exato?</summary><p>No app FGTS, no site da Caixa ou no extrato enviado pela Caixa. Digite o saldo desta empresa na calculadora para uma conta mais precisa da multa.</p></details>
+      <details class="bt-faq"><summary>Quem optou pelo saque-aniversário recebe a multa?</summary><p>Sim. Na demissão sem justa causa a multa de 40% é paga normalmente, mas o saldo fica bloqueado. Ele só é liberado em situações como aposentadoria ou compra da casa própria, ou se você voltar à modalidade saque-rescisão e esperar o prazo de carência.</p></details>
+      <details class="bt-faq"><summary>Empregada doméstica tem FGTS?</summary><p>Sim. O empregador doméstico deposita 8% de FGTS e mais 3,2% por mês para um fundo que paga a multa na demissão sem justa causa.</p></details>
+      <details class="bt-faq"><summary>Quando o empregador deve depositar?</summary><p>Todo mês, junto com a folha. Se os depósitos atrasarem, você pode cobrar na Justiça do Trabalho; confira no app se todos os meses aparecem no extrato.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

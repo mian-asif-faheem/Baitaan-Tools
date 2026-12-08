@@ -9,7 +9,9 @@
     "./hijri": "./src/hijri/index.ts",
     "./gulf": "./src/gulf/index.ts",
     "./hijri-dates": "./src/hijri/dates.ts",
-    "./text": "./src/text/index.ts"
+    "./text": "./src/text/index.ts",
+    "./holidays": "./src/holidays/index.ts",
+    "./gulf-payroll": "./src/gulf/payroll.ts"
   },
   "scripts": {
     "test": "vitest run"

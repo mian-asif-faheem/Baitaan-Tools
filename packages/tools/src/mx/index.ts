@@ -41,3 +41,4 @@ export { MX_2026 } from "./rates-2026";
 export { vacationDays, vacaciones, vacationTable } from "./vacaciones";
 export { isrMensual, factorIntegracion, sueldoNeto } from "./sueldo-neto";
 export { finiquito, type Motivo, type FiniquitoResult } from "./finiquito";
+export * from "./isr";

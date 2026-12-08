@@ -1,0 +1,94 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import GosiCalc from "../components/GosiCalc.tsx";
+import { gosi, gosiAnnuityRate } from "@bt/tools/gulf-payroll";
+
+// Examples use the rates in force on this date (rebuilt each deploy).
+const ASOF = "2026-12-08";
+const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+const sar = (n: number) => `${nf.format(n)} ريال`;
+const pct = (r: number) => `${(r * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
+const ex = gosi({ basic: 10000, housing: 2500, other: 1000, saudi: true, date: ASOF });
+const exNew = gosi({ basic: 10000, housing: 2500, other: 1000, saudi: true, system: "new", date: ASOF });
+const exExpat = gosi({ basic: 10000, housing: 2500, other: 1000, saudi: false, date: ASOF });
+const steps = ["2024-07-03", "2025-07-01", "2026-07-01", "2027-07-01", "2028-07-01"].map((d) => ({ d, r: gosiAnnuityRate("new", d) }));
+const stepLabel: Record<string, string> = { "2024-07-03": "من 3 يوليو 2024", "2025-07-01": "من 1 يوليو 2025", "2026-07-01": "من 1 يوليو 2026", "2027-07-01": "من 1 يوليو 2027", "2028-07-01": "من 1 يوليو 2028" };
+const table = [4000, 6000, 8000, 10000, 15000, 20000].map((b) => ({ b, e: gosi({ basic: b, housing: b * 0.25, saudi: true, date: ASOF }), n: gosi({ basic: b, housing: b * 0.25, saudi: true, system: "new", date: ASOF }) }));
+---
+<Layout
+  bleed
+  title="حاسبة التأمينات الاجتماعية 2026: خصم التأمينات من الراتب | بيتان"
+  description="احسب خصم التأمينات الاجتماعية (GOSI) من راتبك في السعودية: حصة الموظف وصاحب العمل، ساند والأخطار المهنية، والنظام الجديد لعام 2024. مجانية ودون تسجيل."
+>
+  <ToolPage
+    heading="حاسبة التأمينات الاجتماعية (GOSI)"
+    lead={`يُخصم من راتب الموظف السعودي 9.75% من أجره الأساسي مع بدل السكن في النظام الحالي، وتزيد النسبة لمن سُجّل لأول مرة بعد 3 يوليو 2024. ولا يُخصم شيء من راتب غير السعودي، ويدفع صاحب العمل عنه 2% للأخطار المهنية.`}
+    updated="آخر تحديث: ديسمبر 2026"
+    sourcesHeading="المصادر"
+    sources={[
+      { href: "https://www.gosi.gov.sa/", label: "المؤسسة العامة للتأمينات الاجتماعية: نسب الاشتراك" },
+    ]}
+  >
+    <GosiCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>كيف يُحسب اشتراك التأمينات</h2>
+      <ol class="ms-5 list-decimal space-y-1">
+        <li><strong>الأجر الخاضع للاشتراك:</strong> الأجر الأساسي مع بدل السكن، بحد أقصى 45,000 ريال في الشهر. بدل النقل والبدلات الأخرى لا تدخل.</li>
+        <li><strong>الموظف السعودي:</strong> فرع المعاشات وساند (0.75%) من الموظف، ومثلهما من صاحب العمل، ويدفع صاحب العمل وحده 2% للأخطار المهنية.</li>
+        <li><strong>الموظف غير السعودي:</strong> لا يُخصم من راتبه شيء، ويدفع صاحب العمل 2% للأخطار المهنية فقط.</li>
+      </ol>
+
+      <h2>نسب الاشتراك</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الفئة</th><th class="py-2 text-end font-medium">الموظف</th><th class="py-2 text-end font-medium">صاحب العمل</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-hair"><td class="py-2">سعودي، النظام الحالي</td><td class="py-2 text-end tabular-nums">{pct(ex.employee.rate)}</td><td class="py-2 text-end tabular-nums">{pct(ex.employer.rate)}</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">سعودي، النظام الجديد (ديسمبر 2026)</td><td class="py-2 text-end tabular-nums">{pct(exNew.employee.rate)}</td><td class="py-2 text-end tabular-nums">{pct(exNew.employer.rate)}</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">غير سعودي</td><td class="py-2 text-end tabular-nums">0%</td><td class="py-2 text-end tabular-nums">2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>مثال: أجر أساسي 10,000 ريال وبدل سكن 2,500</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>الأجر الخاضع للاشتراك:</strong> 10,000 + 2,500 = {sar(ex.contributoryWage)}. بدل النقل (1,000 ريال) لا يدخل.</li>
+        <li><strong>النظام الحالي:</strong> المعاشات 9% = {sar(ex.employee.annuities)}، وساند 0.75% = {sar(ex.employee.saned)}. الخصم من الراتب: <strong>{sar(ex.employee.total)}</strong>، وصافي الراتب {sar(ex.netPay)}.</li>
+        <li><strong>النظام الجديد:</strong> المعاشات {pct(exNew.annuityRate)} = {sar(exNew.employee.annuities)}، فيصبح الخصم <strong>{sar(exNew.employee.total)}</strong>.</li>
+        <li><strong>صاحب العمل:</strong> يدفع {sar(ex.employer.total)} في النظام الحالي و{sar(exNew.employer.total)} في الجديد.</li>
+        <li><strong>لو كان الموظف غير سعودي:</strong> لا خصم من راتبه، ويدفع صاحب العمل {sar(exExpat.employer.total)}.</li>
+      </ol>
+
+      <h2>زيادة نسبة المعاشات في النظام الجديد</h2>
+      <p>يسري نظام التأمينات الاجتماعية الجديد على السعوديين الذين يسجّلون في التأمينات لأول مرة من 3 يوليو 2024. وترتفع فيه نسبة فرع المعاشات نصف نقطة كل سنة على كلٍّ من الموظف وصاحب العمل:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الفترة</th><th class="py-2 text-end font-medium">المعاشات (لكل طرف)</th></tr></thead>
+          <tbody>
+            {steps.map((s) => (<tr class="border-t border-hair"><td class="py-2">{stepLabel[s.d]}</td><td class="py-2 text-end tabular-nums">{pct(s.r)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>أما من كان مسجّلًا قبل 3 يوليو 2024 فتبقى نسبته 9% ولا تتغير.</p>
+
+      <h2>خصم التأمينات حسب الراتب</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الأجر الأساسي (+ سكن 25%)</th><th class="py-2 text-end font-medium">الخصم، النظام الحالي</th><th class="py-2 text-end font-medium">الخصم، النظام الجديد</th></tr></thead>
+          <tbody>
+            {table.map((r) => (<tr class="border-t border-hair"><td class="py-2 tabular-nums">{sar(r.b)}</td><td class="py-2 text-end tabular-nums">{sar(r.e.employee.total)}</td><td class="py-2 text-end tabular-nums">{sar(r.n.employee.total)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>أسئلة شائعة</h2>
+      <details class="bt-faq"><summary>هل يدخل بدل النقل في حساب التأمينات؟</summary><p>لا. يُحسب الاشتراك على الأجر الأساسي وبدل السكن فقط. وإذا كان السكن مقدَّمًا عينًا، تُقدَّر قيمته في الأجر الخاضع للاشتراك وفق تعليمات التأمينات.</p></details>
+      <details class="bt-faq"><summary>كيف أعرف هل أنا على النظام الجديد؟</summary><p>إذا كان أول تسجيل لك في التأمينات (في أي عمل) من 3 يوليو 2024، فأنت على النظام الجديد. ومن كانت له مدة اشتراك قبل ذلك يبقى على النظام الحالي. تجد ذلك في حسابك على موقع التأمينات أو تطبيقها.</p></details>
+      <details class="bt-faq"><summary>ما هو ساند؟</summary><p>نظام التأمين ضد التعطل عن العمل للسعوديين. يُخصم 0.75% من الموظف ومثلها من صاحب العمل، ويصرف للموظف تعويضًا مؤقتًا إذا فقد عمله لغير سبب منه.</p></details>
+      <details class="bt-faq"><summary>هل يُخصم شيء من راتب المقيم؟</summary><p>لا. لا يشترك غير السعودي في المعاشات ولا في ساند، ويدفع صاحب العمل عنه 2% فقط للأخطار المهنية. وله مكافأة نهاية الخدمة بدلًا من المعاش.</p></details>
+      <details class="bt-faq"><summary>ما الحد الأعلى للاشتراك؟</summary><p>45,000 ريال في الشهر. لو زاد أجرك الأساسي مع السكن على ذلك، يُحسب الاشتراك على 45,000 ريال فقط.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

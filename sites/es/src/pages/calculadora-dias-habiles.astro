@@ -1,0 +1,84 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import WorkingDaysCalc from "@bt/ui/WorkingDaysCalc.tsx";
+import { addWorkingDays, mxHolidays, workingDays } from "@bt/tools/holidays";
+import es from "../i18n/es.json";
+
+const Y = 2027;
+const hol = mxHolidays(Y);
+const long = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const monthName = new Intl.DateTimeFormat("es-MX", { month: "long", timeZone: "UTC" });
+const d = (iso: string) => long.format(new Date(`${iso}T00:00:00Z`));
+const last = (m: number) => new Date(Date.UTC(Y, m, 0)).getUTCDate();
+const pad = (n: number) => String(n).padStart(2, "0");
+const months = Array.from({ length: 12 }, (_, i) => {
+  const a = `${Y}-${pad(i + 1)}-01`, b = `${Y}-${pad(i + 1)}-${pad(last(i + 1))}`;
+  return { name: monthName.format(new Date(`${a}T00:00:00Z`)), r: workingDays(a, b, { holidays: hol }), sat: workingDays(a, b, { holidays: hol, weekend: [0] }) };
+});
+const year = workingDays(`${Y}-01-01`, `${Y}-12-31`, { holidays: hol });
+const exStart = `${Y}-03-10`;
+const exEnd = addWorkingDays(exStart, 15, { holidays: hol });
+const exR = workingDays(exStart, exEnd, { holidays: hol, includeStart: false });
+---
+<Layout
+  bleed
+  title="Calculadora de días hábiles en México 2027 (con festivos) | Baitaan"
+  description="Cuenta los días hábiles entre dos fechas o suma días hábiles a una fecha, descontando fines de semana y los días festivos de ley en México. Tabla de 2027."
+>
+  <ToolPage
+    heading="Calculadora de días hábiles en México"
+    lead={`Cuenta los días hábiles entre dos fechas, o calcula qué día vence un plazo de días hábiles, sin fines de semana ni los días de descanso obligatorio. En ${Y} hay ${year.workingDays} días hábiles de lunes a viernes.`}
+    updated="Actualizado: diciembre de 2026 · Días festivos 2026 a 2028"
+    sources={[
+      { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Ley Federal del Trabajo, artículos 74 y 75" },
+      { href: "https://www.ine.mx/", label: "INE: calendario electoral (jornada del 6 de junio de 2027)" },
+    ]}
+  >
+    <WorkingDaysCalc country="mx" lang="es" L={es.dias} client:load />
+
+    <Fragment slot="guide">
+      <h2>Cómo se cuentan los días hábiles</h2>
+      <p>Un día hábil es un día de trabajo: de lunes a viernes, sin contar los días de descanso obligatorio del artículo 74 de la Ley Federal del Trabajo. Si en tu trabajo el sábado es laboral, marca la casilla y la calculadora lo contará como día hábil.</p>
+      <p>Para un plazo de días hábiles, el día en que empieza a correr no cuenta: si te notifican un martes, el primer día hábil es el miércoles.</p>
+
+      <h2>Ejemplo: plazo de 15 días hábiles</h2>
+      <p>Un plazo de 15 días hábiles que empieza a correr el {d(exStart)} de {Y} vence el <strong>{d(exEnd)}</strong>. En medio hay {exR.calendarDays} días naturales, {exR.weekendDays} de fin de semana y {exR.holidays.length} día festivo{exR.holidays.length === 1 ? "" : "s"} ({exR.holidays.map((h) => `${d(h.date)}, ${h.name.local}`).join("; ")}).</p>
+
+      <h2>Días festivos de ley en {Y}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Fecha</th><th class="py-2 text-start font-medium">Motivo</th></tr></thead>
+          <tbody>
+            {hol.map((h) => (
+              <tr class="border-t border-hair"><td class="py-2">{d(h.date)}</td><td class="py-2">{h.name.local}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>El 6 de junio de {Y} hay elecciones federales y locales, que el artículo 74 también hace día de descanso. Cae en domingo.</p>
+
+      <h2>Días hábiles por mes en {Y}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Mes</th><th class="py-2 text-end font-medium">Lunes a viernes</th><th class="py-2 text-end font-medium">Lunes a sábado</th><th class="py-2 text-end font-medium">Festivos en día hábil</th></tr></thead>
+          <tbody>
+            {months.map((m) => (
+              <tr class="border-t border-hair"><td class="py-2 capitalize">{m.name}</td><td class="py-2 text-end tabular-nums">{m.r.workingDays}</td><td class="py-2 text-end tabular-nums">{m.sat.workingDays}</td><td class="py-2 text-end tabular-nums">{m.r.holidays.length}</td></tr>
+            ))}
+            <tr class="border-t border-hair font-semibold"><td class="py-2">Total</td><td class="py-2 text-end tabular-nums">{year.workingDays}</td><td class="py-2 text-end tabular-nums">{months.reduce((n, m) => n + m.sat.workingDays, 0)}</td><td class="py-2 text-end tabular-nums">{year.holidays.length}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Qué no cuenta como día festivo</h2>
+      <p>El 12 de diciembre, el Jueves y Viernes Santo, el 2 de noviembre y el 10 de mayo no son días de descanso obligatorio por ley, aunque muchas empresas los den. Tampoco los días inhábiles del SAT o de los tribunales, que tienen su propio calendario. Para un trámite ante una autoridad, revisa el calendario de esa dependencia.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <details class="bt-faq"><summary>¿El sábado es día hábil?</summary><p>Depende de tu jornada. La ley no dice que el sábado sea inhábil: si tu contrato incluye el sábado, es día laboral para ti. Para trámites ante autoridades, el sábado normalmente es inhábil.</p></details>
+      <details class="bt-faq"><summary>¿Cuánto me pagan si trabajo un día festivo?</summary><p>El salario del día más el doble, es decir, el triple (artículo 75 de la Ley Federal del Trabajo).</p></details>
+      <details class="bt-faq"><summary>¿Qué pasa si un festivo cae en fin de semana?</summary><p>No se recorre. En {Y}, el 1 de mayo y el 25 de diciembre caen en sábado y la jornada electoral en domingo.</p></details>
+      <details class="bt-faq"><summary>¿Cuenta el día de inicio?</summary><p>Para contar días entre dos fechas, la calculadora incluye el día de inicio y el final; puedes desmarcar el de inicio. Para sumar días hábiles, el día de inicio nunca cuenta.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

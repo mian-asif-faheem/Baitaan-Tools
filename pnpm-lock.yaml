@@ -20,6 +20,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@bt/tools':
+        specifier: workspace:*
+        version: link:../tools
       pdf-lib:
         specifier: 1.17.1
         version: 1.17.1

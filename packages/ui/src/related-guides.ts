@@ -30,6 +30,11 @@ const BY_TOOL: Record<string, Key[]> = {
   "alfarq-bayna-tarikhayn": ["holidays"],
   "calculadora-vacaciones": ["holidays"],
   "calculadora-ferias": ["holidays"],
+  "calculadora-dias-habiles": ["holidays"],
+  "calculadora-dias-uteis": ["holidays"],
+  "calculadora-isr": ["bonus"],
+  "calculadora-fgts": ["severance"],
+  "rateb-alijaza-uae": ["severance", "eid"],
 };
 
 /** Guides for a page path such as "/en/calculadora-finiquito/". */

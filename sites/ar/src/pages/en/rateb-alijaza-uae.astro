@@ -1,0 +1,84 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import UaeLeaveCalc from "../../components/UaeLeaveCalc.tsx";
+import { uaeLeave } from "@bt/tools/gulf-payroll";
+
+const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+const aed = (n: number) => `AED ${nf.format(n)}`;
+const n2 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const ex = uaeLeave({ basic: 8000, allowances: 4000, startDate: "2024-01-01", endDate: "2026-12-08", daysTaken: 50, leaveDays: 30 });
+const exShort = uaeLeave({ basic: 6000, startDate: "2026-04-01", endDate: "2026-12-08" });
+const byService = [
+  ["6 months", "2026-01-01", "2026-07-01"],
+  ["9 months", "2026-01-01", "2026-10-01"],
+  ["1 year", "2025-01-01", "2026-01-01"],
+  ["1 year 6 months", "2025-01-01", "2026-07-01"],
+  ["2 years", "2024-01-01", "2026-01-01"],
+  ["5 years", "2021-01-01", "2026-01-01"],
+].map(([l, a, b]) => ({ l, r: uaeLeave({ basic: 8000, startDate: a, endDate: b }) }));
+---
+<Layout
+  bleed
+  lang="en"
+  title="UAE leave salary calculator 2026: annual leave and payout | Baitaan"
+  description="Work out your annual leave salary in the UAE and the payout for unused leave when you leave a job, under article 29 of the UAE Labour Law. Free, no sign-up."
+>
+  <ToolPage
+    heading="UAE leave salary calculator"
+    lead="In the UAE you earn 30 days of paid annual leave for each year of service, paid at your full wage with allowances. Days you haven't used when you leave the job are paid on your basic wage only."
+    updated="Updated: December 2026"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://u.ae/en/information-and-services/jobs/employment-in-the-private-sector/types-of-leaves-and-entitlements-in-the-private-sector/annual-leave", label: "UAE Government portal: annual leave" },
+      { href: "https://www.mohre.gov.ae/", label: "Ministry of Human Resources and Emiratisation: Federal Decree-Law No. 33 of 2021, article 29" },
+    ]}
+  >
+    <UaeLeaveCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How many days of leave you earn</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Under 6 months:</strong> no annual leave yet.</li>
+        <li><strong>6 months to under a year:</strong> 2 days for each month of service.</li>
+        <li><strong>After a year:</strong> 30 days for each year, and for the final part-year in proportion to the time worked.</li>
+      </ul>
+
+      <h2>Leave salary and leave payout: the difference</h2>
+      <p><strong>Leave salary</strong> is what you are paid while on leave, at your full wage: basic plus the cash allowances in your contract, such as housing and transport. The daily wage is the monthly wage divided by 30.</p>
+      <p><strong>The unused leave payout</strong> is what you are paid when you leave the job for days you earned but didn't take. It is worked out on your <strong>basic wage only</strong>, under article 19 of the Labour Law's Executive Regulations.</p>
+
+      <h2>Example: AED 8,000 basic and AED 4,000 allowances</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Leave salary for 30 days:</strong> (8,000 + 4,000) ÷ 30 = {aed(ex.dailyFull)} a day, × 30 = <strong>{aed(ex.leaveSalary)}</strong>.</li>
+        <li><strong>Leave earned:</strong> from 1 January 2024 to 8 December 2026, {n2.format(ex.accrued)} days.</li>
+        <li><strong>Payout for days left:</strong> 50 days taken leaves {n2.format(ex.unused)} days. 8,000 ÷ 30 = {aed(ex.dailyBasic)}, × {n2.format(ex.unused)} = <strong>{aed(ex.encashment)}</strong>.</li>
+      </ol>
+      <p>Someone who started on 1 April 2026 has earned {n2.format(exShort.accrued)} days by 8 December 2026 (2 days for each of 8 months).</p>
+
+      <h2>Leave days earned by length of service</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Service</th><th class="py-2 text-end font-medium">Leave days</th><th class="py-2 text-end font-medium">Payout on AED 8,000 basic</th></tr></thead>
+          <tbody>
+            {byService.map((s) => (<tr class="border-t border-hair"><td class="py-2">{s.l}</td><td class="py-2 text-end tabular-nums">{n2.format(s.r.accrued)}</td><td class="py-2 text-end tabular-nums">{aed(s.r.encashment)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>Assuming no leave was taken in the period.</p>
+
+      <h2>Other annual leave rules</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>The employer sets the leave dates to suit the work and tells you at least a month ahead.</li>
+        <li>Unused days can be carried into the next year or paid out, under the company's rules.</li>
+        <li>When the job ends, the payout for unused days is paid with the end-of-service gratuity.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>Is leave salary basic only, or with allowances?</summary><p>With allowances. The law gives annual leave at full wage, and the wage includes basic pay and cash allowances. The payout for unused days when you leave is on basic pay only.</p></details>
+      <details class="bt-faq"><summary>Do I get the leave payout if I resign?</summary><p>Yes. Earned, unused days are paid when the job ends for any reason, including resignation, and so is the final part-year.</p></details>
+      <details class="bt-faq"><summary>Is the daily wage based on 30 or 365 days?</summary><p>The calculator uses the monthly wage ÷ 30, as for the gratuity. Some companies divide the yearly wage by 365, which gives a slightly different figure.</p></details>
+      <details class="bt-faq"><summary>Do these rules apply in free zones?</summary><p>They apply on the mainland and in free zones that follow the federal Labour Law. The DIFC and ADGM have their own employment laws.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

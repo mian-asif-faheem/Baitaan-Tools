@@ -1,0 +1,125 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import IsrCalc from "../../components/IsrCalc.tsx";
+import { MX_2026, calculoIsr, isrTable } from "@bt/tools/mx";
+import { money } from "../../components/form";
+
+const fmt = money("en");
+const pct = (r: number) => `${(r * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
+const table = isrTable(30.4);
+const ex = calculoIsr({ income: 15000 });
+const exQ = calculoIsr({ income: 7500, period: "quincenal" });
+const exSub = calculoIsr({ income: 10000 });
+const examples = [8000, 10000, 12000, 15000, 20000, 30000, 50000, 80000].map((g) => calculoIsr({ income: g }));
+const uma = MX_2026.uma.daily;
+---
+<Layout
+  bleed
+  lang="en"
+  title="Mexico ISR calculator 2026: tax on wages (SAT table) | Baitaan"
+  description="Work out the ISR withheld from your wages in Mexico in 2026: the SAT monthly, fortnightly or weekly table, the employment subsidy and your effective rate."
+>
+  <ToolPage
+    heading="Mexico ISR calculator 2026 for wages"
+    lead={`The ISR your employer withholds comes from the table in article 96 of the Income Tax Law: a percentage of what you earn above your row's lower limit, plus a fixed fee. On MX$15,000 a month it is ${fmt.format(ex.isr)}.`}
+    updated="Updated: December 2026 · 2026 ISR table (Anexo 8 RMF)"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf", label: "Income Tax Law (LISR), articles 93 and 96" },
+      { href: "https://www.sat.gob.mx/", label: "SAT: Anexo 8 of the 2026 Resolución Miscelánea Fiscal (tables)" },
+      { href: "https://www.dof.gob.mx/", label: "DOF 31/12/2025: employment subsidy decree" },
+      { href: "https://www.inegi.org.mx/temas/uma/", label: "INEGI: 2026 UMA value" },
+    ]}
+  >
+    <IsrCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How the ISR on your wages is worked out</h2>
+      <ol class="ms-5 list-decimal space-y-1">
+        <li>Take your taxable income for the period: gross pay minus the exempt parts.</li>
+        <li>Find the row of the period's table that the income falls in.</li>
+        <li>Subtract the row's lower limit and multiply the excess by the row's percentage.</li>
+        <li>Add the row's fixed fee. That is the ISR from the table.</li>
+        <li>If you earn up to {fmt.format(MX_2026.subsidio.incomeCeiling)} a month, subtract the employment subsidy of up to {fmt.format(MX_2026.subsidio.monthly)}.</li>
+      </ol>
+
+      <h2>Example: MX$15,000 a month</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Row:</strong> MX$15,000 is between {fmt.format(ex.row.lower)} and {fmt.format(ex.row.upper!)}.</li>
+        <li><strong>Excess:</strong> MX$15,000 − {fmt.format(ex.row.lower)} = {fmt.format(ex.excess)}.</li>
+        <li><strong>Marginal tax:</strong> {fmt.format(ex.excess)} × {pct(ex.row.rate)} = {fmt.format(ex.marginalTax)}.</li>
+        <li><strong>Fixed fee:</strong> {fmt.format(ex.row.fixed)}. ISR: {fmt.format(ex.marginalTax)} + {fmt.format(ex.row.fixed)} = <strong>{fmt.format(ex.isr)}</strong>.</li>
+        <li><strong>Subsidy:</strong> none, because MX$15,000 is above the {fmt.format(MX_2026.subsidio.incomeCeiling)} ceiling.</li>
+      </ol>
+      <p>The effective rate is {pct(ex.effectiveRate)}: the row says {pct(ex.row.rate)}, but that rate only applies to the excess.</p>
+      <p><strong>With the subsidy, MX$10,000 a month:</strong> the table gives {fmt.format(exSub.isrBeforeSubsidio)}; minus a subsidy of {fmt.format(exSub.subsidio)}, the withholding is <strong>{fmt.format(exSub.isr)}</strong>.</p>
+      <p><strong>If you are paid fortnightly:</strong> payroll uses the fortnightly table, which is the monthly one divided by 30.4 and multiplied by 15 days. On MX$7,500 a fortnight the ISR is {fmt.format(exQ.isr)}.</p>
+
+      <h2>2026 monthly ISR table</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-muted">
+              <th class="py-2 text-start font-medium">Lower limit</th>
+              <th class="py-2 text-start font-medium">Upper limit</th>
+              <th class="py-2 text-end font-medium">Fixed fee</th>
+              <th class="py-2 text-end font-medium">% on the excess</th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.map((r) => (
+              <tr class="border-t border-hair">
+                <td class="py-2 tabular-nums">{fmt.format(r.lower)}</td>
+                <td class="py-2 tabular-nums">{r.upper ? fmt.format(r.upper) : "And above"}</td>
+                <td class="py-2 text-end tabular-nums">{fmt.format(r.fixed)}</td>
+                <td class="py-2 text-end tabular-nums">{pct(r.rate)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Monthly ISR by salary</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-muted">
+              <th class="py-2 text-start font-medium">Monthly income</th>
+              <th class="py-2 text-end font-medium">ISR withheld</th>
+              <th class="py-2 text-end font-medium">Effective rate</th>
+              <th class="py-2 text-end font-medium">After ISR</th>
+            </tr>
+          </thead>
+          <tbody>
+            {examples.map((r) => (
+              <tr class="border-t border-hair">
+                <td class="py-2 tabular-nums">{fmt.format(r.income)}</td>
+                <td class="py-2 text-end tabular-nums">{fmt.format(r.isr)}</td>
+                <td class="py-2 text-end tabular-nums">{pct(r.effectiveRate)}</td>
+                <td class="py-2 text-end font-semibold tabular-nums">{fmt.format(r.net)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>To include IMSS contributions and see your final pay, use the <a href="/en/calculadora-sueldo-neto/">net salary calculator</a>.</p>
+
+      <h2>Which part of your income is exempt</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Aguinaldo:</strong> up to 30 UMA ({fmt.format(uma * 30)} in 2026).</li>
+        <li><strong>Holiday bonus and profit sharing (PTU):</strong> up to 15 UMA each ({fmt.format(uma * 15)}).</li>
+        <li><strong>Overtime:</strong> if you earn more than the minimum wage, half is exempt, up to 5 UMA a week.</li>
+        <li><strong>Minimum wage:</strong> minimum-wage earners pay no ISR on their wages.</li>
+      </ul>
+      <p>Anything above those limits is added to the taxable income of the month you receive it.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>What is the employment subsidy?</summary><p>A reduction of ISR for low earners. In 2026 it is up to {fmt.format(MX_2026.subsidio.monthly)} a month for income up to {fmt.format(MX_2026.subsidio.incomeCeiling)}. It is never paid in cash: if it is larger than your ISR, the ISR is zero.</p></details>
+      <details class="bt-faq"><summary>Why does my payslip show a different ISR?</summary><p>Your employer uses your exact taxable income for the period, which can include overtime, bonuses or deductions, and may use the daily or weekly table. Also check whether the subsidy was applied.</p></details>
+      <details class="bt-faq"><summary>Is my row's percentage what I pay on my whole salary?</summary><p>No. The percentage only applies to what you earn above the lower limit, so your effective rate is always lower: on MX$15,000 a month it is {pct(ex.effectiveRate)}, not {pct(ex.row.rate)}.</p></details>
+      <details class="bt-faq"><summary>Do I have to file an annual return?</summary><p>If you had one employer and earned up to MX$400,000 in the year, your employer does the annual calculation and you don't have to file. With two employers or other kinds of income, you usually do, in April.</p></details>
+      <details class="bt-faq"><summary>When does the table change?</summary><p>The table is updated when cumulative inflation passes 10%. The 2026 table was published in the DOF in December 2025. This page will be updated as soon as a new one is out.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

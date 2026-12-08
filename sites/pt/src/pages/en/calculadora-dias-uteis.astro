@@ -1,0 +1,88 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import WorkingDaysCalc from "@bt/ui/WorkingDaysCalc.tsx";
+import { addWorkingDays, brHolidays, workingDays } from "@bt/tools/holidays";
+import en from "../../i18n/en.json";
+
+const Y = 2027;
+const all = brHolidays(Y);
+const hol = all.filter((h) => !h.optional);
+const long = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "UTC" });
+const d = (iso: string) => long.format(new Date(`${iso}T00:00:00Z`));
+const last = (m: number) => new Date(Date.UTC(Y, m, 0)).getUTCDate();
+const pad = (n: number) => String(n).padStart(2, "0");
+const months = Array.from({ length: 12 }, (_, i) => {
+  const a = `${Y}-${pad(i + 1)}-01`, b = `${Y}-${pad(i + 1)}-${pad(last(i + 1))}`;
+  return { name: monthName.format(new Date(`${a}T00:00:00Z`)), r: workingDays(a, b, { holidays: hol }), sat: workingDays(a, b, { holidays: hol, weekend: [0] }) };
+});
+const year = workingDays(`${Y}-01-01`, `${Y}-12-31`, { holidays: hol });
+const yearOpt = workingDays(`${Y}-01-01`, `${Y}-12-31`, { holidays: all });
+const exStart = `${Y}-03-22`;
+const exEnd = addWorkingDays(exStart, 10, { holidays: hol });
+const exR = workingDays(exStart, exEnd, { holidays: hol, includeStart: false });
+---
+<Layout
+  bleed
+  lang="en"
+  title="Brazil working days calculator 2027 (national holidays) | Baitaan"
+  description="Count the working days between two dates in Brazil, or add working days to a date, without weekends and national holidays. With a 2027 table by month."
+>
+  <ToolPage
+    heading="Brazil working days calculator"
+    lead={`Count the working days between two dates, or find when a deadline in working days ends, without weekends and Brazil's national holidays. ${Y} has ${year.workingDays} working days from Monday to Friday, or ${yearOpt.workingDays} if you are off for Carnival and Corpus Christi.`}
+    updated="Updated: December 2026 · National holidays 2026 to 2028"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l0662.htm", label: "Law 662/1949 (national holidays), with Laws 6.802/1980, 9.093/1995 and 14.759/2023" },
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Law 605/1949, article 9 (work on holidays)" },
+    ]}
+  >
+    <WorkingDaysCalc country="br" L={en.dias} client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How working days are counted</h2>
+      <p>A working day is Monday to Friday, without national holidays. If Saturday is a working day where you work, tick the option and the calculator counts it. Carnival and Corpus Christi are not national holidays but optional days (pontos facultativos): tick that option if you have those days off.</p>
+      <p>For deadlines in working days, the start day doesn't count: if you are notified on a Monday, the first working day is Tuesday.</p>
+
+      <h2>Example: a 10-working-day deadline</h2>
+      <p>A 10-working-day deadline counted from {d(exStart)} {Y} ends on <strong>{d(exEnd)}</strong>. In between there are {exR.calendarDays} calendar days, {exR.weekendDays} weekend days and {exR.holidays.length} holiday{exR.holidays.length === 1 ? "" : "s"} ({exR.holidays.map((h) => `${d(h.date)}, ${h.name.en}`).join("; ")}).</p>
+
+      <h2>National holidays in {Y}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Date</th><th class="py-2 text-start font-medium">Holiday</th></tr></thead>
+          <tbody>
+            {all.map((h) => (
+              <tr class="border-t border-hair"><td class="py-2">{d(h.date)}</td><td class="py-2">{h.name.en}{h.optional && <span class="text-muted"> · optional day</span>}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Working days by month in {Y}</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Month</th><th class="py-2 text-end font-medium">Mon–Fri</th><th class="py-2 text-end font-medium">Mon–Sat</th><th class="py-2 text-end font-medium">Holidays on workdays</th></tr></thead>
+          <tbody>
+            {months.map((m) => (
+              <tr class="border-t border-hair"><td class="py-2">{m.name}</td><td class="py-2 text-end tabular-nums">{m.r.workingDays}</td><td class="py-2 text-end tabular-nums">{m.sat.workingDays}</td><td class="py-2 text-end tabular-nums">{m.r.holidays.length}</td></tr>
+            ))}
+            <tr class="border-t border-hair font-semibold"><td class="py-2">Total</td><td class="py-2 text-end tabular-nums">{year.workingDays}</td><td class="py-2 text-end tabular-nums">{months.reduce((n, m) => n + m.sat.workingDays, 0)}</td><td class="py-2 text-end tabular-nums">{year.holidays.length}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Without Carnival and Corpus Christi as days off. States and cities have their own holidays, such as 9 July in São Paulo state and 20 January in the city of Rio de Janeiro: take off your city's too.</p>
+
+      <h2>Working days at work and in the courts</h2>
+      <p>For pay, the CLT counts Saturday as a working day not worked when the week is Monday to Friday, which is why the weekly paid rest (DSR) and some deductions use a different count. Court deadlines follow each court's calendar, and the courts also suspend deadlines from 20 December to 20 January.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>Is Saturday a working day?</summary><p>For most deadlines, no. But in labour law Saturday is a working day not worked for people who work Monday to Friday. Tick the option if Saturday is a working day for you.</p></details>
+      <details class="bt-faq"><summary>Is Carnival a holiday?</summary><p>Not nationally. It is an optional day in federal offices; in companies it depends on state or city law, the collective agreement or the employer.</p></details>
+      <details class="bt-faq"><summary>How much am I paid for working on a holiday?</summary><p>Double for the day, unless the employer gives another day off (Law 605/1949, article 9).</p></details>
+      <details class="bt-faq"><summary>Does the start date count?</summary><p>When counting days between two dates, the calculator includes the start and end dates; you can untick the start date. When adding working days, the start date never counts.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

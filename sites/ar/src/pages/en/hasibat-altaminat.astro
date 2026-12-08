@@ -1,0 +1,93 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import GosiCalc from "../../components/GosiCalc.tsx";
+import { gosi, gosiAnnuityRate } from "@bt/tools/gulf-payroll";
+
+const ASOF = "2026-12-08";
+const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+const sar = (n: number) => `SAR ${nf.format(n)}`;
+const pct = (r: number) => `${(r * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
+const ex = gosi({ basic: 10000, housing: 2500, other: 1000, saudi: true, date: ASOF });
+const exNew = gosi({ basic: 10000, housing: 2500, other: 1000, saudi: true, system: "new", date: ASOF });
+const exExpat = gosi({ basic: 10000, housing: 2500, other: 1000, saudi: false, date: ASOF });
+const steps = [["From 3 July 2024", "2024-07-03"], ["From 1 July 2025", "2025-07-01"], ["From 1 July 2026", "2026-07-01"], ["From 1 July 2027", "2027-07-01"], ["From 1 July 2028", "2028-07-01"]].map(([l, d]) => ({ l, r: gosiAnnuityRate("new", d) }));
+const table = [4000, 6000, 8000, 10000, 15000, 20000].map((b) => ({ b, e: gosi({ basic: b, housing: b * 0.25, saudi: true, date: ASOF }), n: gosi({ basic: b, housing: b * 0.25, saudi: true, system: "new", date: ASOF }) }));
+---
+<Layout
+  bleed
+  lang="en"
+  title="GOSI calculator 2026: social insurance deduction in Saudi Arabia | Baitaan"
+  description="Work out the GOSI deduction from your salary in Saudi Arabia: employee and employer shares, SANED, occupational hazards and the 2024 Social Insurance Law rates."
+>
+  <ToolPage
+    heading="GOSI calculator (Saudi social insurance)"
+    lead="A Saudi employee on the existing system has 9.75% of basic wage plus housing deducted for GOSI, and the rate is higher for people first registered from 3 July 2024. Nothing is deducted from a non-Saudi employee's pay; the employer pays 2% for occupational hazards."
+    updated="Updated: December 2026"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.gosi.gov.sa/", label: "General Organization for Social Insurance (GOSI): contribution rates" },
+    ]}
+  >
+    <GosiCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How GOSI contributions are worked out</h2>
+      <ol class="ms-5 list-decimal space-y-1">
+        <li><strong>Contributory wage:</strong> basic wage plus housing allowance, up to SAR 45,000 a month. Transport and other allowances don't count.</li>
+        <li><strong>Saudi employees:</strong> annuities and SANED (0.75%) from the employee, the same from the employer, plus 2% occupational hazards paid by the employer alone.</li>
+        <li><strong>Non-Saudi employees:</strong> nothing is deducted; the employer pays 2% for occupational hazards only.</li>
+      </ol>
+
+      <h2>Contribution rates</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Employee</th><th class="py-2 text-end font-medium">Employee share</th><th class="py-2 text-end font-medium">Employer share</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-hair"><td class="py-2">Saudi, existing system</td><td class="py-2 text-end tabular-nums">{pct(ex.employee.rate)}</td><td class="py-2 text-end tabular-nums">{pct(ex.employer.rate)}</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Saudi, new system (December 2026)</td><td class="py-2 text-end tabular-nums">{pct(exNew.employee.rate)}</td><td class="py-2 text-end tabular-nums">{pct(exNew.employer.rate)}</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Non-Saudi</td><td class="py-2 text-end tabular-nums">0%</td><td class="py-2 text-end tabular-nums">2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Example: SAR 10,000 basic and SAR 2,500 housing</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Contributory wage:</strong> 10,000 + 2,500 = {sar(ex.contributoryWage)}. The SAR 1,000 transport allowance doesn't count.</li>
+        <li><strong>Existing system:</strong> annuities 9% = {sar(ex.employee.annuities)}, SANED 0.75% = {sar(ex.employee.saned)}. Deducted from pay: <strong>{sar(ex.employee.total)}</strong>; net pay {sar(ex.netPay)}.</li>
+        <li><strong>New system:</strong> annuities {pct(exNew.annuityRate)} = {sar(exNew.employee.annuities)}, so the deduction is <strong>{sar(exNew.employee.total)}</strong>.</li>
+        <li><strong>Employer:</strong> pays {sar(ex.employer.total)} on the existing system and {sar(exNew.employer.total)} on the new one.</li>
+        <li><strong>If the employee were non-Saudi:</strong> nothing deducted; the employer pays {sar(exExpat.employer.total)}.</li>
+      </ol>
+
+      <h2>Annuity rate rises under the new law</h2>
+      <p>The new Social Insurance Law applies to Saudis first registered with GOSI from 3 July 2024. Their annuity rate rises half a point each year, for both employee and employer:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Period</th><th class="py-2 text-end font-medium">Annuities (each side)</th></tr></thead>
+          <tbody>
+            {steps.map((s) => (<tr class="border-t border-hair"><td class="py-2">{s.l}</td><td class="py-2 text-end tabular-nums">{pct(s.r)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>Anyone registered before 3 July 2024 stays at 9%.</p>
+
+      <h2>GOSI deduction by salary</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Basic wage (+ 25% housing)</th><th class="py-2 text-end font-medium">Deduction, existing</th><th class="py-2 text-end font-medium">Deduction, new</th></tr></thead>
+          <tbody>
+            {table.map((r) => (<tr class="border-t border-hair"><td class="py-2 tabular-nums">{sar(r.b)}</td><td class="py-2 text-end tabular-nums">{sar(r.e.employee.total)}</td><td class="py-2 text-end tabular-nums">{sar(r.n.employee.total)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>Is the transport allowance included?</summary><p>No. Contributions are worked out on basic wage and housing allowance only. If housing is provided in kind, GOSI's rules set a value for it in the contributory wage.</p></details>
+      <details class="bt-faq"><summary>How do I know if I'm on the new system?</summary><p>If you were first registered with GOSI, in any job, from 3 July 2024, you are on the new system. Anyone with contributions before then stays on the existing one. Your GOSI account or app shows which applies.</p></details>
+      <details class="bt-faq"><summary>What is SANED?</summary><p>Unemployment insurance for Saudis. 0.75% is deducted from the employee and the same paid by the employer; it pays a temporary benefit if you lose your job through no fault of your own.</p></details>
+      <details class="bt-faq"><summary>Is anything deducted from an expat's salary?</summary><p>No. Non-Saudis are not covered by annuities or SANED; the employer pays 2% for occupational hazards only. Expats get an end-of-service award instead of a pension.</p></details>
+      <details class="bt-faq"><summary>What is the contribution cap?</summary><p>SAR 45,000 a month. If basic wage plus housing is higher, contributions are worked out on SAR 45,000.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>
