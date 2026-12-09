@@ -6,11 +6,14 @@ interface Props {
   items: { label: string; total: string; rows: [string, string][]; href: string; cta: string }[];
 }
 const { items } = Astro.props;
+// The arrow ends the label line, so the case and its result read as one sentence
+// ("… R$ 3.000 → R$ 13.392,64"), on screen and in the page text. Arabic labels point left.
+const arrow = (label: string) => (/[\u0600-\u06FF]/.test(label) ? "←" : "→");
 ---
 <ul class="bt-examples" data-animate="stagger">
   {items.map((e) => (
     <li>
-      <span class="bt-examples__label">{e.label}</span>
+      <span class="bt-examples__label">{e.label} {arrow(e.label)} </span>
       <bdi class="bt-examples__total">{e.total}</bdi>
       <dl>
         {e.rows.map(([k, v]) => (
