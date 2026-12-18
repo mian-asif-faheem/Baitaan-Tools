@@ -3,6 +3,14 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import ZakatCalc from "../../components/ZakatCalc.tsx";
+const xLoc = "en-GB";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { NISAB_GOLD_GRAMS as xNG, NISAB_SILVER_GRAMS as xNS } from "@bt/tools/gulf";
+const xGold = [300, 350, 400, 450, 500].map((p) => ({ p, nisab: p * xNG }));
+const xSilver = [3, 4, 5, 6].map((p) => ({ p, nisab: p * xNS }));
 ---
 <Layout
   bleed
@@ -36,6 +44,78 @@ import ZakatCalc from "../../components/ZakatCalc.tsx";
       <h2>Gold or silver?</h2>
       <p>At current prices the silver nisab is much lower than the gold nisab, so using silver makes zakat due on less wealth. Choose the view held by the scholars you follow.</p>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>The nisab at different gold prices</h2>
+
+      <p>Nisab = 85 grams × the price of a gram of 24-carat gold. If your zakatable wealth reaches this and a lunar year has passed, zakat is due.</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Gold price per gram</th><th class="py-2 text-end font-medium">Nisab</th><th class="py-2 text-end font-medium">Zakat on exactly the nisab</th></tr></thead>
+
+          <tbody>
+
+            {xGold.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.p} SAR</td><td class="py-2 text-end tabular-nums">{xN(r.nisab, 0)} SAR</td><td class="py-2 text-end tabular-nums">{xN(r.nisab * 0.025)} SAR</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>With silver: 595 grams. At a silver price of {xSilver.map((r) => `${r.p}`).join(" / ")} SAR a gram, the nisab is {xSilver.map((r) => xN(r.nisab, 0)).join(" / ")} SAR.</p>
+
+
+      <h2>What counts towards zakat and what doesn't</h2>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+
+        <div>
+
+          <h3 class="text-base font-semibold">Counts</h3>
+
+          <ul class="ms-5 list-disc space-y-1">
+
+            <li>Cash, savings and deposits</li>
+
+            <li>Gold and silver kept as savings</li>
+
+            <li>Shares and funds held for trading</li>
+
+            <li>Trade goods at their value on the day</li>
+
+            <li>Money owed to you that you expect to collect</li>
+
+          </ul>
+
+        </div>
+
+        <div>
+
+          <h3 class="text-base font-semibold">Doesn't count</h3>
+
+          <ul class="ms-5 list-disc space-y-1">
+
+            <li>The home you live in</li>
+
+            <li>Your car, furniture and things for personal use</li>
+
+            <li>Work tools and equipment</li>
+
+            <li>Debts due from you are subtracted from the total</li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+      <p class="text-sm text-muted">These are the general rules most scholars follow; some points are debated, so ask a scholar you trust about your own case.</p>
+
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Is there zakat on jewellery?</summary><p>Scholars differ on gold kept for personal use. Enter in the calculator the gold you believe zakat is due on.</p></details>
       <details class="bt-faq"><summary>Where can I find today's gold price?</summary><p>From your bank's website or the gold shop you deal with. Enter the price per gram in the same currency as your money.</p></details>
@@ -43,6 +123,10 @@ import ZakatCalc from "../../components/ZakatCalc.tsx";
       <details class="bt-faq"><summary>When should I pay zakat?</summary><p>When a full Hijri year has passed while your wealth stayed at or above the nisab. Many people fix their zakat date in Ramadan and calculate on that day every year.</p></details>
       <details class="bt-faq"><summary>What if I count by the Gregorian year?</summary><p>The Gregorian year is about 11 days longer, so some people use 2.577% instead of 2.5% to make up the difference.</p></details>
       <details class="bt-faq"><summary>Is this the same as zakat al-fitr?</summary><p>No. Zakat al-fitr is a fixed amount per person paid before the Eid prayer; this calculator is for zakat on wealth. See the <a class="text-link underline" href="/en/kam-baqi-ala-eid-alfitr/">Eid al-Fitr page</a>.</p></details>
+
+      <details class="bt-faq"><summary>Is zakat due on shares?</summary><p>Shares held for trading are counted at their market value on the day. Shares held as a long-term investment are treated differently by different scholars, and many listed companies in Saudi Arabia pay zakat on behalf of their shareholders.</p></details>
+
+      <details class="bt-faq"><summary>Do I subtract my whole mortgage?</summary><p>Many scholars say only the instalments due now are subtracted, not the whole loan. Enter the instalments currently due in the debts field.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

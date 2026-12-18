@@ -3,6 +3,14 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import HijriAgeCalc from "../../components/HijriAgeCalc.tsx";
+const xLoc = "en-GB";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { hijriAge as xHA } from "@bt/tools/hijri";
+const xOn = new Date(Date.UTC(2027, 0, 1));
+const xAges = [10, 15, 18, 21, 25, 30, 33, 40, 50, 60, 65, 70].map((g) => ({ g, h: xHA(new Date(Date.UTC(2027 - g, 0, 1)), xOn) }));
 ---
 <Layout
   bleed
@@ -42,10 +50,24 @@ import HijriAgeCalc from "../../components/HijriAgeCalc.tsx";
         <li><strong>Hijri:</strong> 34 years, 11 months and 13 days.</li>
       </ul>
       <p>The gap is almost a full Hijri year, because 34 Hijri years are about a year shorter than 34 Gregorian years.</p>
+      <!-- extra-content-2026-12 -->
+      <h2>Gregorian age and the matching Hijri age</h2>
+      <p>For someone whose Gregorian birthday is 1 January 2027:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Gregorian age</th><th class="py-2 text-start font-medium">Hijri age</th></tr></thead>
+          <tbody>
+            {xAges.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.g}</td><td class="py-2">{r.h.years} years {r.h.months} months</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>The gap grows with age: about a full year at 33, and two at 65.</p>
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Why is my Hijri age higher?</summary><p>Because a Hijri year is about 11 days shorter, so Hijri years add up faster: your Hijri age gains about one year every 33 years.</p></details>
       <details class="bt-faq"><summary>Which calendar do Saudi documents use?</summary><p>Saudi government bodies use the Umm al-Qura calendar for Hijri dates, and many recent documents show both dates.</p></details>
       <details class="bt-faq"><summary>Can my Hijri birth date be a day off?</summary><p>Yes. If months in your country began by moon sighting when you were born, the date may differ by a day from Umm al-Qura. Go by the date on your official documents.</p></details>
+      <details class="bt-faq"><summary>How many Hijri years are 60 Gregorian years?</summary><p>About {xAges[9].h.years} Hijri years and {xAges[9].h.months} months, because every 33 Gregorian years are about 34 Hijri years.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

@@ -3,6 +3,18 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import HijriConverter from "../../components/HijriConverter.tsx";
+const xLoc = "en-GB";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { toGregorian as xToG, hijriMonthLength as xLen, HIJRI_MONTHS_AR as xMAR, HIJRI_MONTHS_EN as xMEN } from "@bt/tools/hijri";
+const xYears = Array.from({ length: 21 }, (_, i) => 1440 + i).map((y) => {
+  const a = xToG({ year: y, month: 1, day: 1 });
+  const b = new Date(xToG({ year: y + 1, month: 1, day: 1 }).getTime() - xDAY);
+  return { y, a, b, days: Math.round((b.getTime() - a.getTime()) / xDAY) + 1 };
+});
+const xMonths = Array.from({ length: 12 }, (_, i) => ({ i, len: xLen(1448, i + 1), start: xToG({ year: 1448, month: i + 1, day: 1 }) }));
 ---
 <Layout
   bleed
@@ -37,10 +49,44 @@ import HijriConverter from "../../components/HijriConverter.tsx";
       </ul>
       <h2>A quick estimate without the converter</h2>
       <p>Gregorian year ≈ Hijri year − (Hijri year ÷ 33) + 622. For 1448: 1448 − 43.9 + 622 ≈ 2026, and 1448 AH did begin in June 2026. Use the converter for the exact day.</p>
+      <!-- extra-content-2026-12 -->
+      <h2>Hijri years and their Gregorian dates</h2>
+      <p>The first and last day of each Hijri year and its length, by the Umm al-Qura calendar, from 1440 to 1460 AH.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Year</th><th class="py-2 text-start font-medium">Starts (1 Muharram)</th><th class="py-2 text-start font-medium">Ends</th><th class="py-2 text-end font-medium">Days</th></tr></thead>
+          <tbody>
+            {xYears.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y} AH</td><td class="py-2">{xDs(r.a)}</td><td class="py-2">{xDs(r.b)}</td><td class="py-2 text-end tabular-nums">{r.days}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>The Hijri months of 1448 AH</h2>
+      <p>A month's length is not fixed: the same month can have 29 days one year and 30 the next. These are the months of the current year:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Month</th><th class="py-2 text-start font-medium">Starts</th><th class="py-2 text-end font-medium">Days</th></tr></thead>
+          <tbody>
+            {xMonths.map((m) => (<tr class="border-t border-hair"><td class="py-2">{m.i + 1}. {xMEN[m.i]}</td><td class="py-2">{xDs(m.start)}</td><td class="py-2 text-end tabular-nums">{m.len}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>When you need to convert a date</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>Expiry dates written in Hijri, such as on an ID, residence permit or driving licence, to know the Gregorian day.</li>
+        <li>Birth dates in older documents written only in Hijri.</li>
+        <li>Contracts and leases whose term is in Hijri years, which are 10 or 11 days shorter than Gregorian ones.</li>
+        <li>Occasions: Ramadan, the two Eids and the Day of Arafah.</li>
+      </ul>
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>What are the Hijri months?</summary><p>In order: Muharram, Safar, Rabi al-Awwal, Rabi al-Thani, Jumada al-Ula, Jumada al-Akhirah, Rajab, Shaban, Ramadan, Shawwal, Dhu al-Qadah and Dhu al-Hijjah.</p></details>
       <details class="bt-faq"><summary>Why does another site give a date one day off?</summary><p>Some sites use a fixed arithmetic Hijri calendar or local moon sighting instead of Umm al-Qura. This converter uses Umm al-Qura, Saudi Arabia's official calendar.</p></details>
       <details class="bt-faq"><summary>Does it work for dates of birth and documents?</summary><p>Yes. For an age in both calendars, use the <a class="text-link underline" href="/en/hisab-alumr-bilhijri/">Hijri age calculator</a>.</p></details>
+      <details class="bt-faq"><summary>How many days are in a Hijri year?</summary><p>354 or 355. For example, 1448 AH has {xYears[8].days} days, from {xDs(xYears[8].a)} to {xDs(xYears[8].b)}.</p></details>
+      <details class="bt-faq"><summary>What range of dates can it convert?</summary><p>The tool uses the Umm al-Qura table built into your browser, which covers roughly 1300 to 1600 AH: enough for birth dates, documents and future dates.</p></details>
+      <details class="bt-faq"><summary>Does it show the day of the week?</summary><p>Yes. With the converted date it shows the weekday, which is the same in both calendars.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

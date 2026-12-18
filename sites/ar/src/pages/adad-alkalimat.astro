@@ -42,6 +42,23 @@ import WordCounter from "../components/WordCounter.tsx";
         <li>الجمل: 2، لأن النص فيه نقطتان.</li>
       </ul>
       <p>لو حسبت التشكيل حروفًا لظهر النص أطول بثماني علامات مما هو فعلًا.</p>
+      <!-- extra-content-2026-12 -->
+      <h2>حدود الطول الشائعة</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">أين</th><th class="py-2 text-start font-medium">الحد</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-hair"><td class="py-2">منشور على X (تويتر)</td><td class="py-2">280 حرفًا</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">رسالة SMS بالعربية</td><td class="py-2">70 حرفًا للرسالة الواحدة</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">رسالة SMS بالإنجليزية</td><td class="py-2">160 حرفًا</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">وصف منشور إنستغرام</td><td class="py-2">2,200 حرف</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">منشور LinkedIn</td><td class="py-2">3,000 حرف</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">وصف الصفحة في نتائج Google</td><td class="py-2">نحو 150–160 حرفًا تظهر كاملة</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>لماذا 70 حرفًا فقط في الرسالة العربية؟ لأن الحروف العربية تُرسَل بترميز يستهلك ضعف المساحة، فإذا زاد النص عليها قُسِّم إلى أكثر من رسالة. وانتبه إلى أن التشكيل يُحسب حروفًا في الرسائل والمنصات.</p>
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>لماذا يختلف العدد عن برنامج Word؟</summary><p>يعدّ Word الكلمات بالمسافات، وقد يحسب «و» أو الأرقام أو الرموز المفصولة بمسافة كلمات مستقلة. هذه الأداة تعدّ أيضًا بالمسافات، لكنها لا تحسب علامات الترقيم وحدها كلمات، لذلك قد يختلف العدد قليلًا.</p></details>
       <details class="bt-faq"><summary>هل يُحسب التشكيل؟</summary><p>يظهر عدد الحروف بالتشكيل ودونه، ويظهر عدد علامات التشكيل وحده. أما عدد الكلمات فلا يتأثر بالتشكيل.</p></details>

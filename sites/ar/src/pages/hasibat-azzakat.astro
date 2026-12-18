@@ -3,6 +3,14 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import ZakatCalc from "../components/ZakatCalc.tsx";
+const xLoc = "ar-u-nu-latn";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { NISAB_GOLD_GRAMS as xNG, NISAB_SILVER_GRAMS as xNS } from "@bt/tools/gulf";
+const xGold = [300, 350, 400, 450, 500].map((p) => ({ p, nisab: p * xNG }));
+const xSilver = [3, 4, 5, 6].map((p) => ({ p, nisab: p * xNS }));
 ---
 <!-- TODO (native review): Arabic copy, and a scholar's review of the guide. -->
 <Layout
@@ -36,6 +44,78 @@ import ZakatCalc from "../components/ZakatCalc.tsx";
       <h2>الذهب أم الفضة؟</h2>
       <p>نصاب الفضة أقل بكثير من نصاب الذهب بالأسعار الحالية، فمن يحسب بالفضة تجب عليه الزكاة في مال أقل. اختر ما يأخذ به أهل العلم الذين تتبعهم.</p>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>النصاب حسب سعر الذهب</h2>
+
+      <p>النصاب = 85 غرامًا × سعر غرام الذهب عيار 24. إذا بلغت أموالك الزكوية هذا المبلغ وحال عليها الحول فعليك الزكاة.</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">سعر غرام الذهب</th><th class="py-2 text-end font-medium">النصاب</th><th class="py-2 text-end font-medium">الزكاة على النصاب نفسه</th></tr></thead>
+
+          <tbody>
+
+            {xGold.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.p} ريال</td><td class="py-2 text-end tabular-nums">{xN(r.nisab, 0)} ريال</td><td class="py-2 text-end tabular-nums">{xN(r.nisab * 0.025)} ريال</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>وبالفضة: 595 غرامًا. فإذا كان سعر غرام الفضة {xSilver.map((r) => `${r.p}`).join(" / ")} ريال، يكون النصاب {xSilver.map((r) => xN(r.nisab, 0)).join(" / ")} ريال.</p>
+
+
+      <h2>ما يدخل في حساب الزكاة وما لا يدخل</h2>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+
+        <div>
+
+          <h3 class="text-base font-semibold">يدخل</h3>
+
+          <ul class="ms-5 list-disc space-y-1">
+
+            <li>النقد في الحساب والمدخرات والودائع</li>
+
+            <li>الذهب والفضة المدّخران</li>
+
+            <li>الأسهم والصناديق المعدّة للتجارة</li>
+
+            <li>بضاعة التجارة بقيمتها يوم الحساب</li>
+
+            <li>الديون التي لك ويُرجى تحصيلها</li>
+
+          </ul>
+
+        </div>
+
+        <div>
+
+          <h3 class="text-base font-semibold">لا يدخل</h3>
+
+          <ul class="ms-5 list-disc space-y-1">
+
+            <li>البيت الذي تسكنه</li>
+
+            <li>السيارة والأثاث والأجهزة للاستعمال</li>
+
+            <li>أدوات العمل والمعدات</li>
+
+            <li>الديون الحالّة عليك تُطرح من المجموع</li>
+
+          </ul>
+
+        </div>
+
+      </div>
+
+      <p class="text-sm text-muted">هذه قواعد عامة عند أكثر العلماء، وفي بعض المسائل خلاف؛ ارجع إلى من تثق بعلمه في حالتك.</p>
+
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>هل في ذهب الزينة زكاة؟</summary><p>اختلف العلماء في الذهب المعدّ للاستعمال الشخصي. أدخل في الحاسبة الذهب الذي تعتقد وجوب الزكاة فيه.</p></details>
       <details class="bt-faq"><summary>من أين أعرف سعر الذهب اليوم؟</summary><p>من موقع البنك أو محل الذهب الذي تتعامل معه. أدخل سعر الغرام بالعملة نفسها التي أدخلت بها أموالك.</p></details>
@@ -43,6 +123,10 @@ import ZakatCalc from "../components/ZakatCalc.tsx";
       <details class="bt-faq"><summary>متى أُخرج الزكاة؟</summary><p>إذا حال الحول الهجري على مالك وهو بالغ النصاب. ويجعل كثيرون موعد زكاتهم في رمضان ويحسبونها في اليوم نفسه كل عام.</p></details>
       <details class="bt-faq"><summary>وإن حسبت بالسنة الميلادية؟</summary><p>السنة الميلادية أطول بنحو 11 يومًا، لذلك يحسب بعضهم 2.577% بدل 2.5% تعويضًا عن الفرق.</p></details>
       <details class="bt-faq"><summary>هل هي زكاة الفطر نفسها؟</summary><p>لا. زكاة الفطر مقدار ثابت عن كل فرد يُخرَج قبل صلاة العيد، أما هذه الحاسبة فلزكاة المال. اطّلع على <a class="text-link underline" href="/kam-baqi-ala-eid-alfitr/">صفحة عيد الفطر</a>.</p></details>
+
+      <details class="bt-faq"><summary>هل تُزكّى الأسهم؟</summary><p>الأسهم المعدّة للبيع والتجارة تُزكّى بقيمتها السوقية يوم الحساب. أما المقتناة للاستثمار طويل المدى ففيها تفصيل عند العلماء، وكثير من الشركات المدرجة في السعودية تزكّي عن مساهميها.</p></details>
+
+      <details class="bt-faq"><summary>هل أطرح القرض العقاري كله من أموالي؟</summary><p>يرى كثير من العلماء أن يُطرح ما حلّ من أقساطه فقط، لا كامل القرض. أدخل في خانة الديون الأقساط المستحقة الآن.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

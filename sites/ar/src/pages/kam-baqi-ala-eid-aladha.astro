@@ -12,6 +12,13 @@ const gYear = next.gregorian.getUTCFullYear();
 const fmt = new Intl.DateTimeFormat("ar-u-nu-latn", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" });
 const arafah = fmt.format(toGregorian({ year: y, month: 12, day: 9 }));
 const tarwiyah = fmt.format(toGregorian({ year: y, month: 12, day: 8 }));
+const xLoc = "ar-u-nu-latn";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { toGregorian as xToG } from "@bt/tools/hijri";
+const xAdha = Array.from({ length: 5 }, (_, i) => 1448 + i).map((y) => ({ y, arafah: xToG({ year: y, month: 12, day: 9 }), eid: xToG({ year: y, month: 12, day: 10 }), last: xToG({ year: y, month: 12, day: 13 }) }));
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -47,10 +54,29 @@ const tarwiyah = fmt.format(toGregorian({ year: y, month: 12, day: 8 }));
 
       <h2>كيف يعمل العد التنازلي؟</h2>
       <p>يُحسَب الوقت المتبقي حتى منتصف الليل بتوقيت مكة المكرمة، أي حتى بداية يوم 10 ذي الحجة {y} هـ، الموافق {fmt.format(next.gregorian)} حسب تقويم أم القرى. وبعد العيد ينتقل العدّ إلى العام التالي.</p>
+      <!-- extra-content-2026-12 -->
+      <h2>إجازة عيد الأضحى 1448 في القطاع الخاص</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>السعودية:</strong> 4 أيام تبدأ من يوم عرفة، أي من {xD(xAdha[0].arafah)}.</li>
+        <li><strong>الإمارات:</strong> يوم عرفة وأيام العيد من 10 إلى 12 ذي الحجة، أي 4 أيام للقطاعين العام والخاص.</li>
+      </ul>
+
+      <h2>عيد الأضحى في السنوات القادمة</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">السنة</th><th class="py-2 text-start font-medium">يوم عرفة</th><th class="py-2 text-start font-medium">العيد</th><th class="py-2 text-start font-medium">آخر أيام التشريق</th></tr></thead>
+          <tbody>
+            {xAdha.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y} هـ</td><td class="py-2">{xDs(r.arafah)}</td><td class="py-2">{xDs(r.eid)}</td><td class="py-2">{xDs(r.last)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>متى يوم عرفة؟</summary><p>في التاسع من ذي الحجة، قبل العيد بيوم، الموافق {arafah} حسب تقويم أم القرى. يقف فيه الحجاج بعرفة، ويصومه كثير من غير الحجاج.</p></details>
       <details class="bt-faq"><summary>متى يبدأ وقت الأضحية وينتهي؟</summary><p>يبدأ بعد صلاة العيد في العاشر من ذي الحجة، وينتهي بغروب شمس الثالث عشر منه، آخر أيام التشريق، على قول كثير من العلماء.</p></details>
       <details class="bt-faq"><summary>كم بين عيد الفطر وعيد الأضحى؟</summary><p>نحو شهرين وعشرة أيام: بقية شوال وشهر ذي القعدة كاملًا والأيام العشرة الأولى من ذي الحجة، أي بين 67 و69 يومًا.</p></details>
+      <details class="bt-faq"><summary>ما أيام التشريق؟</summary><p>الأيام الثلاثة بعد يوم العيد: 11 و12 و13 ذي الحجة. وفي 1448 هـ تنتهي في {xD(xAdha[0].last)} حسب تقويم أم القرى.</p></details>
+      <details class="bt-faq"><summary>كم أيام إجازة عيد الأضحى؟</summary><p>4 أيام في القطاع الخاص بالسعودية تبدأ من يوم عرفة، و4 أيام في الإمارات من يوم عرفة إلى 12 ذي الحجة. وللقطاع الحكومي في السعودية إجازة أطول يحددها مجلس الوزراء.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

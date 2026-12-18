@@ -7,6 +7,15 @@ import SplitBar from "@bt/ui/sections/SplitBar.astro";
 import Steps from "@bt/ui/sections/Steps.astro";
 import Checklist from "@bt/ui/sections/Checklist.astro";
 import EosCalc from "../../components/EosCalc.tsx";
+const xLoc = "en-GB";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { saudiEos as xEos } from "@bt/tools/gulf";
+import XBarChart from "@bt/ui/BarChart.astro";
+const xYrs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
+const xSa = xYrs.map((y) => ({ y, ended: xEos({ monthlyWage: 10000, years: y, reason: "employer" }).award, quit: xEos({ monthlyWage: 10000, years: y, reason: "resignation" }).award }));
 ---
 <Layout
   bleed
@@ -70,10 +79,50 @@ import EosCalc from "../../components/EosCalc.tsx";
       <h2>Have these ready</h2>
       <Checklist items={["Your employment contract", "Your start date and last working day", "Your latest payslip showing allowances", "The resignation or termination letter"]} />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>The award by years of service (actual wage SAR 10,000)</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Years</th><th class="py-2 text-end font-medium">Contract ended</th><th class="py-2 text-end font-medium">Resignation</th></tr></thead>
+
+          <tbody>
+
+            {xSa.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y}</td><td class="py-2 text-end tabular-nums">{xN(r.ended)} SAR</td><td class="py-2 text-end tabular-nums">{xN(r.quit)} SAR</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <XBarChart
+
+        caption={"The award when the contract ends compared with resignation. Note the jumps after year 5 (one third to two thirds) and at year 10 (the full award)."}
+
+        legend={["Contract ended", "Resignation"]}
+
+        bars={xSa.filter((r) => [2, 4, 5, 6, 8, 10, 15, 20].includes(r.y)).map((r) => ({ label: `${r.y} years`, values: [r.ended, r.quit], display: [xN(r.ended, 0), xN(r.quit, 0)] }))}
+
+      />
+
+
+      <h2>When no award is due</h2>
+
+      <p>No award is due if the employer ends the contract for one of the reasons in article 80, such as assaulting the employer, unexcused absence of more than 30 separate days in a year or 15 in a row after a warning, or failing the essential duties of the contract despite written warnings. Nor is any due on resignation before two years of service.</p>
+
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>When must the award be paid?</summary><p>Within a week of the end of employment if the employer ended it, and within two weeks if the worker resigned (Article 88).</p></details>
       <details class="bt-faq"><summary>Does the award include housing allowance?</summary><p>Yes. It is calculated on the actual wage including allowances due, except items such as commissions that both parties agreed to exclude.</p></details>
       <details class="bt-faq"><summary>Do I get an award if my contract ends during probation?</summary><p>No. No end-of-service award is due if the contract ends during the probation period.</p></details>
+
+      <details class="bt-faq"><summary>Is the award due when a fixed-term contract ends?</summary><p>Yes, in full. The end of a fixed-term contract is treated as the contract ending under article 84, not as resignation.</p></details>
+
+      <details class="bt-faq"><summary>Do non-Saudi workers get the award?</summary><p>Yes. The award rules in the Labour Law apply to private-sector workers whatever their nationality, and are worked out the same way.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

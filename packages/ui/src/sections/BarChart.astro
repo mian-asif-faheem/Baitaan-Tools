@@ -1,0 +1,44 @@
+---
+/**
+ * A small horizontal bar chart drawn with HTML, so it follows the page direction (RTL or LTR),
+ * scales on phones and its numbers stay readable by search engines and screen readers.
+ * One or two series per row; values are drawn relative to the largest value.
+ */
+interface Bar {
+  label: string;
+  values: number[];
+  display: string[];
+}
+interface Props {
+  caption: string;
+  legend?: string[];
+  bars: Bar[];
+}
+const { caption, legend, bars } = Astro.props;
+const max = Math.max(1, ...bars.flatMap((b) => b.values));
+---
+<figure class="bt-chart" data-animate>
+  {legend && legend.length > 1 && (
+    <div class="bt-chart__legend" aria-hidden="true">
+      {legend.map((l, i) => (
+        <span><i class={`bt-chart__key s${i}`}></i>{l}</span>
+      ))}
+    </div>
+  )}
+  <div class="bt-chart__rows">
+    {bars.map((b) => (
+      <div class="bt-chart__row">
+        <span class="bt-chart__label">{b.label}</span>
+        <div class="bt-chart__bars">
+          {b.values.map((v, i) => (
+            <div class="bt-chart__bar">
+              <span class={`bt-chart__fill s${i}`} style={`inline-size:${((v / max) * 100).toFixed(1)}%`}></span>
+              <bdi class="bt-chart__val">{legend && legend.length > 1 ? `${legend[i]}: ` : ""}{b.display[i]}</bdi>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

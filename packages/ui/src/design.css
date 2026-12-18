@@ -2677,3 +2677,77 @@ html.bt-sm-lock {
   color: var(--on-primary);
   text-decoration: none;
 }
+
+/* ───────────── Bar chart (sections/BarChart.astro) ───────────── */
+.bt-chart {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  background: var(--card);
+}
+.bt-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-block-end: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.bt-chart__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bt-chart__key {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 3px;
+}
+.bt-chart__rows {
+  display: grid;
+  gap: 10px;
+}
+.bt-chart__row {
+  display: grid;
+  grid-template-columns: minmax(84px, 26%) 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.bt-chart__label {
+  font-size: 14px;
+}
+.bt-chart__bars {
+  display: grid;
+  gap: 4px;
+}
+.bt-chart__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.bt-chart__fill {
+  display: block;
+  block-size: 14px;
+  min-inline-size: 3px;
+  border-radius: 4px;
+}
+.bt-chart__val {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.bt-chart .s0 {
+  background: var(--primary);
+}
+.bt-chart .s1 {
+  background: var(--muted);
+  opacity: 0.55;
+}
+.bt-chart figcaption {
+  margin-block-start: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}

@@ -7,6 +7,15 @@ import SplitBar from "@bt/ui/sections/SplitBar.astro";
 import Steps from "@bt/ui/sections/Steps.astro";
 import Checklist from "@bt/ui/sections/Checklist.astro";
 import EosCalc from "../components/EosCalc.tsx";
+const xLoc = "ar-u-nu-latn";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { saudiEos as xEos } from "@bt/tools/gulf";
+import XBarChart from "@bt/ui/BarChart.astro";
+const xYrs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
+const xSa = xYrs.map((y) => ({ y, ended: xEos({ monthlyWage: 10000, years: y, reason: "employer" }).award, quit: xEos({ monthlyWage: 10000, years: y, reason: "resignation" }).award }));
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -70,10 +79,50 @@ import EosCalc from "../components/EosCalc.tsx";
       <h2>جهّز ما يلي</h2>
       <Checklist items={["عقد العمل", "تاريخ المباشرة وآخر يوم عمل", "آخر مسيّر رواتب يوضح البدلات", "خطاب الاستقالة أو إنهاء العقد"]} />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>المكافأة حسب سنوات الخدمة (أجر فعلي 10,000 ريال)</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">سنوات الخدمة</th><th class="py-2 text-end font-medium">إنهاء العقد أو انتهاؤه</th><th class="py-2 text-end font-medium">الاستقالة</th></tr></thead>
+
+          <tbody>
+
+            {xSa.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y}</td><td class="py-2 text-end tabular-nums">{xN(r.ended)} ريال</td><td class="py-2 text-end tabular-nums">{xN(r.quit)} ريال</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <XBarChart
+
+        caption={"المكافأة عند إنهاء العقد مقابل الاستقالة. لاحظ القفزة عند السنة الخامسة (من الثلث إلى الثلثين بعدها) والعاشرة (المكافأة كاملة)."}
+
+        legend={["إنهاء العقد", "الاستقالة"]}
+
+        bars={xSa.filter((r) => [2, 4, 5, 6, 8, 10, 15, 20].includes(r.y)).map((r) => ({ label: `${r.y} سنوات`, values: [r.ended, r.quit], display: [xN(r.ended, 0), xN(r.quit, 0)] }))}
+
+      />
+
+
+      <h2>متى لا يستحق العامل المكافأة؟</h2>
+
+      <p>تسقط المكافأة إذا فسخ صاحب العمل العقد لأحد أسباب المادة 80، مثل الاعتداء على صاحب العمل أو الغياب دون عذر أكثر من 30 يومًا متفرقة في السنة أو 15 يومًا متتالية بعد الإنذار، أو عدم أداء الالتزامات الجوهرية للعقد رغم الإنذار الكتابي. وكذلك عند الاستقالة قبل إكمال سنتين.</p>
+
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>متى يجب صرف المكافأة؟</summary><p>خلال أسبوع من انتهاء علاقة العمل إذا أنهاها صاحب العمل، وخلال أسبوعين إذا استقال العامل (المادة 88).</p></details>
       <details class="bt-faq"><summary>هل تشمل المكافأة بدل السكن؟</summary><p>نعم. يُحسب على الأجر الفعلي الذي يشمل البدلات المستحقة، باستثناء ما اتفق الطرفان على استثنائه، كالعمولات.</p></details>
       <details class="bt-faq"><summary>هل أستحق مكافأة إذا انتهى عقدي خلال فترة التجربة؟</summary><p>لا، لا تُستحق مكافأة نهاية الخدمة إذا انتهى العقد خلال فترة التجربة.</p></details>
+
+      <details class="bt-faq"><summary>هل يستحق المكافأة من انتهى عقده المحدد المدة؟</summary><p>نعم، كاملة. انتهاء العقد المحدد المدة يُعامل كإنهاء العقد في المادة 84، وليس استقالة.</p></details>
+
+      <details class="bt-faq"><summary>هل يستحق العامل غير السعودي المكافأة؟</summary><p>نعم. تسري أحكام المكافأة في نظام العمل على العاملين في القطاع الخاص سعوديين وغير سعوديين، وتُحسب بالطريقة نفسها.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

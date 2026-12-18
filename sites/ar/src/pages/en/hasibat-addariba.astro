@@ -3,6 +3,13 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import VatCalc from "../../components/VatCalc.tsx";
+const xLoc = "en-GB";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { vat as xVat } from "@bt/tools/gulf";
+const xAmts = [100, 500, 1000, 5000, 10000].map((a) => ({ a, sa: xVat(a, 15, "add"), ae: xVat(a, 5, "add") }));
 ---
 <Layout
   bleed
@@ -44,10 +51,35 @@ import VatCalc from "../../components/VatCalc.tsx";
       <h2>A common mistake</h2>
       <p>Don't work out the VAT by multiplying the inclusive amount by 15%. On a SAR 1,150 invoice that gives 172.50, while the correct VAT is SAR 150. Divide by 1.15 first.</p>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Quick table: VAT on common amounts</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Amount before VAT</th><th class="py-2 text-end font-medium">Saudi 15%</th><th class="py-2 text-end font-medium">Total</th><th class="py-2 text-end font-medium">UAE 5%</th><th class="py-2 text-end font-medium">Total</th></tr></thead>
+
+          <tbody>
+
+            {xAmts.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xN(r.a, 0)}</td><td class="py-2 text-end tabular-nums">{xN(r.sa.vat)}</td><td class="py-2 text-end tabular-nums">{xN(r.sa.gross)}</td><td class="py-2 text-end tabular-nums">{xN(r.ae.vat)}</td><td class="py-2 text-end tabular-nums">{xN(r.ae.gross)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Since when is VAT 15% in Saudi Arabia?</summary><p>Since 1 July 2020, when it rose from 5%. The UAE has charged 5% since 2018, Bahrain 10% since January 2022 and Oman 5% since April 2021.</p></details>
       <details class="bt-faq"><summary>Do shop prices include VAT?</summary><p>In Saudi Arabia and the UAE, prices shown to consumers must include VAT, so choose “Including VAT” to see the tax inside a price.</p></details>
       <details class="bt-faq"><summary>What should a tax invoice show?</summary><p>The amount before VAT, the VAT and the total, with the seller's VAT number. In Saudi Arabia, e-invoices to consumers also carry a QR code you can scan.</p></details>
+
+      <details class="bt-faq"><summary>When must a business register for VAT?</summary><p>In Saudi Arabia and the UAE, registration is mandatory once taxable supplies pass 375,000 (SAR or AED) in 12 months, and voluntary from 187,500.</p></details>
+
+      <details class="bt-faq"><summary>What is the difference between zero-rated and exempt?</summary><p>A zero-rated supply is taxed at 0% and the seller can reclaim VAT on its costs. An exempt supply carries no VAT and the seller can't reclaim the VAT on what it bought for it.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

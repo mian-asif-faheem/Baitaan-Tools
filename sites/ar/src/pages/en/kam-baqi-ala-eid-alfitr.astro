@@ -9,6 +9,13 @@ const next = nextHijriOccurrence(10, 1);
 const y = next.hijri.year;
 const gYear = next.gregorian.getUTCFullYear();
 const dateText = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(next.gregorian);
+const xLoc = "en-GB";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { toGregorian as xToG, hijriMonthLength as xLen } from "@bt/tools/hijri";
+const xFitr = Array.from({ length: 5 }, (_, i) => 1448 + i).map((y) => ({ y, eid: xToG({ year: y, month: 10, day: 1 }), ram: xLen(y, 9), saStart: new Date(xToG({ year: y, month: 9, day: 29 }).getTime() + xDAY) }));
 ---
 <Layout
   bleed
@@ -42,10 +49,30 @@ const dateText = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numer
 
       <h2>How the countdown works</h2>
       <p>It counts down to midnight, Makkah time, at the start of 1 Shawwal {y} AH, which falls on {dateText} on the Umm al-Qura calendar. After Eid it moves on to the following year.</p>
+      <!-- extra-content-2026-12 -->
+      <h2>Eid al-Fitr 1448 holiday in the private sector</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Saudi Arabia:</strong> 4 days from the day after 29 Ramadan, so from {xD(xFitr[0].saStart)}, under the Labour Law and its regulations.</li>
+        <li><strong>UAE:</strong> 1 to 3 Shawwal, plus 30 Ramadan if the month completes 30 days, for both sectors (Cabinet Resolution No. 27 of 2024).</li>
+      </ul>
+      <p>Each authority confirms the final dates shortly before Eid, after the moon sighting.</p>
+
+      <h2>Eid al-Fitr in coming years</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Year</th><th class="py-2 text-start font-medium">1 Shawwal</th><th class="py-2 text-end font-medium">Days of Ramadan before it</th></tr></thead>
+          <tbody>
+            {xFitr.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y} AH</td><td class="py-2">{xD(r.eid)}</td><td class="py-2 text-end tabular-nums">{r.ram}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>When is Eid al-Fitr {gYear}?</summary><p>On the Umm al-Qura calendar, 1 Shawwal {y} AH is {dateText}. It is confirmed after the moon sighting on the evening of 29 Ramadan, so it can move by a day.</p></details>
       <details class="bt-faq"><summary>What is zakat al-fitr and when is it paid?</summary><p>A small, fixed charity paid for each member of the household before the Eid prayer, traditionally one saa (about 3 kg) of the local staple food. It is different from zakat on wealth, which the <a class="text-link underline" href="/en/hasibat-azzakat/">zakat calculator</a> works out.</p></details>
       <details class="bt-faq"><summary>How long is the Eid holiday?</summary><p>Each government announces the official holiday shortly before Eid, and it can differ between the public and private sectors.</p></details>
+      <details class="bt-faq"><summary>If Eid falls on my weekly day off, do I get another day?</summary><p>In Saudi Arabia, the Ministry's guidance gives an equivalent day before or after the holiday. In the UAE, Eid holidays are not moved and a day that falls on the weekend is not replaced.</p></details>
+      <details class="bt-faq"><summary>Am I paid extra for working on Eid?</summary><p>Yes. In Saudi Arabia work on Eid counts as overtime. In the UAE the employer gives another day off, or the day's wage plus at least 50% of the basic wage.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

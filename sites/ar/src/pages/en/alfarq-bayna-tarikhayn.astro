@@ -47,10 +47,28 @@ import DateDiffCalc from "../../components/DateDiffCalc.tsx";
           </tbody>
         </table>
       </div>
+      <!-- extra-content-2026-12 -->
+      <h2>Days in common periods</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Period</th><th class="py-2 text-end font-medium">Days</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-hair"><td class="py-2">Gregorian year</td><td class="py-2 text-end tabular-nums">365 (366 in a leap year)</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Hijri year</td><td class="py-2 text-end tabular-nums">354–355</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">Hijri month</td><td class="py-2 text-end tabular-nums">29–30</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">3 Gregorian months</td><td class="py-2 text-end tabular-nums">89–92</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">6 Gregorian months</td><td class="py-2 text-end tabular-nums">181–184</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">2 Gregorian years</td><td class="py-2 text-end tabular-nums">730–731</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>So “90 days” is not always “3 months”: 1 January to 1 April is 90 days in a normal year and 91 in a leap year. If a contract gives a period in days, count days.</p>
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Is the last day counted?</summary><p>Not by default: 1 to 31 December is 30 days. Turn on the option to count the last day when the period includes both days, as with leave: 1 to 31 December is then 31 days.</p></details>
       <details class="bt-faq"><summary>Which days are the weekend?</summary><p>Friday and Saturday in Saudi Arabia and most of the Gulf; Saturday and Sunday in the UAE. Choose yours before counting working days.</p></details>
       <details class="bt-faq"><summary>Why do Hijri and Gregorian periods differ?</summary><p>A Hijri month has 29 or 30 days in the Umm al-Qura calendar, and a Hijri year 354 or 355 days, about 11 days shorter than a Gregorian year.</p></details>
+      <details class="bt-faq"><summary>How do I work out the end of a probation period?</summary><p>For 90 days, add 90 days to the start date. For months, it ends on the matching day of the third month. Use the tool to count the days between the two dates.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

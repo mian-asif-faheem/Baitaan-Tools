@@ -3,6 +3,13 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import VatCalc from "../components/VatCalc.tsx";
+const xLoc = "ar-u-nu-latn";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { vat as xVat } from "@bt/tools/gulf";
+const xAmts = [100, 500, 1000, 5000, 10000].map((a) => ({ a, sa: xVat(a, 15, "add"), ae: xVat(a, 5, "add") }));
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -44,10 +51,35 @@ import VatCalc from "../components/VatCalc.tsx";
       <h2>خطأ شائع</h2>
       <p>لا تحسب الضريبة بضرب المبلغ الشامل في 15%. فضرب 1,150 ريالًا في 15% يعطي 172.50، بينما الضريبة الصحيحة 150 ريالًا. اقسم أولًا على 1.15.</p>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>جدول سريع: الضريبة على مبالغ شائعة</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">المبلغ قبل الضريبة</th><th class="py-2 text-end font-medium">السعودية 15%</th><th class="py-2 text-end font-medium">الإجمالي</th><th class="py-2 text-end font-medium">الإمارات 5%</th><th class="py-2 text-end font-medium">الإجمالي</th></tr></thead>
+
+          <tbody>
+
+            {xAmts.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xN(r.a, 0)}</td><td class="py-2 text-end tabular-nums">{xN(r.sa.vat)}</td><td class="py-2 text-end tabular-nums">{xN(r.sa.gross)}</td><td class="py-2 text-end tabular-nums">{xN(r.ae.vat)}</td><td class="py-2 text-end tabular-nums">{xN(r.ae.gross)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>منذ متى أصبحت الضريبة 15% في السعودية؟</summary><p>منذ 1 يوليو 2020، بعد أن كانت 5%. وتطبّق الإمارات 5% منذ 2018، والبحرين 10% منذ يناير 2022، وعُمان 5% منذ أبريل 2021.</p></details>
       <details class="bt-faq"><summary>هل تشمل أسعار المتاجر الضريبة؟</summary><p>في السعودية والإمارات يجب أن تُعرَض الأسعار للمستهلك شاملة الضريبة، فاختر «شامل الضريبة» لمعرفة الضريبة داخل السعر.</p></details>
       <details class="bt-faq"><summary>ماذا تتضمن الفاتورة الضريبية؟</summary><p>المبلغ قبل الضريبة وقيمة الضريبة والإجمالي، مع الرقم الضريبي للبائع. وفي السعودية تحمل الفاتورة الإلكترونية المبسطة رمز QR يمكن مسحه ضوئيًا.</p></details>
+
+      <details class="bt-faq"><summary>متى يجب التسجيل في ضريبة القيمة المضافة؟</summary><p>في السعودية والإمارات يلزم التسجيل إذا تجاوزت التوريدات الخاضعة للضريبة 375,000 (ريال أو درهم) في 12 شهرًا، ويجوز التسجيل اختياريًا من 187,500.</p></details>
+
+      <details class="bt-faq"><summary>ما الفرق بين النسبة الصفرية والإعفاء؟</summary><p>السلعة بنسبة صفرية تخضع للضريبة بنسبة 0%، ويسترد البائع ضريبة مشترياته. أما المعفاة فلا تُفرض عليها ضريبة ولا يسترد البائع ضريبة ما اشتراه لها.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

@@ -47,10 +47,28 @@ import DateDiffCalc from "../components/DateDiffCalc.tsx";
           </tbody>
         </table>
       </div>
+      <!-- extra-content-2026-12 -->
+      <h2>عدد الأيام في المدد الشائعة</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">المدة</th><th class="py-2 text-end font-medium">الأيام</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-hair"><td class="py-2">سنة ميلادية</td><td class="py-2 text-end tabular-nums">365 (366 في السنة الكبيسة)</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">سنة هجرية</td><td class="py-2 text-end tabular-nums">354–355</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">شهر هجري</td><td class="py-2 text-end tabular-nums">29–30</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">3 أشهر ميلادية</td><td class="py-2 text-end tabular-nums">89–92</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">6 أشهر ميلادية</td><td class="py-2 text-end tabular-nums">181–184</td></tr>
+            <tr class="border-t border-hair"><td class="py-2">سنتان ميلاديتان</td><td class="py-2 text-end tabular-nums">730–731</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>لذلك لا تساوي «90 يومًا» دائمًا «3 أشهر»: من 1 يناير إلى 1 أبريل 90 يومًا في السنة العادية، و91 في الكبيسة. وإذا ذكر العقد المدة بالأيام فاحسبها بالأيام.</p>
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>هل يُحتسب اليوم الأخير؟</summary><p>بشكل افتراضي لا: من 1 إلى 31 ديسمبر 30 يومًا. فعّل خيار احتساب اليوم الأخير إذا كانت المدة تشمل اليومين، كما في الإجازات: من 1 إلى 31 ديسمبر عندئذ 31 يومًا.</p></details>
       <details class="bt-faq"><summary>أي أيام تُعدّ عطلة نهاية الأسبوع؟</summary><p>الجمعة والسبت في السعودية ومعظم دول الخليج، والسبت والأحد في الإمارات. اختر ما يناسبك قبل حساب أيام العمل.</p></details>
       <details class="bt-faq"><summary>لماذا تختلف المدة بالهجري عن الميلادي؟</summary><p>الشهر الهجري 29 أو 30 يومًا حسب تقويم أم القرى، والسنة الهجرية 354 أو 355 يومًا، أي أقصر من الميلادية بنحو 11 يومًا.</p></details>
+      <details class="bt-faq"><summary>كيف أحسب تاريخ انتهاء فترة التجربة؟</summary><p>إذا كانت 90 يومًا فأضف 90 يومًا إلى تاريخ المباشرة. وإن كانت بالأشهر فهي تنتهي في اليوم المقابل من الشهر الثالث. استخدم الأداة لمعرفة عدد الأيام بين التاريخين.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

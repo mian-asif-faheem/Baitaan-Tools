@@ -9,6 +9,19 @@ const next = nextHijriOccurrence(9, 1);
 const y = next.hijri.year;
 const gYear = next.gregorian.getUTCFullYear();
 const dateText = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(next.gregorian);
+const xLoc = "en-GB";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { toGregorian as xToG, hijriMonthLength as xLen } from "@bt/tools/hijri";
+import XBarChart from "@bt/ui/BarChart.astro";
+const xRam = Array.from({ length: 10 }, (_, i) => 1448 + i).map((y) => {
+  const start = xToG({ year: y, month: 9, day: 1 });
+  const doy = Math.round((start.getTime() - Date.UTC(start.getUTCFullYear(), 0, 1)) / xDAY) + 1;
+  return { y, start, days: xLen(y, 9), eid: xToG({ year: y, month: 10, day: 1 }), qadr: new Date(xToG({ year: y, month: 9, day: 27 }).getTime() - xDAY), doy, m: start.getUTCMonth() };
+});
+const xSeason = (m: number, ar: boolean) => (m === 11 || m <= 1 ? (ar ? "شتاء" : "Winter") : m <= 4 ? (ar ? "ربيع" : "Spring") : m <= 7 ? (ar ? "صيف" : "Summer") : (ar ? "خريف" : "Autumn"));
 ---
 <Layout
   bleed
@@ -47,11 +60,38 @@ const dateText = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numer
       <p>It counts down to midnight, Makkah time, at the start of 1 Ramadan {y} AH, which falls on {dateText} on the Umm al-Qura calendar. It updates every second, and once Ramadan begins it moves on to the following year.</p>
       <h2>Why Ramadan comes earlier every year</h2>
       <p>The Hijri year follows the moon and has about 354 days, around 11 fewer than the Gregorian year. So Ramadan starts about 11 days earlier each year and passes through every season in roughly 33 years.</p>
+      <!-- extra-content-2026-12 -->
+      <h2>Ramadan over the next ten years</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Year</th><th class="py-2 text-start font-medium">1 Ramadan</th><th class="py-2 text-end font-medium">Days</th><th class="py-2 text-start font-medium">Eid al-Fitr</th><th class="py-2 text-start font-medium">Season</th></tr></thead>
+          <tbody>
+            {xRam.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y} AH</td><td class="py-2">{xDs(r.start)}</td><td class="py-2 text-end tabular-nums">{r.days}</td><td class="py-2">{xDs(r.eid)}</td><td class="py-2">{xSeason(r.m, false)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <XBarChart
+        caption={"Ramadan starts about 11 days earlier each year, so it passes through every season in about 33 years. Bar length: how far into the Gregorian year 1 Ramadan falls."}
+        bars={xRam.map((r) => ({ label: `${r.y} AH`, values: [r.doy], display: [xDs(r.start)] }))}
+      />
+
+      <h2>Working hours in Ramadan</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Saudi Arabia:</strong> Muslim workers work at most 6 hours a day or 36 a week in Ramadan (Labour Law article 98), for the same pay.</li>
+        <li><strong>UAE:</strong> private-sector hours are cut by 2 a day for all employees, confirmed each year by a Ministry of Human Resources and Emiratisation circular.</li>
+      </ul>
+      <p>Hours beyond the reduced day count as overtime. Details and examples are in the <a class="text-link underline" href="https://baitaandessigns.com/guides/ramadan-2027-dates-working-hours/" lang="en" dir="ltr">Ramadan 2027 guide</a>.</p>
+
+      <h2>Laylat al-Qadr and the last ten nights</h2>
+      <p>Laylat al-Qadr is sought in the odd nights of the last ten, most often the night of the 27th. In Ramadan 1448 that is the evening of {xD(xRam[0].qadr)}, by the Umm al-Qura calendar.</p>
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>When does Ramadan {gYear} start?</summary><p>On the Umm al-Qura calendar, 1 Ramadan {y} AH is {dateText}. The official start is confirmed after the moon sighting on the evening of 29 Shaban, so it can move by a day.</p></details>
       <details class="bt-faq"><summary>How many days is Ramadan?</summary><p>29 or 30 days. It ends when the Shawwal moon is sighted on the evening of 29 Ramadan; if it is not seen, Ramadan completes 30 days.</p></details>
       <details class="bt-faq"><summary>When is Eid al-Fitr?</summary><p>On 1 Shawwal, the day after Ramadan ends. See the <a class="text-link underline" href="/en/kam-baqi-ala-eid-alfitr/">Eid al-Fitr countdown</a>.</p></details>
       <details class="bt-faq"><summary>Does every Gulf country start on the same day?</summary><p>Each country announces the start itself. Gulf countries usually begin on the same day as Saudi Arabia, but a one-day difference is possible.</p></details>
+      <details class="bt-faq"><summary>How many days is Ramadan 1448?</summary><p>{xRam[0].days} days by the Umm al-Qura calendar, which puts Eid al-Fitr on {xD(xRam[0].eid)}. The actual length is announced after the Shawwal moon sighting on the evening of 29 Ramadan.</p></details>
+      <details class="bt-faq"><summary>When do tarawih prayers start?</summary><p>On the night Ramadan is announced, the evening before the first fast, after the isha prayer.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

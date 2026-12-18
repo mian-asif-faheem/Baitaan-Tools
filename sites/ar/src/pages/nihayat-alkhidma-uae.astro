@@ -3,6 +3,13 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import EosCalc from "../components/EosCalc.tsx";
+const xLoc = "ar-u-nu-latn";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { uaeGratuity as xGr } from "@bt/tools/gulf";
+const xAe = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30].map((y) => ({ y, ...xGr({ basicWage: 5000, years: y }) }));
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -38,10 +45,50 @@ import EosCalc from "../components/EosCalc.tsx";
 
       <AdSlot unit="0000000000" label="إعلان" />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>المكافأة حسب سنوات الخدمة (راتب أساسي 5,000 درهم)</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">السنوات</th><th class="py-2 text-end font-medium">أيام المكافأة</th><th class="py-2 text-end font-medium">المكافأة</th></tr></thead>
+
+          <tbody>
+
+            {xAe.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y}</td><td class="py-2 text-end tabular-nums">{xN(r.days, 0)}</td><td class="py-2 text-end tabular-nums">{xN(r.gratuity)} درهم{r.capped ? " (الحد الأقصى)" : ""}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>الحد الأقصى أجر سنتين، أي 24 راتبًا أساسيًا (120,000 درهم هنا)، ويُبلَغ بعد نحو 25 سنة ونصف من الخدمة.</p>
+
+
+      <h2>ما الذي لا يدخل في المكافأة؟</h2>
+
+      <ul class="ms-5 list-disc space-y-1">
+
+        <li>البدلات: السكن والمواصلات وغيرها. الحساب على الأساسي وحده.</li>
+
+        <li>أيام الغياب دون أجر لا تُحسب من مدة الخدمة.</li>
+
+        <li>بدل الإجازة غير المستخدمة يُدفع منفصلًا مع المكافأة، احسبه في <a class="text-link underline" href="/rateb-alijaza-uae/">حاسبة راتب الإجازة</a>.</li>
+
+      </ul>
+
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>هل تقل المكافأة إذا استقلت؟</summary><p>لا. في المرسوم بقانون رقم 33 لسنة 2021 تُحسب المكافأة بالطريقة نفسها سواء استقال الموظف أو أنهى صاحب العمل العقد، ما دام قد أتم سنة خدمة.</p></details>
       <details class="bt-faq"><summary>هل يدخل بدل السكن في الحساب؟</summary><p>لا. تُحسب المكافأة على آخر راتب أساسي فقط، دون البدلات أو العمولات.</p></details>
       <details class="bt-faq"><summary>متى يجب صرفها؟</summary><p>خلال 14 يومًا من تاريخ انتهاء العلاقة التعاقدية.</p></details>
+
+      <details class="bt-faq"><summary>هل أستحق مكافأة إذا عملت أقل من سنة؟</summary><p>لا. تُستحق المكافأة بعد إكمال سنة خدمة متصلة على الأقل، ثم تُحسب أجزاء السنوات التالية بنسبتها.</p></details>
+
+      <details class="bt-faq"><summary>هل يجوز لصاحب العمل أن يخصم من المكافأة؟</summary><p>يجوز له أن يقتطع منها المبالغ المستحقة له على العامل، مثل سلفة لم تُسدَّد، بشرط أن تكون ثابتة ومستحقة.</p></details>
       <p>هل تعمل في السعودية؟ استخدم <a class="text-link underline" href="/nihayat-alkhidma-saudi/">حاسبة نهاية الخدمة في السعودية</a>.</p>
     </Fragment>
   </ToolPage>

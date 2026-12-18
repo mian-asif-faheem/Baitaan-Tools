@@ -25,7 +25,8 @@
     "./design.css": "./src/design.css",
     "./NotFound.astro": "./src/NotFound.astro",
     "./sections/*": "./src/sections/*",
-    "./WorkingDaysCalc.tsx": "./src/tools/WorkingDaysCalc.tsx"
+    "./WorkingDaysCalc.tsx": "./src/tools/WorkingDaysCalc.tsx",
+    "./BarChart.astro": "./src/sections/BarChart.astro"
   },
   "dependencies": {
     "pdf-lib": "1.17.1",

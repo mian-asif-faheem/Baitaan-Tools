@@ -3,6 +3,18 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import HijriConverter from "../components/HijriConverter.tsx";
+const xLoc = "ar-u-nu-latn";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { toGregorian as xToG, hijriMonthLength as xLen, HIJRI_MONTHS_AR as xMAR, HIJRI_MONTHS_EN as xMEN } from "@bt/tools/hijri";
+const xYears = Array.from({ length: 21 }, (_, i) => 1440 + i).map((y) => {
+  const a = xToG({ year: y, month: 1, day: 1 });
+  const b = new Date(xToG({ year: y + 1, month: 1, day: 1 }).getTime() - xDAY);
+  return { y, a, b, days: Math.round((b.getTime() - a.getTime()) / xDAY) + 1 };
+});
+const xMonths = Array.from({ length: 12 }, (_, i) => ({ i, len: xLen(1448, i + 1), start: xToG({ year: 1448, month: i + 1, day: 1 }) }));
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -37,10 +49,44 @@ import HijriConverter from "../components/HijriConverter.tsx";
       </ul>
       <h2>تقدير سريع دون أداة</h2>
       <p>السنة الميلادية ≈ السنة الهجرية − (السنة الهجرية ÷ 33) + 622. فمثلًا 1448 − 43.9 + 622 ≈ 2026، وقد بدأت سنة 1448 هـ فعلًا في يونيو 2026. ويمكن معرفة اليوم بدقة باستخدام الأداة.</p>
+      <!-- extra-content-2026-12 -->
+      <h2>السنوات الهجرية وما يقابلها بالميلادي</h2>
+      <p>بداية كل سنة هجرية ونهايتها وعدد أيامها حسب تقويم أم القرى، من 1440 إلى 1460 هـ.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">السنة</th><th class="py-2 text-start font-medium">أولها (1 محرم)</th><th class="py-2 text-start font-medium">آخرها</th><th class="py-2 text-end font-medium">الأيام</th></tr></thead>
+          <tbody>
+            {xYears.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y} هـ</td><td class="py-2">{xDs(r.a)}</td><td class="py-2">{xDs(r.b)}</td><td class="py-2 text-end tabular-nums">{r.days}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>الأشهر الهجرية في سنة 1448 هـ</h2>
+      <p>لا يتكرر طول الشهر كل سنة: قد يكون الشهر نفسه 29 يومًا في سنة و30 في أخرى. هذه أشهر السنة الحالية:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الشهر</th><th class="py-2 text-start font-medium">يبدأ</th><th class="py-2 text-end font-medium">الأيام</th></tr></thead>
+          <tbody>
+            {xMonths.map((m) => (<tr class="border-t border-hair"><td class="py-2">{m.i + 1}. {xMAR[m.i]}</td><td class="py-2">{xDs(m.start)}</td><td class="py-2 text-end tabular-nums">{m.len}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>متى تحتاج إلى تحويل التاريخ؟</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>تواريخ انتهاء الوثائق المكتوبة بالهجري، مثل الهوية والإقامة ورخصة القيادة، لمعرفة اليوم الميلادي المقابل.</li>
+        <li>تاريخ الميلاد في الوثائق القديمة المكتوب بالهجري فقط.</li>
+        <li>العقود والإيجارات التي تذكر مدتها بالسنة الهجرية، فهي أقصر من الميلادية بـ 10 أو 11 يومًا.</li>
+        <li>المواعيد والمناسبات: رمضان والعيدان ويوم عرفة.</li>
+      </ul>
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>ما أسماء الأشهر الهجرية؟</summary><p>بالترتيب: محرّم، صفر، ربيع الأول، ربيع الآخر، جمادى الأولى، جمادى الآخرة، رجب، شعبان، رمضان، شوال، ذو القعدة، ذو الحجة.</p></details>
       <details class="bt-faq"><summary>لماذا يختلف التاريخ يومًا عن موقع آخر؟</summary><p>بعض المواقع تعتمد تقويمًا هجريًا حسابيًا ثابتًا أو رؤية الهلال المحلية بدلًا من أم القرى. أما هذه الأداة فتعتمد تقويم أم القرى، التقويم الرسمي في السعودية.</p></details>
       <details class="bt-faq"><summary>هل تصلح لتواريخ الميلاد والوثائق؟</summary><p>نعم. ولحساب العمر بالتقويمين استخدم <a class="text-link underline" href="/hisab-alumr-bilhijri/">حاسبة العمر بالهجري</a>.</p></details>
+      <details class="bt-faq"><summary>كم يومًا في السنة الهجرية؟</summary><p>354 أو 355 يومًا. فسنة 1448 هـ مثلًا {xYears[8].days} يومًا، تبدأ في {xDs(xYears[8].a)} وتنتهي في {xDs(xYears[8].b)}.</p></details>
+      <details class="bt-faq"><summary>ما أطول مدى يمكن تحويله؟</summary><p>تعتمد الأداة جدول أم القرى المضمَّن في المتصفح، ويغطي تقريبًا السنوات من 1300 إلى 1600 هـ، وهذا يكفي لتواريخ الميلاد والوثائق والمواعيد القادمة.</p></details>
+      <details class="bt-faq"><summary>هل تعرض الأداة اسم اليوم؟</summary><p>نعم. تعرض مع التاريخ المقابل اسم اليوم من الأسبوع، وهو نفسه في التقويمين.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

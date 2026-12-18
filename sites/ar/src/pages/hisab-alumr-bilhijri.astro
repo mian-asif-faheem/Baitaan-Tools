@@ -3,6 +3,14 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import HijriAgeCalc from "../components/HijriAgeCalc.tsx";
+const xLoc = "ar-u-nu-latn";
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const xDAY = 86_400_000;
+import { hijriAge as xHA } from "@bt/tools/hijri";
+const xOn = new Date(Date.UTC(2027, 0, 1));
+const xAges = [10, 15, 18, 21, 25, 30, 33, 40, 50, 60, 65, 70].map((g) => ({ g, h: xHA(new Date(Date.UTC(2027 - g, 0, 1)), xOn) }));
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -42,10 +50,24 @@ import HijriAgeCalc from "../components/HijriAgeCalc.tsx";
         <li><strong>بالهجري:</strong> 34 سنة و11 شهرًا و13 يومًا.</li>
       </ul>
       <p>الفرق سنة هجرية كاملة تقريبًا، لأن 34 سنة هجرية أقصر من 34 سنة ميلادية بنحو سنة.</p>
+      <!-- extra-content-2026-12 -->
+      <h2>العمر بالميلادي وما يقابله بالهجري</h2>
+      <p>لشخص يتم عمره الميلادي في 1 يناير 2027:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">العمر بالميلادي</th><th class="py-2 text-start font-medium">العمر بالهجري</th></tr></thead>
+          <tbody>
+            {xAges.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.g}</td><td class="py-2">{r.h.years} سنة و{r.h.months} أشهر</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p>يتسع الفرق كلما كبر العمر: نحو سنة كاملة عند 33 سنة، وسنتين عند 65.</p>
+
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>لماذا عمري بالهجري أكبر من الميلادي؟</summary><p>لأن السنة الهجرية أقصر بنحو 11 يومًا، فتكتمل السنوات الهجرية أسرع، ويزيد العمر بالهجري سنة تقريبًا كل 33 سنة.</p></details>
       <details class="bt-faq"><summary>بأي تقويم تُكتب التواريخ في الوثائق السعودية؟</summary><p>تعتمد الجهات الحكومية في السعودية تقويم أم القرى في التاريخ الهجري، وتستخدم كثير من الوثائق الحديثة التاريخين معًا.</p></details>
       <details class="bt-faq"><summary>هل قد يختلف تاريخ ميلادي الهجري يومًا؟</summary><p>نعم. إذا كانت بداية الشهر في بلدك يوم ولادتك تعتمد رؤية الهلال، فقد يختلف يومًا عن تقويم أم القرى. اعتمد التاريخ المكتوب في وثائقك الرسمية.</p></details>
+      <details class="bt-faq"><summary>كم سنة هجرية في 60 سنة ميلادية؟</summary><p>نحو {xAges[9].h.years} سنة هجرية و{xAges[9].h.months} أشهر، لأن كل 33 سنة ميلادية تقابل نحو 34 سنة هجرية.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>
