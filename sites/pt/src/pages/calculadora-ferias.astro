@@ -3,6 +3,10 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import FeriasCalc from "../components/FeriasCalc.tsx";
+const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
+const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+import { ferias as xFer } from "@bt/tools/br";
+const xFr = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, r: xFer({ monthlySalary: s }) }));
 ---
 <Layout
   bleed
@@ -48,10 +52,50 @@ import FeriasCalc from "../components/FeriasCalc.tsx";
 
       <AdSlot unit="0000000000" label="Publicidade" />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Férias de 30 dias por salário</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário</th><th class="py-2 text-end font-medium">Férias + 1/3</th><th class="py-2 text-end font-medium">INSS</th><th class="py-2 text-end font-medium">IRRF</th><th class="py-2 text-end font-medium">Líquido</th></tr></thead>
+
+          <tbody>
+
+            {xFr.map(({ s, r }) => (<tr class="border-t border-hair"><td class="py-2">{xR(s)}</td><td class="py-2 text-end tabular-nums">{xR(r.gross)}</td><td class="py-2 text-end tabular-nums">{xR(r.inss)}</td><td class="py-2 text-end tabular-nums">{xR(r.irrf)}</td><td class="py-2 text-end font-semibold tabular-nums">{xR(r.net)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <h2>Regras que valem saber</h2>
+
+      <ul class="ms-5 list-disc space-y-1">
+
+        <li><strong>Dividir as férias:</strong> com sua concordância, em até 3 períodos. Um deles precisa ter pelo menos 14 dias e os outros, pelo menos 5 cada (art. 134, § 1º da CLT).</li>
+
+        <li><strong>Início:</strong> as férias não podem começar nos 2 dias antes de um feriado ou do descanso semanal (art. 134, § 3º).</li>
+
+        <li><strong>Pagamento:</strong> até 2 dias antes do início das férias (art. 145).</li>
+
+        <li><strong>Prazo para tirar:</strong> nos 12 meses depois do período aquisitivo. Se passar, a empresa paga as férias em dobro (art. 137).</li>
+
+      </ul>
+
+
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>Quando a empresa tem que pagar?</summary><p>Até 2 dias antes do início das férias (art. 145).</p></details>
       <details class="bt-faq"><summary>Posso dividir as férias?</summary><p>Sim, em até 3 períodos, se você concordar. Um deles deve ter pelo menos 14 dias, e os outros pelo menos 5 dias cada (art. 134).</p></details>
       <details class="bt-faq"><summary>A redução do IR de 2026 vale para as férias?</summary><p>A Lei 15.270/2025 não fala das férias de forma expressa. A maioria dos sistemas de folha aplica a redução, e por isso a calculadora também aplica. Desmarque a opção para ver o valor sem a redução.</p></details>
+
+      <details class="bt-faq"><summary>Quem escolhe a data das férias?</summary><p>A empresa, conforme o seu interesse, avisando com pelo menos 30 dias de antecedência. Membros da mesma família na mesma empresa e estudantes menores de 18 anos têm algumas preferências na lei.</p></details>
+
+      <details class="bt-faq"><summary>Posso vender todas as férias?</summary><p>Não. Só um terço, ou seja, 10 dias de 30. É o abono pecuniário, que deve ser pedido até 15 dias antes do fim do período aquisitivo.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

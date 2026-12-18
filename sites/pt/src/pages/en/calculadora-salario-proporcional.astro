@@ -3,6 +3,9 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import ProporcionalCalc from "../../components/ProporcionalCalc.tsx";
+const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(n));
+const xP = (r: number) => `${(r * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
+const xPr = [5, 10, 12, 15, 20, 25, 30].map((dd) => ({ dd, a: (2000 / 30) * dd, b: (3000 / 30) * dd, c: (5000 / 30) * dd }));
 ---
 <Layout
   bleed
@@ -43,11 +46,36 @@ import ProporcionalCalc from "../../components/ProporcionalCalc.tsx";
       <h2>Absences that can't be deducted</h2>
       <p>The CLT (art. 473) lists excused absences with no deduction, such as up to 2 days for the death of a close relative, 3 days for your wedding, and days for blood donation (1 a year) or voter registration. Medical certificates also excuse an absence.</p>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Pay for part of a month by days worked</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Days</th><th class="py-2 text-end font-medium">R$ 2.000</th><th class="py-2 text-end font-medium">R$ 3.000</th><th class="py-2 text-end font-medium">R$ 5.000</th></tr></thead>
+
+          <tbody>
+
+            {xPr.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.dd}</td><td class="py-2 text-end tabular-nums">{xR(r.a)}</td><td class="py-2 text-end tabular-nums">{xR(r.b)}</td><td class="py-2 text-end tabular-nums">{xR(r.c)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>Gross amounts, using the 30-day commercial month, before INSS and income tax.</p>
+
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Does one absence also cut the paid rest day (DSR)?</summary><p>Yes. An unjustified absence takes off the day and also that week's paid weekly rest. That's why the calculator asks in how many weeks you missed a day.</p></details>
       <details class="bt-faq"><summary>Do February or 31-day months change the result?</summary><p>No. For monthly salaries the calculation uses a 30-day commercial month: salary divided by 30, times the days worked.</p></details>
       <details class="bt-faq"><summary>Does a doctor's note count as an absence?</summary><p>No. The first 15 days off with a medical certificate are paid by the employer as normal; from day 16, INSS pays.</p></details>
       <details class="bt-faq"><summary>I started mid-month. Is INSS charged on the full salary?</summary><p>No. INSS and income tax are worked out only on the proportional amount you received that month.</p></details>
+
+      <details class="bt-faq"><summary>I started mid-month. Do I pay INSS on the whole month?</summary><p>No. INSS and income tax are worked out on the part-month pay you actually received.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

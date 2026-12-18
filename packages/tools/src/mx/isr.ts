@@ -6,7 +6,7 @@
  */
 import { MX_2026, type MxRates } from "./rates-2026";
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = (n: number) => Math.round((n + Math.sign(n) * 1e-9) * 100) / 100;
 
 export type IsrPeriod = "mensual" | "quincenal" | "decenal" | "semanal" | "diario";
 export const ISR_PERIOD_DAYS: Record<IsrPeriod, number> = { mensual: 30.4, quincenal: 15, decenal: 10, semanal: 7, diario: 1 };

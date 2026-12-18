@@ -7,6 +7,12 @@ import SplitBar from "@bt/ui/sections/SplitBar.astro";
 import Steps from "@bt/ui/sections/Steps.astro";
 import Checklist from "@bt/ui/sections/Checklist.astro";
 import FiniquitoCalc from "../../components/FiniquitoCalc.tsx";
+const xM = (n: number) => "MX$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+import { finiquito as xFin } from "@bt/tools/mx";
+const xProf = [[9451.2, 1], [15000, 3], [30000, 5], [60000, 8]].map(([m, y]) => {
+  const base = { dailySalary: (m as number) / 30, startDate: `${2026 - (y as number)}-07-01`, endDate: "2026-06-30" };
+  return { m: m as number, y: y as number, q: xFin({ ...base, motivo: "renuncia" }).total, f: xFin({ ...base, motivo: "despidoInjustificado" }).total };
+});
 ---
 <Layout
   bleed
@@ -108,11 +114,53 @@ import FiniquitoCalc from "../../components/FiniquitoCalc.tsx";
       <h2>Have these ready</h2>
       <Checklist items={["Your contract or offer letter", "Your latest payslips (CFDI)", "Your exact start date", "Vacation days you didn’t take", "The dismissal notice or your resignation", "An official ID"]} />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Finiquito and liquidación by profile</h2>
+
+      <p>Totals worked out with this tool for leaving on 30 June 2026, with no untaken holiday from earlier years.</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Profile</th><th class="py-2 text-end font-medium">If you resign</th><th class="py-2 text-end font-medium">Unjustified dismissal</th></tr></thead>
+
+          <tbody>
+
+            {xProf.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xM(r.m)} a month · {r.y} {r.y === 1 ? "year" : "years"}</td><td class="py-2 text-end tabular-nums">{xM(r.q)}</td><td class="py-2 text-end font-semibold tabular-nums">{xM(r.f)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <h2>Before you sign</h2>
+
+      <ul class="ms-5 list-disc space-y-1">
+
+        <li>Ask for the breakdown in writing and compare it item by item with this calculator.</li>
+
+        <li>Check that untaken holiday from earlier years is included.</li>
+
+        <li>If you disagree, you can sign as received while noting that you don't agree, or not sign and go to the Conciliation Centre.</li>
+
+        <li>Keep copies of everything: payslips, the resignation letter or dismissal notice, and the signed finiquito.</li>
+
+      </ul>
+
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Do I get severance if I resign?</summary><p>No. If you resign you only get the finiquito. With 15 or more years at the company, you also get the seniority premium.</p></details>
       <details class="bt-faq"><summary>How long do I have to claim if I was dismissed?</summary><p>Two months from the dismissal (art. 518). Before filing a lawsuit you must go to your state's Conciliation Center or the Federal Conciliation Center. PROFEDET advises workers for free.</p></details>
       <details class="bt-faq"><summary>Do I have to sign a resignation to get my finiquito?</summary><p>No. Your employer must pay the finiquito even if you sign nothing. Check the amounts before you sign any document.</p></details>
       <details class="bt-faq"><summary>Which salary is used?</summary><p>The finiquito uses your daily salary. The 3 months and the 20 days per year use the integrated daily salary, which adds the daily share of your aguinaldo and vacation premium.</p></details>
+
+      <details class="bt-faq"><summary>Can the finiquito be negotiated?</summary><p>The law sets a minimum that can't be reduced, but you can negotiate more, especially when leaving by mutual agreement. Any agreement should be in writing.</p></details>
+
+      <details class="bt-faq"><summary>Can they pay it in instalments?</summary><p>It is normally one payment when the job ends. Instalments only count if you accept them in writing, ideally ratified at the Conciliation Centre.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

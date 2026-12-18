@@ -8,7 +8,7 @@
  * (art. 18 §1); on termination by agreement (CLT art. 484-A) the fine is 20% and 80% of the balance
  * can be withdrawn.
  */
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = (n: number) => Math.round((n + Math.sign(n) * 1e-9) * 100) / 100;
 
 export type FgtsExit = "semJustaCausa" | "acordo" | "pedidoDemissao" | "justaCausa";
 

@@ -115,3 +115,10 @@ describe("UAE annual leave", () => {
     expect(uaeLeave({ basic: 6000, startDate: "2026-07-01", endDate: "2026-12-08" }).accrued).toBe(0);
   });
 });
+
+describe("Rounding to cents", () => {
+  it("rounds half up despite binary floats (INSS on the minimum wage)", async () => {
+    const { inss } = await import("../src/br");
+    expect(inss(1621)).toBe(121.58);
+  });
+});

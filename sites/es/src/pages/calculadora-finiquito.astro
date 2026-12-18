@@ -7,6 +7,12 @@ import SplitBar from "@bt/ui/sections/SplitBar.astro";
 import Steps from "@bt/ui/sections/Steps.astro";
 import Checklist from "@bt/ui/sections/Checklist.astro";
 import FiniquitoCalc from "../components/FiniquitoCalc.tsx";
+const xM = (n: number) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n);
+import { finiquito as xFin } from "@bt/tools/mx";
+const xProf = [[9451.2, 1], [15000, 3], [30000, 5], [60000, 8]].map(([m, y]) => {
+  const base = { dailySalary: (m as number) / 30, startDate: `${2026 - (y as number)}-07-01`, endDate: "2026-06-30" };
+  return { m: m as number, y: y as number, q: xFin({ ...base, motivo: "renuncia" }).total, f: xFin({ ...base, motivo: "despidoInjustificado" }).total };
+});
 ---
 <Layout
   bleed
@@ -106,11 +112,53 @@ import FiniquitoCalc from "../components/FiniquitoCalc.tsx";
       <h2>Ten a la mano</h2>
       <Checklist items={["Tu contrato o carta de oferta", "Tus últimos recibos de nómina (CFDI)", "Tu fecha exacta de ingreso", "Los días de vacaciones que no tomaste", "El aviso de despido o tu renuncia", "Una identificación oficial"]} />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Finiquito y liquidación por perfil</h2>
+
+      <p>Totales calculados con esta herramienta para una salida el 30 de junio de 2026, sin vacaciones pendientes de años anteriores.</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Perfil</th><th class="py-2 text-end font-medium">Si renuncias</th><th class="py-2 text-end font-medium">Despido injustificado</th></tr></thead>
+
+          <tbody>
+
+            {xProf.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xM(r.m)} al mes · {r.y} {r.y === 1 ? "año" : "años"}</td><td class="py-2 text-end tabular-nums">{xM(r.q)}</td><td class="py-2 text-end font-semibold tabular-nums">{xM(r.f)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <h2>Antes de firmar</h2>
+
+      <ul class="ms-5 list-disc space-y-1">
+
+        <li>Pide el desglose por escrito y compáralo concepto por concepto con el resultado de esta calculadora.</li>
+
+        <li>Revisa que tus vacaciones pendientes de años anteriores estén incluidas.</li>
+
+        <li>Si no estás de acuerdo, puedes firmar de recibido anotando que no estás conforme, o no firmar y acudir al Centro de Conciliación.</li>
+
+        <li>Guarda copia de todo: recibos de nómina, carta de renuncia o aviso de despido y el finiquito firmado.</li>
+
+      </ul>
+
+
       <h2>Preguntas frecuentes</h2>
       <details class="bt-faq"><summary>¿Me toca liquidación si renuncio?</summary><p>No. Al renunciar solo te toca el finiquito. Si tienes 15 años o más en la empresa, también te corresponde la prima de antigüedad.</p></details>
       <details class="bt-faq"><summary>¿Cuánto tiempo tengo para reclamar si me despidieron?</summary><p>Dos meses a partir del despido (art. 518). Antes de demandar debes acudir al Centro de Conciliación de tu estado o al Centro Federal de Conciliación. La PROFEDET te asesora gratis.</p></details>
       <details class="bt-faq"><summary>¿Debo firmar la renuncia para recibir mi finiquito?</summary><p>No. Tu empresa debe pagarte el finiquito aunque no firmes nada. Revisa los montos antes de firmar cualquier documento.</p></details>
       <details class="bt-faq"><summary>¿Qué salario se usa?</summary><p>El finiquito se calcula con tu salario diario. La indemnización de 3 meses y los 20 días por año usan el salario diario integrado, que suma la parte diaria de tu aguinaldo y tu prima vacacional.</p></details>
+
+      <details class="bt-faq"><summary>¿Se puede negociar el finiquito?</summary><p>Lo que marca la ley es un mínimo que no se puede reducir, pero sí puedes negociar más, sobre todo en una salida de mutuo acuerdo. Cualquier acuerdo debe constar por escrito.</p></details>
+
+      <details class="bt-faq"><summary>¿Me lo pueden pagar en partes?</summary><p>Lo normal es un solo pago al terminar la relación. Un pago en parcialidades solo vale si tú lo aceptas, por escrito y, mejor aún, ratificado ante el Centro de Conciliación.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

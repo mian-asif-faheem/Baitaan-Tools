@@ -7,6 +7,8 @@ import SplitBar from "@bt/ui/sections/SplitBar.astro";
 import Steps from "@bt/ui/sections/Steps.astro";
 import Checklist from "@bt/ui/sections/Checklist.astro";
 import RescisaoCalc from "../../components/RescisaoCalc.tsx";
+import { avisoPrevioDays as xAviso } from "@bt/tools/br";
+const xAv = [0, 1, 2, 3, 5, 8, 10, 15, 20].map((y) => ({ y, d: xAviso(y) }));
 ---
 <Layout
   bleed
@@ -99,10 +101,54 @@ import RescisaoCalc from "../../components/RescisaoCalc.tsx";
       <h2>Have these ready</h2>
       <Checklist items={["Carteira de Trabalho Digital (digital work card)", "Termination form (TRCT)", "FGTS statement", "Latest payslips", "Notice or resignation letter", "Dates of your last vacation"]} />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Proportional notice by years of service</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Full years</th><th class="py-2 text-end font-medium">Days of notice</th></tr></thead>
+
+          <tbody>
+
+            {xAv.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y === 0 ? "Under 1" : r.y}</td><td class="py-2 text-end tabular-nums">{r.d}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>30 days plus 3 for each full year, up to 90 (Law 12.506/2011). The 90-day cap is reached at 20 years.</p>
+
+
+      <h2>Unemployment insurance (seguro-desemprego)</h2>
+
+      <ul class="ms-5 list-disc space-y-1">
+
+        <li><strong>Who qualifies:</strong> people dismissed without just cause, with no other income of their own, who worked the minimum time (12 of the last 18 months for a first claim).</li>
+
+        <li><strong>Instalments:</strong> 3 to 5, depending on time worked and how many times you have claimed before.</li>
+
+        <li><strong>Amount:</strong> based on the average of your last salaries, never below the minimum wage (BRL 1,621 in 2026).</li>
+
+        <li><strong>When to claim:</strong> from the 7th to the 120th day after dismissal, through the Carteira de Trabalho Digital app or gov.br.</li>
+
+      </ul>
+
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Is termination pay taxed?</summary><p>Only the unpaid salary and the 13th pay INSS and income tax. Notice paid in lieu, paid-out vacation and the FGTS penalty are exempt. With the 2026 income tax reduction, people earning up to R$ 5,000 usually have no income tax taken.</p></details>
       <details class="bt-faq"><summary>Where can I see my FGTS balance?</summary><p>In Caixa's FGTS app. The penalty is calculated on all deposits made during the contract, even if you have already used part of the balance, for example with the birthday withdrawal (saque-aniversário).</p></details>
       <details class="bt-faq"><summary>What is the art. 484-A agreement?</summary><p>Since the 2017 labor reform, employer and employee can end the contract by mutual agreement. You get half the notice pay and a 20% penalty, can withdraw 80% of your FGTS, and are not entitled to unemployment insurance.</p></details>
+
+      <details class="bt-faq"><summary>The company paid the termination late. What now?</summary><p>The deadline is 10 calendar days. After that the company owes you a fine of one month's salary (CLT article 477, §8). Contact your union or the Labour Court.</p></details>
+
+      <details class="bt-faq"><summary>During worked notice, can I leave early?</summary><p>Yes, if the company dismissed you: you choose between working 2 hours less a day or taking 7 calendar days off, without loss of pay (CLT article 488).</p></details>
+
+      <details class="bt-faq"><summary>I resigned. Can I withdraw my FGTS?</summary><p>Not when you leave. The balance stays in the account, earning, and can be withdrawn later in other cases, such as retirement or buying a home.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

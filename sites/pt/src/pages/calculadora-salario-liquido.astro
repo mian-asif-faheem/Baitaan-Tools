@@ -3,6 +3,13 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import SalarioLiquidoCalc from "../components/SalarioLiquidoCalc.tsx";
+const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
+const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+import { BR_2026 as xRates, netSalary as xNet } from "@bt/tools/br";
+import XBarChart from "@bt/ui/BarChart.astro";
+const xInssRows = xRates.inss.map((b, i) => ({ from: i === 0 ? 0 : xRates.inss[i - 1].upTo + 0.01, to: b.upTo, rate: b.rate }));
+const xIrRows = xRates.irrf.map((b, i) => ({ from: i === 0 ? 0 : xRates.irrf[i - 1].upTo + 0.01, to: b.upTo, rate: b.rate, deduct: b.deduct }));
+const xSal = [1621, 2000, 3000, 4000, 5000, 6000, 7350, 8000, 10000, 15000].map((g) => xNet({ gross: g }));
 ---
 <Layout
   bleed
@@ -37,12 +44,93 @@ import SalarioLiquidoCalc from "../components/SalarioLiquidoCalc.tsx";
       <p>Nessa faixa o imposto não é zerado, mas cai. A redução é de R$ 978,62 menos 13,3145% do salário bruto do mês (e não da base de cálculo). Ela é subtraída do imposto calculado pela tabela. Acima de R$ 7.350 vale a tabela normal.</p>
       <!-- TODO (native review): add FAQ from Google's "As pessoas também perguntam". -->
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Tabela do INSS 2026</h2>
+
+      <p>A alíquota de cada faixa vale só para a parte do salário dentro dela. A contribuição máxima é a do teto.</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário de contribuição</th><th class="py-2 text-end font-medium">Alíquota</th></tr></thead>
+
+          <tbody>
+
+            {xInssRows.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.from)} a {xR(r.to)}</td><td class="py-2 text-end tabular-nums">{xP(r.rate)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <h2>Tabela do Imposto de Renda (mensal)</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Base de cálculo</th><th class="py-2 text-end font-medium">Alíquota</th><th class="py-2 text-end font-medium">Parcela a deduzir</th></tr></thead>
+
+          <tbody>
+
+            {xIrRows.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.to === Infinity ? `${"acima de "}${xR(r.from - 0.01)}` : `${xR(r.from)} a ${xR(r.to)}`}</td><td class="py-2 text-end tabular-nums">{r.rate === 0 ? "Isento" : xP(r.rate)}</td><td class="py-2 text-end tabular-nums">{xR(r.deduct)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>A base é o salário menos o INSS e R$ 189,59 por dependente, ou menos o desconto simplificado de R$ 607,20, o que for melhor. Depois, a redução de 2026 zera o imposto até R$ 5.000 de renda e o diminui até R$ 7.350.</p>
+
+
+      <h2>Salário líquido 2026 por faixa de salário</h2>
+
+      <p>Sem dependentes e sem outros descontos.</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário bruto</th><th class="py-2 text-end font-medium">INSS</th><th class="py-2 text-end font-medium">IRRF</th><th class="py-2 text-end font-medium">Líquido</th></tr></thead>
+
+          <tbody>
+
+            {xSal.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.gross)}</td><td class="py-2 text-end tabular-nums">{xR(r.inss)}</td><td class="py-2 text-end tabular-nums">{xR(r.irrf)}</td><td class="py-2 text-end font-semibold tabular-nums">{xR(r.net)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <XBarChart
+
+        caption={"Quanto do salário bruto chega à conta. Até R$ 5.000 só o INSS é descontado; acima disso entra o IR."}
+
+        legend={["Líquido", "Descontos"]}
+
+        bars={xSal.filter((r) => [1621, 3000, 5000, 7350, 10000, 15000].includes(r.gross)).map((r) => ({ label: xR(r.gross), values: [r.net, r.inss + r.irrf], display: [xR(r.net), xR(r.inss + r.irrf)] }))}
+
+      />
+
+
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>Quem ganha até R$ 5.000 não paga IR em 2026?</summary><p>Isso. Com a Lei 15.270/2025, o imposto de quem tem até R$ 5.000 de rendimentos tributáveis no mês é zerado pela redução. Com salário de R$ 5.000, por exemplo, a tabela daria R$ 312,89 de IR e a redução tira exatamente esse valor: o líquido fica em R$ 4.498,49.</p></details>
       <details class="bt-faq"><summary>O que é o desconto simplificado?</summary><p>É um desconto fixo de R$ 607,20 por mês que substitui as deduções legais (INSS, dependentes e pensão). A calculadora usa o que for melhor para você: o simplificado ou as deduções.</p></details>
       <details class="bt-faq"><summary>Quanto desconta cada dependente?</summary><p>R$ 189,59 por mês na base do IR. Para quem ganha até R$ 5.000 não muda nada, porque o imposto já é zero.</p></details>
       <details class="bt-faq"><summary>A isenção vale também para o 13º e as férias?</summary><p>Sim, a redução também se aplica ao IR do 13º salário e das férias. Veja a <a class="text-link underline" href="/calculadora-13-salario/">calculadora de 13º</a>.</p></details>
       <details class="bt-faq"><summary>Por que meu holerite não bate exatamente?</summary><p>Além do INSS e do IR, o holerite pode ter vale-transporte (até 6% do salário), plano de saúde, vale-refeição, faltas, horas extras ou adiantamento. Coloque esses valores em outros descontos para conferir.</p></details>
+
+      <details class="bt-faq"><summary>Pensão alimentícia diminui o IR?</summary><p>Sim. A pensão paga por decisão judicial ou escritura sai da base do IR, junto com o INSS. Informe o valor no campo de pensão da calculadora.</p></details>
+
+      <details class="bt-faq"><summary>Quanto a empresa pode descontar de vale-transporte?</summary><p>Até 6% do salário básico (Lei 7.418/1985). Se o gasto com passagens for menor, desconta-se só o valor gasto.</p></details>
+
+      <details class="bt-faq"><summary>Até quando o salário deve ser pago?</summary><p>Até o 5º dia útil do mês seguinte ao trabalhado (art. 459 da CLT).</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

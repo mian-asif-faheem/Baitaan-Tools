@@ -3,6 +3,13 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import SalarioLiquidoCalc from "../../components/SalarioLiquidoCalc.tsx";
+const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(n));
+const xP = (r: number) => `${(r * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
+import { BR_2026 as xRates, netSalary as xNet } from "@bt/tools/br";
+import XBarChart from "@bt/ui/BarChart.astro";
+const xInssRows = xRates.inss.map((b, i) => ({ from: i === 0 ? 0 : xRates.inss[i - 1].upTo + 0.01, to: b.upTo, rate: b.rate }));
+const xIrRows = xRates.irrf.map((b, i) => ({ from: i === 0 ? 0 : xRates.irrf[i - 1].upTo + 0.01, to: b.upTo, rate: b.rate, deduct: b.deduct }));
+const xSal = [1621, 2000, 3000, 4000, 5000, 6000, 7350, 8000, 10000, 15000].map((g) => xNet({ gross: g }));
 ---
 <Layout
   bleed
@@ -37,12 +44,93 @@ import SalarioLiquidoCalc from "../../components/SalarioLiquidoCalc.tsx";
       <h2>Earning between R$ 5,000 and R$ 7,350</h2>
       <p>In this range the tax isn't zero, but it is lower. The reduction is R$ 978.62 minus 13.3145% of the salary. Above R$ 7,350 the normal table applies.</p>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>INSS table 2026</h2>
+
+      <p>Each band's rate applies only to the part of the salary inside it. The contribution stops at the ceiling.</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Contribution salary</th><th class="py-2 text-end font-medium">Rate</th></tr></thead>
+
+          <tbody>
+
+            {xInssRows.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.from)} to {xR(r.to)}</td><td class="py-2 text-end tabular-nums">{xP(r.rate)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <h2>Monthly income tax (IR) table</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Tax base</th><th class="py-2 text-end font-medium">Rate</th><th class="py-2 text-end font-medium">Amount to deduct</th></tr></thead>
+
+          <tbody>
+
+            {xIrRows.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.to === Infinity ? `${"over "}${xR(r.from - 0.01)}` : `${xR(r.from)} to ${xR(r.to)}`}</td><td class="py-2 text-end tabular-nums">{r.rate === 0 ? "Exempt" : xP(r.rate)}</td><td class="py-2 text-end tabular-nums">{xR(r.deduct)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>The base is pay minus INSS and BRL 189.59 per dependent, or minus the BRL 607.20 simplified discount, whichever is better. The 2026 reduction then zeroes the tax up to BRL 5,000 of income and lowers it up to BRL 7,350.</p>
+
+
+      <h2>Net salary 2026 by salary</h2>
+
+      <p>No dependents and no other deductions.</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Gross</th><th class="py-2 text-end font-medium">INSS</th><th class="py-2 text-end font-medium">IRRF</th><th class="py-2 text-end font-medium">Net</th></tr></thead>
+
+          <tbody>
+
+            {xSal.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.gross)}</td><td class="py-2 text-end tabular-nums">{xR(r.inss)}</td><td class="py-2 text-end tabular-nums">{xR(r.irrf)}</td><td class="py-2 text-end font-semibold tabular-nums">{xR(r.net)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <XBarChart
+
+        caption={"How much of the gross salary reaches your account. Up to BRL 5,000 only INSS is deducted; above that, income tax too."}
+
+        legend={["Net", "Deductions"]}
+
+        bars={xSal.filter((r) => [1621, 3000, 5000, 7350, 10000, 15000].includes(r.gross)).map((r) => ({ label: xR(r.gross), values: [r.net, r.inss + r.irrf], display: [xR(r.net), xR(r.inss + r.irrf)] }))}
+
+      />
+
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Is pay up to R$ 5,000 free of income tax in 2026?</summary><p>Yes. Under Law 15.270/2025, the reduction brings the tax to zero for taxable income up to R$ 5,000 a month. On a R$ 5,000 salary, for example, the table gives R$ 312.89 of income tax and the reduction takes off exactly that: net pay is R$ 4,498.49.</p></details>
       <details class="bt-faq"><summary>What is the simplified discount?</summary><p>A flat R$ 607.20 a month that replaces the legal deductions (INSS, dependents and alimony). The calculator uses whichever is better for you.</p></details>
       <details class="bt-faq"><summary>How much does each dependent reduce?</summary><p>R$ 189.59 a month off the income tax base. For pay up to R$ 5,000 it changes nothing, because the tax is already zero.</p></details>
       <details class="bt-faq"><summary>Does the exemption also apply to the 13th and holiday pay?</summary><p>Yes, the reduction also applies to income tax on the 13th salary and on holiday pay. See the <a class="text-link underline" href="/en/calculadora-13-salario/">13th salary calculator</a>.</p></details>
       <details class="bt-faq"><summary>Why doesn't my payslip match exactly?</summary><p>Besides INSS and income tax, a payslip may include transport vouchers (up to 6% of salary), health plan, meal vouchers, absences, overtime or an advance. Enter those in other deductions to check.</p></details>
+
+      <details class="bt-faq"><summary>Does alimony lower the income tax?</summary><p>Yes. Alimony paid under a court order or a notarised deed comes off the tax base, along with INSS. Enter it in the alimony field.</p></details>
+
+      <details class="bt-faq"><summary>How much can the employer deduct for the transport voucher?</summary><p>Up to 6% of the basic salary (Law 7.418/1985). If the fares cost less, only what was spent is deducted.</p></details>
+
+      <details class="bt-faq"><summary>When must the salary be paid?</summary><p>By the 5th working day of the month after the one worked (CLT article 459).</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

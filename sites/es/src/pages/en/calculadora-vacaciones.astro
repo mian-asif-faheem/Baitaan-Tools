@@ -3,6 +3,9 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import VacacionesCalc from "../../components/VacacionesCalc.tsx";
+const xM = (n: number) => "MX$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+import { vacaciones as xVac } from "@bt/tools/mx";
+const xVc = [9451.2, 12000, 15000, 20000, 30000].map((m) => ({ m, y1: xVac({ dailySalary: m / 30, completedYears: 0 }), y6: xVac({ dailySalary: m / 30, completedYears: 5 }) }));
 ---
 <Layout
   bleed
@@ -41,9 +44,45 @@ import VacacionesCalc from "../../components/VacacionesCalc.tsx";
         <li>The vacation premium is tax-free up to 15 UMA ($1,759.65 in 2026).</li>
       </ul>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Holiday pay and bonus by salary</h2>
+
+      <p>Pay for the holiday days plus the 25% holiday bonus, in the first year (12 days) and the sixth (22 days).</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Monthly salary</th><th class="py-2 text-end font-medium">Bonus, year 1</th><th class="py-2 text-end font-medium">Total, year 1</th><th class="py-2 text-end font-medium">Bonus, year 6</th><th class="py-2 text-end font-medium">Total, year 6</th></tr></thead>
+
+          <tbody>
+
+            {xVc.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xM(r.m)}{r.m === 9451.2 ? " (minimum)" : ""}</td><td class="py-2 text-end tabular-nums">{xM(r.y1.primaVacacional)}</td><td class="py-2 text-end tabular-nums">{xM(r.y1.total)}</td><td class="py-2 text-end tabular-nums">{xM(r.y6.primaVacacional)}</td><td class="py-2 text-end tabular-nums">{xM(r.y6.total)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>Daily wage = monthly salary ÷ 30. While employed, holiday pay is your normal wage for those days; the extra you receive is the bonus.</p>
+
+
+      <h2>If you leave the job</h2>
+
+      <p>Untaken holiday and the proportional part of the current year, with the bonus, are paid in your finiquito whether you resign or are dismissed. Work them out with the <a class="text-link underline" href="/en/calculadora-finiquito/">finiquito calculator</a>.</p>
+
+
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Are these calendar days or working days?</summary><p>Working days: your rest days and public holidays do not count.</p></details>
       <details class="bt-faq"><summary>What happens to vacation I didn't take if I resign?</summary><p>It must be paid in your finiquito, together with its vacation premium. Work it out with the <a class="text-link underline" href="/en/calculadora-finiquito/">finiquito calculator</a>.</p></details>
+
+      <details class="bt-faq"><summary>Can I be paid for my holiday instead of taking it?</summary><p>Not while you are employed: the law forbids swapping holiday for money (art. 79). It is only paid when the job ends.</p></details>
+
+      <details class="bt-faq"><summary>Are holiday days calendar days or working days?</summary><p>Working days: Saturdays or Sundays you don't normally work don't count as holiday.</p></details>
+
+      <details class="bt-faq"><summary>What if my employer won't give me holiday?</summary><p>Ask for the dates in writing. If there is no answer, PROFEDET advises you for free. You have one year to claim, counted from the end of the 6-month window to take them (art. 516).</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

@@ -3,6 +3,9 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import HorasExtrasCalc from "../components/HorasExtrasCalc.tsx";
+const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
+const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s / 200 }));
 ---
 <Layout
   bleed
@@ -43,10 +46,40 @@ import HorasExtrasCalc from "../components/HorasExtrasCalc.tsx";
 
       <AdSlot unit="0000000000" label="Publicidade" />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Valor da hora extra por salário</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário</th><th class="py-2 text-end font-medium">Hora (44 h)</th><th class="py-2 text-end font-medium">Extra 50%</th><th class="py-2 text-end font-medium">Extra 100%</th><th class="py-2 text-end font-medium">Hora (40 h)</th></tr></thead>
+
+          <tbody>
+
+            {xHe.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.s)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44 * 1.5)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44 * 2)}</td><td class="py-2 text-end tabular-nums">{xR(r.h40)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <h2>Banco de horas</h2>
+
+      <p>No banco de horas, as horas a mais viram folga em vez de pagamento. Por acordo individual escrito, elas precisam ser compensadas em até 6 meses; por acordo ou convenção coletiva, em até 1 ano (art. 59, §§ 2º e 5º da CLT). O que não for compensado no prazo, ou na saída da empresa, é pago como hora extra.</p>
+
+
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>Quantas horas extras posso fazer por dia?</summary><p>Até 2 horas por dia (art. 59 da CLT), salvo exceções previstas em lei ou acordo.</p></details>
       <details class="bt-faq"><summary>O adicional pode ser maior que 50%?</summary><p>Sim. Muitas convenções coletivas preveem 60%, 70% ou mais. Informe o percentual do seu sindicato na calculadora.</p></details>
       <details class="bt-faq"><summary>Hora extra tem desconto?</summary><p>Sim. O valor entra no salário do mês e paga INSS e IR junto com ele.</p></details>
+
+      <details class="bt-faq"><summary>Hora extra entra no 13º e nas férias?</summary><p>Sim. A média das horas extras habituais entra no 13º, nas férias com 1/3, no FGTS e no aviso prévio.</p></details>
+
+      <details class="bt-faq"><summary>Cargo de confiança recebe hora extra?</summary><p>Gerentes com poder de gestão e gratificação de pelo menos 40% sobre o salário ficam fora do controle de jornada e não recebem hora extra (art. 62 da CLT).</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

@@ -3,6 +3,9 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import VacacionesCalc from "../components/VacacionesCalc.tsx";
+const xM = (n: number) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n);
+import { vacaciones as xVac } from "@bt/tools/mx";
+const xVc = [9451.2, 12000, 15000, 20000, 30000].map((m) => ({ m, y1: xVac({ dailySalary: m / 30, completedYears: 0 }), y6: xVac({ dailySalary: m / 30, completedYears: 5 }) }));
 ---
 <Layout
   bleed
@@ -39,9 +42,45 @@ import VacacionesCalc from "../components/VacacionesCalc.tsx";
         <li>La prima vacacional está exenta de ISR hasta 15 UMA ($1,759.65 en 2026).</li>
       </ul>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Pago de vacaciones y prima por salario</h2>
+
+      <p>Pago de los días de vacaciones más la prima vacacional del 25 %, en el primer año (12 días) y en el sexto (22 días).</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salario mensual</th><th class="py-2 text-end font-medium">Prima, año 1</th><th class="py-2 text-end font-medium">Total, año 1</th><th class="py-2 text-end font-medium">Prima, año 6</th><th class="py-2 text-end font-medium">Total, año 6</th></tr></thead>
+
+          <tbody>
+
+            {xVc.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xM(r.m)}{r.m === 9451.2 ? " (mínimo)" : ""}</td><td class="py-2 text-end tabular-nums">{xM(r.y1.primaVacacional)}</td><td class="py-2 text-end tabular-nums">{xM(r.y1.total)}</td><td class="py-2 text-end tabular-nums">{xM(r.y6.primaVacacional)}</td><td class="py-2 text-end tabular-nums">{xM(r.y6.total)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>Salario diario = salario mensual ÷ 30. Mientras trabajas, el pago de vacaciones es tu sueldo normal de esos días; lo que recibes de más es la prima.</p>
+
+
+      <h2>Si dejas el trabajo</h2>
+
+      <p>Las vacaciones que no tomaste y la parte proporcional del año en curso, con su prima, se pagan en tu finiquito, renuncies o te despidan. Calcúlalas con la <a class="text-link underline" href="/calculadora-finiquito/">calculadora de finiquito</a>.</p>
+
+
       <h2>Preguntas frecuentes</h2>
       <details class="bt-faq"><summary>¿Los días son naturales o laborables?</summary><p>Laborables: no cuentan tus días de descanso ni los festivos.</p></details>
       <details class="bt-faq"><summary>¿Qué pasa con las vacaciones que no tomé si renuncio?</summary><p>Te las deben pagar en tu finiquito, junto con su prima vacacional. Puedes calcularlo en la <a class="text-link underline" href="/calculadora-finiquito/">calculadora de finiquito</a>.</p></details>
+
+      <details class="bt-faq"><summary>¿Puedo pedir que me paguen las vacaciones en lugar de tomarlas?</summary><p>No mientras sigas trabajando: la ley prohíbe cambiarlas por dinero (art. 79). Solo se pagan al terminar la relación laboral.</p></details>
+
+      <details class="bt-faq"><summary>¿Los días de vacaciones son naturales o laborables?</summary><p>Son días laborables: los sábados o domingos que no trabajas normalmente no se cuentan como vacaciones.</p></details>
+
+      <details class="bt-faq"><summary>¿Qué hago si no me dan vacaciones?</summary><p>Pide por escrito las fechas a tu patrón. Si no responde, la PROFEDET te asesora gratis. Tienes un año para reclamarlas a partir de que vence el plazo de 6 meses para disfrutarlas (art. 516).</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

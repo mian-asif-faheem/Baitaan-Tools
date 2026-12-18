@@ -3,7 +3,8 @@ import { BR_2026 } from "./rates-2026";
 
 export type BrRates = Widen<typeof BR_2026>;
 
-export const round2 = (n: number) => Math.round(n * 100) / 100;
+/** Round to cents, half up. The 1e-9 nudge stops binary floats such as 121.575 (stored as 121.57499…) rounding down. */
+export const round2 = (n: number) => Math.round((n + Math.sign(n) * 1e-9) * 100) / 100;
 
 /** Progressive INSS employee contribution (each band taxed at its own rate). */
 export function inss(gross: number, rates: BrRates = BR_2026): number {

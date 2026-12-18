@@ -3,6 +3,9 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import ProporcionalCalc from "../components/ProporcionalCalc.tsx";
+const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
+const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+const xPr = [5, 10, 12, 15, 20, 25, 30].map((dd) => ({ dd, a: (2000 / 30) * dd, b: (3000 / 30) * dd, c: (5000 / 30) * dd }));
 ---
 <Layout
   bleed
@@ -42,11 +45,36 @@ import ProporcionalCalc from "../components/ProporcionalCalc.tsx";
       <h2>Faltas que não podem ser descontadas</h2>
       <p>A CLT (art. 473) lista faltas justificadas que não geram desconto, como até 2 dias por falecimento de cônjuge, pai, mãe, filho, irmão ou dependente, 3 dias por casamento e os dias de doação de sangue (1 por ano) ou de alistamento eleitoral. Atestados médicos também abonam a falta.</p>
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Salário proporcional por dias trabalhados</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Dias</th><th class="py-2 text-end font-medium">R$ 2.000</th><th class="py-2 text-end font-medium">R$ 3.000</th><th class="py-2 text-end font-medium">R$ 5.000</th></tr></thead>
+
+          <tbody>
+
+            {xPr.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.dd}</td><td class="py-2 text-end tabular-nums">{xR(r.a)}</td><td class="py-2 text-end tabular-nums">{xR(r.b)}</td><td class="py-2 text-end tabular-nums">{xR(r.c)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>Valores brutos, pelo mês comercial de 30 dias, antes de INSS e IR.</p>
+
+
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>Uma falta também desconta o DSR?</summary><p>Sim. A falta sem justificativa tira o dia e também o descanso semanal remunerado daquela semana. Por isso a calculadora pergunta em quantas semanas houve falta.</p></details>
       <details class="bt-faq"><summary>Fevereiro ou meses de 31 dias mudam a conta?</summary><p>Não. Para quem recebe salário mensal, a conta usa o mês comercial de 30 dias: o salário dividido por 30, vezes os dias trabalhados.</p></details>
       <details class="bt-faq"><summary>Atestado médico conta como falta?</summary><p>Não. Os primeiros 15 dias de afastamento com atestado são pagos pela empresa normalmente; a partir do 16º dia quem paga é o INSS.</p></details>
       <details class="bt-faq"><summary>Entrei no meio do mês. O INSS é sobre o salário inteiro?</summary><p>Não. O INSS e o IR são calculados só sobre o valor proporcional que você recebeu no mês.</p></details>
+
+      <details class="bt-faq"><summary>Fui admitido no meio do mês. Pago INSS sobre o mês inteiro?</summary><p>Não. O INSS e o IR são calculados sobre o salário proporcional que você recebeu naquele mês.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

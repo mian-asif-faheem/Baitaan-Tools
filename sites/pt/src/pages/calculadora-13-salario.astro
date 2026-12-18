@@ -9,6 +9,10 @@ const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" 
 const examples = [2000, 3000, 5000, 6000, 8000].map((s) => ({ s, ...decimoTerceiro({ monthlySalary: s, monthsWorked: 12 }) }));
 const byMonths = [3, 6, 9, 12].map((m) => ({ m, ...decimoTerceiroGross(3000, m) }));
 const minWage = decimoTerceiro({ monthlySalary: 1621, monthsWorked: 12 });
+const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
+const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+import { decimoTerceiro as xD13 } from "@bt/tools/br";
+const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySalary: s, monthsWorked: 12 }) }));
 ---
 <Layout
   bleed
@@ -103,6 +107,37 @@ const minWage = decimoTerceiro({ monthlySalary: 1621, monthsWorked: 12 });
       </div>
 
       <AdSlot unit="0000000000" label="Publicidade" />
+
+      <!-- extra-content-2026-12 -->
+
+      <h2>13º de 2026 por salário (ano completo)</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário</th><th class="py-2 text-end font-medium">1ª parcela</th><th class="py-2 text-end font-medium">INSS</th><th class="py-2 text-end font-medium">IRRF</th><th class="py-2 text-end font-medium">2ª parcela</th></tr></thead>
+
+          <tbody>
+
+            {x13.map(({ s, r }) => (<tr class="border-t border-hair"><td class="py-2">{xR(s)}</td><td class="py-2 text-end tabular-nums">{xR(r.firstInstallment)}</td><td class="py-2 text-end tabular-nums">{xR(r.inss)}</td><td class="py-2 text-end tabular-nums">{xR(r.irrf)}</td><td class="py-2 text-end font-semibold tabular-nums">{xR(r.secondInstallment)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <h2>Por que a 2ª parcela é menor?</h2>
+
+      <p>A 1ª parcela é metade do 13º, sem descontos. O INSS e o IR são calculados sobre o 13º inteiro, mas descontados de uma vez só na 2ª parcela. Por isso ela sempre vem menor que a primeira.</p>
+
+
+      <h2>Se a empresa não pagar</h2>
+
+      <p>Converse primeiro com o RH e guarde os holerites. Se não resolver, procure o sindicato da categoria, faça uma denúncia ao Ministério do Trabalho pelo gov.br ou entre com uma ação na Justiça do Trabalho, que pode ser feita em até 2 anos depois de sair da empresa, cobrando os últimos 5 anos.</p>
+
 
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>A isenção do IR até R$ 5 mil vale para o 13º?</summary><p>Sim. A Lei 15.270/2025 diz expressamente que a redução também se aplica ao IR do 13º salário. Entre R$ 5.000 e R$ 7.350 o imposto é reduzido; acima disso vale a tabela normal.</p></details>

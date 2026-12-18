@@ -13,6 +13,10 @@ const exQ = calculoIsr({ income: 7500, period: "quincenal" });
 const exSub = calculoIsr({ income: 10000 });
 const examples = [8000, 10000, 12000, 15000, 20000, 30000, 50000, 80000].map((g) => calculoIsr({ income: g }));
 const uma = MX_2026.uma.daily;
+const xM = (n: number) => "MX$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+import { calculoIsr as xIsr } from "@bt/tools/mx";
+const xW = [2500, 3500, 5000, 8000].map((v) => xIsr({ income: v, period: "semanal" }));
+const xQ = [5000, 7500, 10000, 15000].map((v) => xIsr({ income: v, period: "quincenal" }));
 ---
 <Layout
   bleed
@@ -113,6 +117,41 @@ const uma = MX_2026.uma.daily;
         <li><strong>Minimum wage:</strong> minimum-wage earners pay no ISR on their wages.</li>
       </ul>
       <p>Anything above those limits is added to the taxable income of the month you receive it.</p>
+
+      <!-- extra-content-2026-12 -->
+
+      <h2>ISR if you are paid weekly or fortnightly</h2>
+
+      <div class="grid gap-6 sm:grid-cols-2">
+
+        <div class="overflow-x-auto">
+
+          <table class="w-full text-sm">
+
+            <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Weekly</th><th class="py-2 text-end font-medium">ISR</th></tr></thead>
+
+            <tbody>{xW.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xM(r.income)}</td><td class="py-2 text-end tabular-nums">{xM(r.isr)}</td></tr>))}</tbody>
+
+          </table>
+
+        </div>
+
+        <div class="overflow-x-auto">
+
+          <table class="w-full text-sm">
+
+            <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Fortnightly</th><th class="py-2 text-end font-medium">ISR</th></tr></thead>
+
+            <tbody>{xQ.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xM(r.income)}</td><td class="py-2 text-end tabular-nums">{xM(r.isr)}</td></tr>))}</tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+      <p>With the employment subsidy where it applies. The weekly and fortnightly tables are the monthly one divided by 30.4 and multiplied by 7 or 15 days.</p>
+
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>What is the employment subsidy?</summary><p>A reduction of ISR for low earners. In 2026 it is up to {fmt.format(MX_2026.subsidio.monthly)} a month for income up to {fmt.format(MX_2026.subsidio.incomeCeiling)}. It is never paid in cash: if it is larger than your ISR, the ISR is zero.</p></details>

@@ -3,7 +3,8 @@
  */
 
 const DAY = 86_400_000;
-export const round2 = (n: number) => Math.round(n * 100) / 100;
+/** Round to cents, half up. The 1e-9 nudge stops binary floats such as 121.575 (stored as 121.57499…) rounding down. */
+export const round2 = (n: number) => Math.round((n + Math.sign(n) * 1e-9) * 100) / 100;
 
 const parse = (iso: string) => {
   const t = Date.parse(`${iso}T00:00:00Z`);

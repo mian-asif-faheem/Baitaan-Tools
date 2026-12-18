@@ -7,7 +7,7 @@
  */
 import { MX_2026, type MxRates } from "./rates-2026";
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = (n: number) => Math.round((n + Math.sign(n) * 1e-9) * 100) / 100;
 
 /** ISR from the monthly tarifa on a monthly taxable income. */
 export function isrMensual(base: number, rates: MxRates = MX_2026): number {

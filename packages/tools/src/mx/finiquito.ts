@@ -21,7 +21,7 @@ import { vacationDays } from "./vacaciones";
 import { factorIntegracion } from "./sueldo-neto";
 
 const DAY = 86_400_000;
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = (n: number) => Math.round((n + Math.sign(n) * 1e-9) * 100) / 100;
 
 export type Motivo = "renuncia" | "despidoJustificado" | "despidoInjustificado";
 

@@ -3,7 +3,7 @@
  * and prima vacacional (art. 80, at least 25%).
  */
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = (n: number) => Math.round((n + Math.sign(n) * 1e-9) * 100) / 100;
 
 /**
  * Vacation days for a given year of service (1 = first year).

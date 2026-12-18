@@ -20,6 +20,9 @@ const year = workingDays(`${Y}-01-01`, `${Y}-12-31`, { holidays: hol });
 const exStart = `${Y}-03-10`;
 const exEnd = addWorkingDays(exStart, 15, { holidays: hol });
 const exR = workingDays(exStart, exEnd, { holidays: hol, includeStart: false });
+import { mxHolidays as xMx } from "@bt/tools/holidays";
+const xLw = xMx(2027).map((h) => ({ h, wd: new Date(`${h.date}T00:00:00Z`).getUTCDay() })).filter((x) => x.wd === 1 || x.wd === 5);
+const xLwFmt = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 ---
 <Layout
   bleed
@@ -73,6 +76,19 @@ const exR = workingDays(exStart, exEnd, { holidays: hol, includeStart: false });
 
       <h2>Qué no cuenta como día festivo</h2>
       <p>El 12 de diciembre, el Jueves y Viernes Santo, el 2 de noviembre y el 10 de mayo no son días de descanso obligatorio por ley, aunque muchas empresas los den. Tampoco los días inhábiles del SAT o de los tribunales, que tienen su propio calendario. Para un trámite ante una autoridad, revisa el calendario de esa dependencia.</p>
+
+      <!-- extra-content-2026-12 -->
+
+      <h2>Puentes de 2027</h2>
+
+      <p>Días festivos de ley que caen en lunes o viernes y forman un fin de semana de 3 días:</p>
+
+      <ul class="ms-5 list-disc space-y-1">
+
+        {xLw.map((x) => (<li>{xLwFmt.format(new Date(`${x.h.date}T00:00:00Z`))}: {x.h.name.local}</li>))}
+
+      </ul>
+
 
       <h2>Preguntas frecuentes</h2>
       <details class="bt-faq"><summary>¿El sábado es día hábil?</summary><p>Depende de tu jornada. La ley no dice que el sábado sea inhábil: si tu contrato incluye el sábado, es día laboral para ti. Para trámites ante autoridades, el sábado normalmente es inhábil.</p></details>

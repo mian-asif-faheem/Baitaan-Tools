@@ -20,6 +20,9 @@ const year = workingDays(`${Y}-01-01`, `${Y}-12-31`, { holidays: hol });
 const exStart = `${Y}-03-10`;
 const exEnd = addWorkingDays(exStart, 15, { holidays: hol });
 const exR = workingDays(exStart, exEnd, { holidays: hol, includeStart: false });
+import { mxHolidays as xMx } from "@bt/tools/holidays";
+const xLw = xMx(2027).map((h) => ({ h, wd: new Date(`${h.date}T00:00:00Z`).getUTCDay() })).filter((x) => x.wd === 1 || x.wd === 5);
+const xLwFmt = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 ---
 <Layout
   bleed
@@ -75,6 +78,19 @@ const exR = workingDays(exStart, exEnd, { holidays: hol, includeStart: false });
 
       <h2>What is not a statutory holiday</h2>
       <p>12 December, Maundy Thursday and Good Friday, 2 November and 10 May are not obligatory rest days by law, although many employers give them. Nor are the non-working days of SAT or the courts, which have their own calendars. For a procedure with an authority, check that authority's calendar.</p>
+
+      <!-- extra-content-2026-12 -->
+
+      <h2>Long weekends in 2027</h2>
+
+      <p>Statutory holidays that fall on a Monday or Friday, making a 3-day weekend:</p>
+
+      <ul class="ms-5 list-disc space-y-1">
+
+        {xLw.map((x) => (<li>{xLwFmt.format(new Date(`${x.h.date}T00:00:00Z`))}: {x.h.name.en}</li>))}
+
+      </ul>
+
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Is Saturday a working day?</summary><p>It depends on your working week. The law doesn't make Saturday a non-working day: if your contract includes Saturday, it is a working day for you. For procedures with authorities, Saturday is usually not a working day.</p></details>

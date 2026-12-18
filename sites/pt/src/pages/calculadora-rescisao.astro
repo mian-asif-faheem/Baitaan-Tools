@@ -7,6 +7,8 @@ import SplitBar from "@bt/ui/sections/SplitBar.astro";
 import Steps from "@bt/ui/sections/Steps.astro";
 import Checklist from "@bt/ui/sections/Checklist.astro";
 import RescisaoCalc from "../components/RescisaoCalc.tsx";
+import { avisoPrevioDays as xAviso } from "@bt/tools/br";
+const xAv = [0, 1, 2, 3, 5, 8, 10, 15, 20].map((y) => ({ y, d: xAviso(y) }));
 ---
 <Layout
   bleed
@@ -98,10 +100,54 @@ import RescisaoCalc from "../components/RescisaoCalc.tsx";
       <h2>Tenha em mãos</h2>
       <Checklist items={["Carteira de Trabalho Digital", "Termo de rescisão (TRCT)", "Extrato do FGTS", "Últimos holerites", "Aviso prévio ou carta de demissão", "Datas das últimas férias"]} />
 
+      <!-- extra-content-2026-12 -->
+
+      <h2>Aviso prévio proporcional por tempo de empresa</h2>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Anos completos</th><th class="py-2 text-end font-medium">Dias de aviso</th></tr></thead>
+
+          <tbody>
+
+            {xAv.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y === 0 ? "Menos de 1" : r.y}</td><td class="py-2 text-end tabular-nums">{r.d}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>São 30 dias mais 3 por ano completo, até 90 dias (Lei 12.506/2011). O limite de 90 é atingido com 20 anos.</p>
+
+
+      <h2>Seguro-desemprego</h2>
+
+      <ul class="ms-5 list-disc space-y-1">
+
+        <li><strong>Quem tem direito:</strong> quem foi demitido sem justa causa, não tem outra renda própria e trabalhou o tempo mínimo exigido (12 meses nos últimos 18 no primeiro pedido).</li>
+
+        <li><strong>Parcelas:</strong> de 3 a 5, conforme o tempo trabalhado e quantas vezes você já pediu.</li>
+
+        <li><strong>Valor:</strong> calculado sobre a média dos últimos salários, nunca abaixo do salário mínimo (R$ 1.621 em 2026).</li>
+
+        <li><strong>Prazo para pedir:</strong> do 7º ao 120º dia depois da demissão, pela Carteira de Trabalho Digital ou pelo gov.br.</li>
+
+      </ul>
+
+
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>A rescisão tem desconto de IR?</summary><p>Só o saldo de salário e o 13º pagam INSS e IR. Aviso prévio indenizado, férias indenizadas e a multa do FGTS são isentos. Com a redução do IR de 2026, quem recebe até R$ 5.000 de rendimentos tributáveis no mês normalmente não tem desconto de IR.</p></details>
       <details class="bt-faq"><summary>Onde vejo meu saldo do FGTS?</summary><p>No aplicativo FGTS da Caixa. A multa é calculada sobre todos os depósitos feitos durante o contrato, mesmo que você já tenha usado parte do saldo, como no saque-aniversário.</p></details>
       <details class="bt-faq"><summary>O que é o acordo do art. 484-A?</summary><p>Desde a Reforma Trabalhista de 2017, empresa e empregado podem encerrar o contrato em comum acordo. Você recebe metade do aviso indenizado e 20% de multa, saca 80% do FGTS e não tem direito ao seguro-desemprego.</p></details>
+
+      <details class="bt-faq"><summary>A empresa atrasou o pagamento da rescisão. E agora?</summary><p>O prazo é de 10 dias corridos. Se passar, a empresa deve pagar uma multa de um salário a seu favor (art. 477, § 8º da CLT). Procure o sindicato ou a Justiça do Trabalho.</p></details>
+
+      <details class="bt-faq"><summary>No aviso prévio trabalhado, posso sair mais cedo?</summary><p>Sim, se a demissão foi da empresa: você escolhe entre trabalhar 2 horas a menos por dia ou faltar 7 dias corridos, sem desconto (art. 488 da CLT).</p></details>
+
+      <details class="bt-faq"><summary>Pedi demissão. Posso sacar o FGTS?</summary><p>Não na saída. O saldo fica na conta, rendendo, e pode ser sacado depois em outras situações, como aposentadoria ou compra da casa própria.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>
