@@ -1,0 +1,43 @@
+---
+import Article from "../../components/Article.astro";
+const LANG: "ar" | "en" = "ar";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+import { toGregorian as G, hijriMonthLength as L } from "@bt/tools/hijri";
+const saFitr = new Date(G({ year: 1448, month: 9, day: 29 }).getTime() + DAY);
+const fitr = G({ year: 1448, month: 10, day: 1 });
+const arafah = G({ year: 1448, month: 12, day: 9 });
+const plus = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+const ram30 = L(1448, 9) === 30;
+const nx = [1449, 1450].map((y) => ({ y, fitr: G({ year: y, month: 10, day: 1 }), arafah: G({ year: y, month: 12, day: 9 }) }));
+---
+<Article
+  lang="ar"
+  title="إجازة عيد الفطر وعيد الأضحى 1448 في السعودية والإمارات | بيتان"
+  description="مواعيد إجازة عيد الفطر وعيد الأضحى 1448 (2027) للقطاع الخاص في السعودية والإمارات، وعدد الأيام، وحكم العمل يوم العيد وموافقة العيد للعطلة الأسبوعية."
+  heading="إجازة العيدين 1448 في السعودية والإمارات"
+  lead="للقطاع الخاص في السعودية 4 أيام لكل عيد. وفي الإمارات إجازة عيد الفطر 3 أيام (4 إذا أكمل رمضان ثلاثين يومًا)، وإجازة عيد الأضحى مع يوم عرفة 4 أيام."
+  updated="آخر تحديث: ديسمبر 2026"
+  tools={[{ href: "/kam-baqi-ala-eid-alfitr/", label: "كم باقي على عيد الفطر" }, { href: "/kam-baqi-ala-eid-aladha/", label: "كم باقي على عيد الأضحى" }]}
+  sources={[{ href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "وزارة الموارد البشرية والتنمية الاجتماعية: نظام العمل" }, { href: "https://uaelegislation.gov.ae/en/legislations/2595/download", label: "قرار مجلس الوزراء رقم 27 لسنة 2024 بشأن العطلات الرسمية (الإمارات)" }, { href: "https://www.ummulqura.org.sa/", label: "تقويم أم القرى" }]}
+>
+<h2>المواعيد المتوقعة</h2>
+<table><thead><tr><th></th><th>السعودية (القطاع الخاص)</th><th>الإمارات</th></tr></thead><tbody>
+<tr><td>عيد الفطر</td><td>من {D(saFitr)} إلى {D(plus(saFitr, 3))}</td><td>من {D(fitr)} إلى {D(plus(fitr, 2))}{ram30 ? " (ومعها 30 رمضان)" : ""}</td></tr>
+<tr><td>عيد الأضحى</td><td>من {D(arafah)} إلى {D(plus(arafah, 3))}</td><td>من {D(arafah)} إلى {D(plus(arafah, 3))}</td></tr>
+</tbody></table>
+<p>المواعيد حسب تقويم أم القرى، وتؤكدها الجهات الرسمية بعد تحرّي الهلال.</p>
+<h2>القواعد في السعودية</h2>
+<ul class="ms-5 list-disc space-y-1"><li>إجازة عيد الفطر تبدأ من اليوم التالي لـ 29 رمضان، وإجازة عيد الأضحى من يوم عرفة، 4 أيام لكل منهما.</li><li>إذا وافقت الإجازة يوم الراحة الأسبوعية، فتنص إرشادات الوزارة على يوم بديل قبلها أو بعدها.</li><li>إذا وقعت أثناء الإجازة السنوية تُمدَّد الإجازة السنوية بقدرها.</li><li>العمل يوم العيد يُعدّ عملًا إضافيًا.</li><li>لموظفي الحكومة إجازة أطول يحددها مجلس الوزراء.</li></ul>
+<h2>القواعد في الإمارات</h2>
+<ul class="ms-5 list-disc space-y-1"><li>قائمة واحدة للعطلات للقطاعين العام والخاص منذ 2025.</li><li>لا تُنقل إجازات العيدين، ولا يُعوَّض اليوم الذي يوافق عطلة نهاية الأسبوع.</li><li>من يعمل يوم العطلة الرسمية يأخذ يومًا بديلًا، أو أجر اليوم مع زيادة لا تقل عن 50% من الأجر الأساسي.</li></ul>
+<h2>العيدان في السنتين القادمتين</h2>
+<table><thead><tr><th>السنة</th><th>عيد الفطر</th><th>يوم عرفة</th></tr></thead>
+<tbody>{nx.map((r) => (<tr><td>{r.y} هـ</td><td>{D(r.fitr)}</td><td>{D(r.arafah)}</td></tr>))}</tbody></table>
+<h2>أسئلة شائعة</h2><details class="bt-faq"><summary>هل إجازة العيد مدفوعة الأجر؟</summary><p>نعم. العطلات الرسمية في البلدين بأجر كامل، ولا تُخصم من رصيد الإجازة السنوية.</p></details>
+<details class="bt-faq"><summary>أعمل بنظام الورديات، فهل لي إجازة العيد؟</summary><p>نعم، وإذا اقتضى العمل حضورك في العيد فلك مقابل العمل في العطلة: أجر إضافي في السعودية، ويوم بديل أو زيادة 50% على الأقل في الإمارات.</p></details>
+<details class="bt-faq"><summary>متى تُعلن الإجازة رسميًا؟</summary><p>تعلن الوزارات المختصة مواعيد إجازة العيد عادة قبل العيد بأسابيع، ثم يُحسم اليوم الأول بعد تحرّي الهلال.</p></details>
+</Article>

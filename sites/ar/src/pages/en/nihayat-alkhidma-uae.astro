@@ -10,6 +10,16 @@ const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigi
 const xDAY = 86_400_000;
 import { uaeGratuity as xGr } from "@bt/tools/gulf";
 const xAe = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30].map((y) => ({ y, ...xGr({ basicWage: 5000, years: y }) }));
+const yLoc = "en-GB";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { uaeGratuity as yGr } from "@bt/tools/gulf";
+const yU1 = yGr({ basicWage: 6000, years: 3.5 });
+const yU2 = yGr({ basicWage: 6000, years: 3.5 - 20 / 365 });
+const yU3 = yGr({ basicWage: 9000, years: 8 });
 ---
 <Layout
   bleed
@@ -79,6 +89,60 @@ const xAe = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30].map((y) => ({ y, ...xGr
         <li>Unused leave is paid separately with the gratuity; work it out with the <a class="text-link underline" href="/en/rateb-alijaza-uae/">leave salary calculator</a>.</li>
 
       </ul>
+
+
+      <!-- extra-content-r2 -->
+
+
+      <h2>Real situations</h2>
+
+
+      <ul class="ms-5 list-disc space-y-2">
+
+
+        <li><strong>11 months of service:</strong> no gratuity, because it starts after a full year.</li>
+
+
+        <li><strong>3 years 6 months on AED 6,000 basic:</strong> {yN(yU1.days)} days of pay = <strong>{yN(yU1.gratuity)} AED</strong>.</li>
+
+
+        <li><strong>The same, with 20 days of unpaid absence:</strong> the days come off the service, so the gratuity is <strong>{yN(yU2.gratuity)} AED</strong>.</li>
+
+
+        <li><strong>8 years on AED 9,000 basic, resignation or dismissal:</strong> the same amount either way: <strong>{yN(yU3.gratuity)} AED</strong>.</li>
+
+
+      </ul>
+
+
+
+      <!-- extra-content-r3 -->
+
+
+
+      <h2>Related articles</h2>
+
+
+
+      <ul class="ms-5 list-disc space-y-1">
+
+
+
+        <li><a class="text-link underline" href="/en/maqalat/nihayat-alkhidma-uae-alistiqala-walfasl/">The UAE gratuity: resignation, dismissal and contract end</a></li>
+
+
+
+        <li><a class="text-link underline" href="/en/maqalat/alajr-alasasi-walajr-alfiei/">Basic wage and actual wage: which one counts?</a></li>
+
+
+
+        <li><a class="text-link underline" href="/en/maqalat/mawid-sarf-mustahaqat-nihayat-alkhidma/">When end-of-service pay must be paid</a></li>
+
+
+
+      </ul>
+
+
 
 
       <h2>Frequently asked questions</h2>

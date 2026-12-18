@@ -15,6 +15,21 @@ const xYears = Array.from({ length: 21 }, (_, i) => 1440 + i).map((y) => {
   return { y, a, b, days: Math.round((b.getTime() - a.getTime()) / xDAY) + 1 };
 });
 const xMonths = Array.from({ length: 12 }, (_, i) => ({ i, len: xLen(1448, i + 1), start: xToG({ year: 1448, month: i + 1, day: 1 }) }));
+const yLoc = "en-GB";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { toGregorian as yToG, hijriMonthLength as yLen, HIJRI_MONTHS_AR as yMAR, HIJRI_MONTHS_EN as yMEN } from "@bt/tools/hijri";
+const yCal = Array.from({ length: 12 }, (_, m) => {
+  const start = yToG({ year: 1448, month: m + 1, day: 1 });
+  const len = yLen(1448, m + 1);
+  const cells: ({ h: number; g: Date } | null)[] = [...Array(start.getUTCDay()).fill(null), ...Array.from({ length: len }, (_, i) => ({ h: i + 1, g: new Date(start.getTime() + i * yDAY) }))];
+  while (cells.length % 7) cells.push(null);
+  const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+  return { m, start, end: new Date(start.getTime() + (len - 1) * yDAY), len, weeks };
+});
 ---
 <Layout
   bleed
@@ -79,6 +94,59 @@ const xMonths = Array.from({ length: 12 }, (_, i) => ({ i, len: xLen(1448, i + 1
         <li>Contracts and leases whose term is in Hijri years, which are 10 or 11 days shorter than Gregorian ones.</li>
         <li>Occasions: Ramadan, the two Eids and the Day of Arafah.</li>
       </ul>
+
+      <!-- extra-content-r2 -->
+
+      <h2>The full Hijri calendar for 1448 AH</h2>
+
+      <p>Every month of the current Hijri year, day by day: the large number is the Hijri day, the small one the Gregorian day and month. Open any month to see it.</p>
+
+      <div class="grid gap-2">
+
+        {yCal.map((c) => (
+
+          <details class="bt-faq">
+
+            <summary>{yMEN[c.m]} 1448 · {yDs(c.start)} – {yDs(c.end)} ({c.len} days)</summary>
+
+            <div class="overflow-x-auto">
+
+              <table class="w-full table-fixed text-center text-sm">
+
+                <thead><tr class="text-muted">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((w) => (<th class="py-1 font-medium">{w}</th>))}</tr></thead>
+
+                <tbody>
+
+                  {c.weeks.map((wk) => (<tr>{wk.map((x) => (<td class="py-1">{x ? (<><span class="block font-semibold">{x.h}</span><span class="block text-xs text-muted tabular-nums">{yDm(x.g)}</span></>) : ""}</td>))}</tr>))}
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+          </details>
+
+        ))}
+
+      </div>
+
+
+      <!-- extra-content-r3 -->
+
+
+      <h2>Related articles</h2>
+
+
+      <ul class="ms-5 list-disc space-y-1">
+
+
+        <li><a class="text-link underline" href="/en/maqalat/almunasabat-alislamiya-1448/">Islamic occasions in 1448 AH and their dates</a></li>
+
+
+      </ul>
+
+
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>What are the Hijri months?</summary><p>In order: Muharram, Safar, Rabi al-Awwal, Rabi al-Thani, Jumada al-Ula, Jumada al-Akhirah, Rajab, Shaban, Ramadan, Shawwal, Dhu al-Qadah and Dhu al-Hijjah.</p></details>

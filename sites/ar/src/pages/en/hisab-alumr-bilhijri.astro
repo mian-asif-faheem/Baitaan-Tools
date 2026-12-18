@@ -11,6 +11,15 @@ const xDAY = 86_400_000;
 import { hijriAge as xHA } from "@bt/tools/hijri";
 const xOn = new Date(Date.UTC(2027, 0, 1));
 const xAges = [10, 15, 18, 21, 25, 30, 33, 40, 50, 60, 65, 70].map((g) => ({ g, h: xHA(new Date(Date.UTC(2027 - g, 0, 1)), xOn) }));
+const yLoc = "en-GB";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { toHijri as yToH, hijriAge as yAge, HIJRI_MONTHS_AR as yMA, HIJRI_MONTHS_EN as yME } from "@bt/tools/hijri";
+const yOn = new Date(Date.UTC(2027, 0, 1));
+const yBy = [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010].map((y) => { const b = new Date(Date.UTC(y, 0, 1)); return { y, h: yToH(b), a: yAge(b, yOn) }; });
 ---
 <Layout
   bleed
@@ -62,6 +71,45 @@ const xAges = [10, 15, 18, 21, 25, 30, 33, 40, 50, 60, 65, 70].map((g) => ({ g, 
         </table>
       </div>
       <p>The gap grows with age: about a full year at 33, and two at 65.</p>
+
+      <!-- extra-content-r2 -->
+
+      <h2>Hijri birth date and age by birth year</h2>
+
+      <p>For someone born on 1 January of each year, with the age on 1 January 2027:</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Born</th><th class="py-2 text-start font-medium">In Hijri</th><th class="py-2 text-start font-medium">Hijri age</th></tr></thead>
+
+          <tbody>
+
+            {yBy.map((r) => (<tr class="border-t border-hair"><td class="py-2">1/1/{r.y}</td><td class="py-2">{r.h.day} {yME[r.h.month - 1]} {r.h.year}</td><td class="py-2">{r.a.years} years {r.a.months} months</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- extra-content-r3 -->
+
+
+      <h2>Related articles</h2>
+
+
+      <ul class="ms-5 list-disc space-y-1">
+
+
+        <li><a class="text-link underline" href="/en/maqalat/almunasabat-alislamiya-1448/">Islamic occasions in 1448 AH and their dates</a></li>
+
+
+      </ul>
+
+
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Why is my Hijri age higher?</summary><p>Because a Hijri year is about 11 days shorter, so Hijri years add up faster: your Hijri age gains about one year every 33 years.</p></details>

@@ -1,0 +1,42 @@
+---
+import Article from "../../../components/Article.astro";
+const LANG: "ar" | "en" = "en";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+import { saudiEos, saudiResignationShare } from "@bt/tools/gulf";
+const rows = [1, 2, 3, 5, 6, 8, 9, 10, 12].map((y) => ({ y, full: saudiEos({ monthlyWage: 8000, years: y, reason: "employer" }).award, quit: saudiEos({ monthlyWage: 8000, years: y, reason: "resignation" }).award, share: saudiResignationShare(y) }));
+const shareText = (s: number) => (s === 0 ? (ar ? "لا شيء" : "nothing") : s === 1 ? (ar ? "كاملة" : "full") : s < 0.5 ? (ar ? "الثلث" : "one third") : (ar ? "الثلثان" : "two thirds"));
+const ex = [[3, 6000], [7, 12000], [11, 9000]].map(([y, w]) => ({ y, w, full: saudiEos({ monthlyWage: w, years: y, reason: "employer" }).award, quit: saudiEos({ monthlyWage: w, years: y, reason: "resignation" }).award }));
+---
+<Article
+  lang="en"
+  title="Saudi end-of-service award when you resign | Baitaan"
+  description="How much end-of-service award you get when you resign in Saudi Arabia: one third, two thirds or the full award by years of service, with a table and worked examples."
+  heading="The Saudi end-of-service award when you resign"
+  lead="If you resign from a private-sector job in Saudi Arabia, you only get the full award after 10 years. Under 2 years you get nothing, from 2 to 5 years a third, and over 5 but under 10 years two thirds (Labour Law article 85)."
+  updated="Updated: December 2026"
+  tools={[{ href: "/en/nihayat-alkhidma-saudi/", label: "Saudi end-of-service calculator" }]}
+  sources={[{ href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "Saudi Ministry of Human Resources: Labour Law" }]}
+>
+<h2>How the award is worked out first</h2>
+<p>Always start from the full award, as if the employer had ended the contract: half a month's pay for each of the first five years and a full month's pay for each year after, on the last actual wage. Then take the share your length of service gives you.</p>
+<h2>Table: actual wage SAR 8,000</h2>
+<table><thead><tr><th>Years</th><th class="n">Full award</th><th>Your share on resigning</th><th class="n">What you get</th></tr></thead>
+<tbody>{rows.map((r) => (<tr><td>{r.y}</td><td class="n">SAR {N(r.full)}</td><td>{shareText(r.share)}</td><td class="n"><strong>SAR {N(r.quit)}</strong></td></tr>))}</tbody></table>
+<p>Note the jump between 5 and 6 years, from a third of 20,000 to two thirds of 28,000, and the big one at 10 years, when the award becomes full. If you are close to one of these thresholds, waiting a few months before resigning can be worth it.</p>
+<h2>When you get the full award despite resigning</h2>
+<ul class="ms-5 list-disc space-y-1"><li>You leave because of force majeure beyond your control.</li><li>A woman ends her contract within 6 months of marrying or 3 months of giving birth (article 87).</li><li>You leave because the employer broke its obligations, such as not paying wages or assault, in the cases listed in article 81; you are then treated as if the contract had been ended.</li></ul>
+<h2>Resignation and fixed-term contracts</h2>
+<p>A fixed-term contract ending on its date is not a resignation, so the full award is due. If you leave before the end of a fixed-term contract without a legitimate reason, you may owe compensation for the remaining period under the contract, and the award is worked out as a resignation.</p>
+<h2>Before you resign</h2>
+<ol class="ms-5 list-decimal space-y-1"><li>Work out your exact service in years, months and days.</li><li>Check your last actual wage: basic plus housing, transport and fixed allowances.</li><li>Resign in writing, keep a copy, and respect the notice period in your contract.</li><li>On resignation the award is paid within two weeks of your last day (article 88).</li></ol>
+<h2>Three worked examples</h2>
+<ul class="ms-5 list-disc space-y-2">{ex.map((e) => (<li><strong>{e.y} years on an actual wage of SAR {N(e.w, 0)}:</strong> the full award is SAR {N(e.full)}, and on resigning you get <strong>SAR {N(e.quit)}</strong>.</li>))}</ul>
+<p>In the last example service is over 10 years, so resigning and having the contract ended pay the same.</p>
+<h2>Frequently asked questions</h2><details class="bt-faq"><summary>Does probation count as service?</summary><p>Yes, if the contract continues after it: service counts from the first day of work.</p></details>
+<details class="bt-faq"><summary>Does someone who resigns get paid for unused leave?</summary><p>Yes. Earned, unused annual leave is paid when the contract ends for any reason, separately from the award.</p></details>
+<details class="bt-faq"><summary>Does the notice period count as service?</summary><p>Yes. Service runs to the last day actually worked at the end of the notice period, and the award is worked out to that date.</p></details>
+</Article>

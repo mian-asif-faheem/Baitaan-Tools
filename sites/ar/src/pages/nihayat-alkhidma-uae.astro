@@ -10,6 +10,16 @@ const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigi
 const xDAY = 86_400_000;
 import { uaeGratuity as xGr } from "@bt/tools/gulf";
 const xAe = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30].map((y) => ({ y, ...xGr({ basicWage: 5000, years: y }) }));
+const yLoc = "ar-u-nu-latn";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { uaeGratuity as yGr } from "@bt/tools/gulf";
+const yU1 = yGr({ basicWage: 6000, years: 3.5 });
+const yU2 = yGr({ basicWage: 6000, years: 3.5 - 20 / 365 });
+const yU3 = yGr({ basicWage: 9000, years: 8 });
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -79,6 +89,60 @@ const xAe = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30].map((y) => ({ y, ...xGr
         <li>بدل الإجازة غير المستخدمة يُدفع منفصلًا مع المكافأة، احسبه في <a class="text-link underline" href="/rateb-alijaza-uae/">حاسبة راتب الإجازة</a>.</li>
 
       </ul>
+
+
+      <!-- extra-content-r2 -->
+
+
+      <h2>حالات عملية</h2>
+
+
+      <ul class="ms-5 list-disc space-y-2">
+
+
+        <li><strong>11 شهرًا من الخدمة:</strong> لا مكافأة، لأن الاستحقاق يبدأ بعد سنة كاملة.</li>
+
+
+        <li><strong>3 سنوات و6 أشهر براتب أساسي 6,000 درهم:</strong> {yN(yU1.days)} يومًا من الأجر = <strong>{yN(yU1.gratuity)} درهم</strong>.</li>
+
+
+        <li><strong>المدة نفسها مع 20 يوم غياب دون أجر:</strong> تُطرح الأيام من مدة الخدمة، فتصبح المكافأة <strong>{yN(yU2.gratuity)} درهم</strong>.</li>
+
+
+        <li><strong>8 سنوات براتب أساسي 9,000 درهم، استقالة أو إنهاء:</strong> المبلغ نفسه في الحالتين: <strong>{yN(yU3.gratuity)} درهم</strong>.</li>
+
+
+      </ul>
+
+
+
+      <!-- extra-content-r3 -->
+
+
+
+      <h2>مقالات ذات صلة</h2>
+
+
+
+      <ul class="ms-5 list-disc space-y-1">
+
+
+
+        <li><a class="text-link underline" href="/maqalat/nihayat-alkhidma-uae-alistiqala-walfasl/">مكافأة نهاية الخدمة في الإمارات: الاستقالة والفصل وانتهاء العقد</a></li>
+
+
+
+        <li><a class="text-link underline" href="/maqalat/alajr-alasasi-walajr-alfiei/">الأجر الأساسي والأجر الفعلي: أيهما يُحسب؟</a></li>
+
+
+
+        <li><a class="text-link underline" href="/maqalat/mawid-sarf-mustahaqat-nihayat-alkhidma/">متى تُصرف مستحقات نهاية الخدمة؟</a></li>
+
+
+
+      </ul>
+
+
 
 
       <h2>أسئلة شائعة</h2>

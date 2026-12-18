@@ -1,0 +1,49 @@
+---
+import Article from "../../../components/Article.astro";
+const LANG: "ar" | "en" = "en";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+import { saudiEos, uaeGratuity } from "@bt/tools/gulf";
+import { gosi } from "@bt/tools/gulf-payroll";
+const sAct = saudiEos({ monthlyWage: 10000, years: 6, reason: "employer" }).award;
+const sBas = saudiEos({ monthlyWage: 6500, years: 6, reason: "employer" }).award;
+const uae = uaeGratuity({ basicWage: 6500, years: 6 }).gratuity;
+const g = gosi({ basic: 6500, housing: 2500, other: 1000, saudi: true, date: "2026-12-18" });
+
+---
+<Article
+  lang="en"
+  title="Basic wage vs actual wage, and why it matters | Baitaan"
+  description="What basic and actual wage mean, and which one the Saudi and UAE end-of-service awards and GOSI use, with a worked example on SAR 10,000."
+  heading="Basic wage and actual wage: which one counts?"
+  lead="Basic wage is what the contract states without allowances; actual wage is basic plus the fixed allowances. Each calculation uses one of them: the Saudi end-of-service award uses actual wage, the UAE gratuity uses basic, and GOSI uses basic plus housing."
+  updated="Updated: December 2026"
+  tools={[{ href: "/en/nihayat-alkhidma-saudi/", label: "Saudi end-of-service calculator" }, { href: "/en/nihayat-alkhidma-uae/", label: "UAE gratuity calculator" }, { href: "/en/hasibat-altaminat/", label: "GOSI calculator" }]}
+  sources={[{ href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "Saudi Ministry of Human Resources: Labour Law" }, { href: "https://www.mohre.gov.ae/", label: "UAE Ministry of Human Resources and Emiratisation" }, { href: "https://www.gosi.gov.sa/", label: "General Organization for Social Insurance (GOSI)" }]}
+>
+<h2>Example: a SAR 10,000 salary</h2>
+<p>An employee earns SAR 6,500 basic, 2,500 housing and 1,000 transport. Their actual wage is SAR 10,000.</p>
+<table><thead><tr><th>Calculation</th><th>Which wage?</th><th class="n">Result after 6 years</th></tr></thead><tbody>
+<tr><td>Saudi end-of-service award</td><td>Actual: 10,000</td><td class="n">SAR {N(sAct)}</td></tr>
+<tr><td>If wrongly worked out on basic</td><td>Basic: 6,500</td><td class="n">SAR {N(sBas)}</td></tr>
+<tr><td>UAE gratuity (if the figures were AED)</td><td>Basic only</td><td class="n">{N(uae)}</td></tr>
+<tr><td>Monthly GOSI (employee share)</td><td>Basic + housing: 9,000</td><td class="n">SAR {N(g.employee.total)}</td></tr>
+</tbody></table>
+<p>The difference between the first two lines is SAR {N(sAct - sBas)}, which is why it matters which wage is used.</p>
+<h2>What counts as actual wage in Saudi Arabia?</h2>
+<p>Basic wage plus everything the worker is regularly due for their work: housing, transport, other fixed allowances, and commissions or sales percentages paid regularly. One-off payments and reimbursements of real work expenses don't count.</p>
+<h2>In the UAE: basic only</h2>
+<p>The UAE gratuity is worked out on the last basic wage only, without housing, transport or commission. That makes the basic figure in the contract important; some employers set it below half the total salary. Annual leave salary, on the other hand, is paid at full wage with allowances, and unused-leave payout on basic.</p>
+<h2>For GOSI (Saudi Arabia)</h2>
+<p>Contributions are worked out on basic plus housing, up to SAR 45,000, without transport. If housing is missing from your contract or recorded too low, it affects your future pension.</p>
+<h2>What to do</h2>
+<ul class="ms-5 list-disc space-y-1"><li>Read your contract and payslip and check how pay is split between basic and allowances.</li><li>Check the wage recorded for you in your GOSI account.</li><li>At the end of service, ask for a written breakdown and compare it with the calculator.</li></ul>
+<h2>How to read your payslip</h2>
+<ul class="ms-5 list-disc space-y-1"><li><strong>Basic wage:</strong> usually the first line, and the figure in your contract.</li><li><strong>Allowances:</strong> housing, transport and others; check whether they are fixed every month or vary.</li><li><strong>Deductions:</strong> in Saudi Arabia the GOSI share (annuities and SANED) for Saudis, plus any advances or absences.</li><li><strong>Net:</strong> what reaches your account after deductions.</li></ul>
+<h2>Frequently asked questions</h2><details class="bt-faq"><summary>Do commissions count towards the award?</summary><p>In Saudi Arabia, yes if paid regularly, because they are part of the actual wage. In the UAE, no, because the gratuity uses basic pay only.</p></details>
+<details class="bt-faq"><summary>Can the employer lower the basic wage?</summary><p>The wage agreed in the contract can't be changed without the worker's written consent. Any change should be recorded in the contract and show on payslips.</p></details>
+<details class="bt-faq"><summary>My housing is provided in kind. How does it count?</summary><p>Housing in kind is given a value in the wage, both for the Saudi award and for GOSI. Check the contract or ask the employer for the value used.</p></details>
+</Article>

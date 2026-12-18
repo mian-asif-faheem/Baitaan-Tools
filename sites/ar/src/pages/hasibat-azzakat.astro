@@ -11,6 +11,22 @@ const xDAY = 86_400_000;
 import { NISAB_GOLD_GRAMS as xNG, NISAB_SILVER_GRAMS as xNS } from "@bt/tools/gulf";
 const xGold = [300, 350, 400, 450, 500].map((p) => ({ p, nisab: p * xNG }));
 const xSilver = [3, 4, 5, 6].map((p) => ({ p, nisab: p * xNS }));
+const yLoc = "ar-u-nu-latn";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { zakat as yZ } from "@bt/tools/gulf";
+const yGp = 400;
+const yEx = [
+  { k: 1, i: { cash: 20000 } },
+  { k: 2, i: { cash: 50000 } },
+  { k: 3, i: { cash: 40000, goldValue: 50 * yGp } },
+  { k: 4, i: { cash: 100000, investments: 30000, debts: 20000 } },
+  { k: 5, i: { tradeGoods: 250000, receivables: 50000, debts: 80000 } },
+].map((e) => ({ ...e, r: yZ({ ...e.i, goldPricePerGram: yGp }) }));
+const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 85 ? g * yGp * 0.025 : 0 }));
 ---
 <!-- TODO (native review): Arabic copy, and a scholar's review of the guide. -->
 <Layout
@@ -114,6 +130,95 @@ const xSilver = [3, 4, 5, 6].map((p) => ({ p, nisab: p * xNS }));
       </div>
 
       <p class="text-sm text-muted">هذه قواعد عامة عند أكثر العلماء، وفي بعض المسائل خلاف؛ ارجع إلى من تثق بعلمه في حالتك.</p>
+
+
+      <!-- extra-content-r2 -->
+
+
+      <h2>خمسة أمثلة محلولة (سعر غرام الذهب 400 ريال)</h2>
+
+
+      <div class="overflow-x-auto">
+
+
+        <table class="w-full text-sm">
+
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الحالة</th><th class="py-2 text-end font-medium">الصافي</th><th class="py-2 text-end font-medium">الزكاة</th></tr></thead>
+
+
+          <tbody>
+
+
+            {yEx.map((e) => (<tr class="border-t border-hair"><td class="py-2">{({1: "مدّخرات 20,000 ريال فقط", 2: "نقد 50,000 ريال", 3: "نقد 40,000 وذهب مدّخر 50 غرامًا", 4: "نقد 100,000 وأسهم للتجارة 30,000 وأقساط حالّة 20,000", 5: "تاجر: بضاعة 250,000 وديون له 50,000 وعليه 80,000"} as Record<number, string>)[e.k]}</td><td class="py-2 text-end tabular-nums">{yN(e.r.net, 0)} ريال</td><td class="py-2 text-end font-semibold tabular-nums">{e.r.due ? `${yN(e.r.zakat)} ريال` : "لم يبلغ النصاب"}</td></tr>))}
+
+
+          </tbody>
+
+
+        </table>
+
+
+      </div>
+
+
+      <p>النصاب بهذا السعر 34,000 ريال، لذلك لا زكاة في المثال الأول. والديون الحالّة تُطرح قبل المقارنة بالنصاب.</p>
+
+
+
+      <h2>زكاة الذهب بالوزن</h2>
+
+
+      <p>للذهب المدّخر عيار 24 بسعر 400 ريال للغرام. أما ذهب الزينة المستعمل ففيه خلاف بين العلماء.</p>
+
+
+      <div class="overflow-x-auto">
+
+
+        <table class="w-full text-sm">
+
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الوزن</th><th class="py-2 text-end font-medium">القيمة</th><th class="py-2 text-end font-medium">الزكاة</th></tr></thead>
+
+
+          <tbody>
+
+
+            {yGw.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.g} غرامًا</td><td class="py-2 text-end tabular-nums">{yN(r.v, 0)} ريال</td><td class="py-2 text-end tabular-nums">{yN(r.z)} ريال</td></tr>))}
+
+
+          </tbody>
+
+
+        </table>
+
+
+      </div>
+
+
+      <p>لعيار 21 اضرب الوزن في 21 ÷ 24 أولًا، ولعيار 18 في 18 ÷ 24، لمعرفة ما يعادله من الذهب الخالص.</p>
+
+
+
+      <!-- extra-content-r3 -->
+
+
+
+      <h2>مقالات ذات صلة</h2>
+
+
+
+      <ul class="ms-5 list-disc space-y-1">
+
+
+
+        <li><a class="text-link underline" href="/maqalat/hisab-zakat-almal/">حساب زكاة المال خطوة بخطوة</a></li>
+
+
+
+      </ul>
+
+
 
 
       <h2>أسئلة شائعة</h2>

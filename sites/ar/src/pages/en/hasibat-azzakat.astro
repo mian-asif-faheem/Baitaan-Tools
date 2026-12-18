@@ -11,6 +11,22 @@ const xDAY = 86_400_000;
 import { NISAB_GOLD_GRAMS as xNG, NISAB_SILVER_GRAMS as xNS } from "@bt/tools/gulf";
 const xGold = [300, 350, 400, 450, 500].map((p) => ({ p, nisab: p * xNG }));
 const xSilver = [3, 4, 5, 6].map((p) => ({ p, nisab: p * xNS }));
+const yLoc = "en-GB";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { zakat as yZ } from "@bt/tools/gulf";
+const yGp = 400;
+const yEx = [
+  { k: 1, i: { cash: 20000 } },
+  { k: 2, i: { cash: 50000 } },
+  { k: 3, i: { cash: 40000, goldValue: 50 * yGp } },
+  { k: 4, i: { cash: 100000, investments: 30000, debts: 20000 } },
+  { k: 5, i: { tradeGoods: 250000, receivables: 50000, debts: 80000 } },
+].map((e) => ({ ...e, r: yZ({ ...e.i, goldPricePerGram: yGp }) }));
+const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 85 ? g * yGp * 0.025 : 0 }));
 ---
 <Layout
   bleed
@@ -114,6 +130,95 @@ const xSilver = [3, 4, 5, 6].map((p) => ({ p, nisab: p * xNS }));
       </div>
 
       <p class="text-sm text-muted">These are the general rules most scholars follow; some points are debated, so ask a scholar you trust about your own case.</p>
+
+
+      <!-- extra-content-r2 -->
+
+
+      <h2>Five worked examples (gold at SAR 400 a gram)</h2>
+
+
+      <div class="overflow-x-auto">
+
+
+        <table class="w-full text-sm">
+
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Case</th><th class="py-2 text-end font-medium">Net wealth</th><th class="py-2 text-end font-medium">Zakat</th></tr></thead>
+
+
+          <tbody>
+
+
+            {yEx.map((e) => (<tr class="border-t border-hair"><td class="py-2">{({1: "Savings of SAR 20,000 only", 2: "Cash SAR 50,000", 3: "Cash 40,000 and 50 g of gold kept as savings", 4: "Cash 100,000, trading shares 30,000, instalments due 20,000", 5: "Trader: stock 250,000, owed to him 50,000, debts 80,000"} as Record<number, string>)[e.k]}</td><td class="py-2 text-end tabular-nums">{yN(e.r.net, 0)} SAR</td><td class="py-2 text-end font-semibold tabular-nums">{e.r.due ? `${yN(e.r.zakat)} SAR` : "Below the nisab"}</td></tr>))}
+
+
+          </tbody>
+
+
+        </table>
+
+
+      </div>
+
+
+      <p>At this price the nisab is SAR 34,000, so there is no zakat in the first case. Debts due now are subtracted before comparing with the nisab.</p>
+
+
+
+      <h2>Zakat on gold by weight</h2>
+
+
+      <p>For 24-carat gold kept as savings, at SAR 400 a gram. Jewellery that is worn is a point scholars differ on.</p>
+
+
+      <div class="overflow-x-auto">
+
+
+        <table class="w-full text-sm">
+
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Weight</th><th class="py-2 text-end font-medium">Value</th><th class="py-2 text-end font-medium">Zakat</th></tr></thead>
+
+
+          <tbody>
+
+
+            {yGw.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.g} g</td><td class="py-2 text-end tabular-nums">{yN(r.v, 0)} SAR</td><td class="py-2 text-end tabular-nums">{yN(r.z)} SAR</td></tr>))}
+
+
+          </tbody>
+
+
+        </table>
+
+
+      </div>
+
+
+      <p>For 21-carat gold multiply the weight by 21 ÷ 24 first, and for 18-carat by 18 ÷ 24, to get the pure-gold equivalent.</p>
+
+
+
+      <!-- extra-content-r3 -->
+
+
+
+      <h2>Related articles</h2>
+
+
+
+      <ul class="ms-5 list-disc space-y-1">
+
+
+
+        <li><a class="text-link underline" href="/en/maqalat/hisab-zakat-almal/">How to work out zakat on wealth, step by step</a></li>
+
+
+
+      </ul>
+
+
 
 
       <h2>Frequently asked questions</h2>

@@ -1,0 +1,43 @@
+---
+import Article from "../../../components/Article.astro";
+const LANG: "ar" | "en" = "en";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+import { toGregorian as G, hijriMonthLength as L } from "@bt/tools/hijri";
+const saFitr = new Date(G({ year: 1448, month: 9, day: 29 }).getTime() + DAY);
+const fitr = G({ year: 1448, month: 10, day: 1 });
+const arafah = G({ year: 1448, month: 12, day: 9 });
+const plus = (d: Date, n: number) => new Date(d.getTime() + n * DAY);
+const ram30 = L(1448, 9) === 30;
+const nx = [1449, 1450].map((y) => ({ y, fitr: G({ year: y, month: 10, day: 1 }), arafah: G({ year: y, month: 12, day: 9 }) }));
+---
+<Article
+  lang="en"
+  title="Eid al-Fitr and Eid al-Adha 1448 holidays in Saudi Arabia and the UAE | Baitaan"
+  description="The Eid al-Fitr and Eid al-Adha 1448 (2027) private-sector holiday dates in Saudi Arabia and the UAE, how many days, and the rules on working on Eid or Eid falling on a weekend."
+  heading="The two Eid holidays of 1448 in Saudi Arabia and the UAE"
+  lead="Saudi Arabia's private sector gets 4 days for each Eid. In the UAE the Eid al-Fitr holiday is 3 days (4 if Ramadan runs to 30), and Eid al-Adha with the Day of Arafah is 4 days."
+  updated="Updated: December 2026"
+  tools={[{ href: "/en/kam-baqi-ala-eid-alfitr/", label: "Eid al-Fitr countdown" }, { href: "/en/kam-baqi-ala-eid-aladha/", label: "Eid al-Adha countdown" }]}
+  sources={[{ href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "Saudi Ministry of Human Resources: Labour Law" }, { href: "https://uaelegislation.gov.ae/en/legislations/2595/download", label: "UAE Cabinet Resolution No. 27 of 2024 on public holidays" }, { href: "https://www.ummulqura.org.sa/", label: "Umm al-Qura calendar" }]}
+>
+<h2>Expected dates</h2>
+<table><thead><tr><th></th><th>Saudi Arabia (private sector)</th><th>UAE</th></tr></thead><tbody>
+<tr><td>Eid al-Fitr</td><td>{D(saFitr)} to {D(plus(saFitr, 3))}</td><td>{D(fitr)} to {D(plus(fitr, 2))}{ram30 ? " (plus 30 Ramadan)" : ""}</td></tr>
+<tr><td>Eid al-Adha</td><td>{D(arafah)} to {D(plus(arafah, 3))}</td><td>{D(arafah)} to {D(plus(arafah, 3))}</td></tr>
+</tbody></table>
+<p>Dates by the Umm al-Qura calendar, confirmed by the authorities after the moon sighting.</p>
+<h2>The rules in Saudi Arabia</h2>
+<ul class="ms-5 list-disc space-y-1"><li>Eid al-Fitr starts the day after 29 Ramadan, Eid al-Adha on the Day of Arafah: 4 days each.</li><li>If the holiday falls on the weekly rest day, the Ministry's guidance gives an equivalent day before or after.</li><li>If it falls during annual leave, the annual leave is extended by the same days.</li><li>Work on Eid counts as overtime.</li><li>Government employees get a longer break set by the Cabinet.</li></ul>
+<h2>The rules in the UAE</h2>
+<ul class="ms-5 list-disc space-y-1"><li>One holiday list for both sectors since 2025.</li><li>Eid holidays are not moved, and a day falling on the weekend is not replaced.</li><li>Anyone who works on a public holiday gets another day off, or the day's wage plus at least 50% of basic.</li></ul>
+<h2>The two Eids in the next two years</h2>
+<table><thead><tr><th>Year</th><th>Eid al-Fitr</th><th>Day of Arafah</th></tr></thead>
+<tbody>{nx.map((r) => (<tr><td>{r.y} AH</td><td>{D(r.fitr)}</td><td>{D(r.arafah)}</td></tr>))}</tbody></table>
+<h2>Frequently asked questions</h2><details class="bt-faq"><summary>Is the Eid holiday paid?</summary><p>Yes. Public holidays in both countries are on full pay and don't come out of annual leave.</p></details>
+<details class="bt-faq"><summary>I work shifts. Do I get the Eid holiday?</summary><p>Yes, and if you are needed at work on Eid you are compensated for working the holiday: overtime pay in Saudi Arabia, and another day off or at least 50% extra in the UAE.</p></details>
+<details class="bt-faq"><summary>When is the holiday officially announced?</summary><p>The ministries usually announce the Eid holiday some weeks before, and the first day is confirmed after the moon sighting.</p></details>
+</Article>

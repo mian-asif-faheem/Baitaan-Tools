@@ -24,6 +24,10 @@
   ],
   "footer": [
     {
+      "href": "/maqalat/",
+      "label": "مقالات"
+    },
+    {
       "href": "/about/",
       "label": "من نحن"
     },

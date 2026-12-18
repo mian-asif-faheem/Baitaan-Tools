@@ -1,0 +1,48 @@
+---
+import Article from "../../../components/Article.astro";
+const LANG: "ar" | "en" = "en";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+import { toGregorian as G, hijriMonthLength as L } from "@bt/tools/hijri";
+const first = G({ year: 1448, month: 9, day: 1 });
+const len = L(1448, 9);
+const last = G({ year: 1448, month: 9, day: len });
+const saHourly = 8000 / 30 / 8;
+const saOt = saHourly + 0.5 * (6000 / 30 / 8);
+const aeHourly = 8000 / 30 / 8;
+const aeOt = aeHourly * 1.25;
+---
+<Article
+  lang="en"
+  title="Ramadan 1448 working hours in Saudi Arabia and the UAE | Baitaan"
+  description="Ramadan 2027 working hours: 6 hours a day for Muslim workers in Saudi Arabia, and 2 hours less a day in the UAE private sector, with examples and the rule on extra hours."
+  heading="Working hours in Ramadan 1448"
+  lead="In Ramadan, Muslim workers in Saudi Arabia work at most 6 hours a day or 36 a week, and UAE private-sector hours are cut by 2 a day for everyone. Pay doesn't fall in either country."
+  updated="Updated: December 2026"
+  tools={[{ href: "/en/kam-baqi-ala-ramadan/", label: "Ramadan countdown" }, { href: "/en/alfarq-bayna-tarikhayn/", label: "Days between two dates" }]}
+  sources={[{ href: "https://hrsd.gov.sa/en/knowledge-centre/articles/312", label: "Saudi Ministry of Human Resources: working hours (article 98)" }, { href: "https://mohre.gov.ae/en/media-center/news/12/2/2026/reduction-of-working-hours-for-private-sector-employees-by-two-hours-daily-during-the-holy-month-of", label: "MOHRE: Ramadan working hours circular (February 2026)" }]}
+>
+<h2>When the shorter day starts</h2>
+<p>From the first day of Ramadan 1448, expected on {D(first)}, to its last, expected on {D(last)}, by the Umm al-Qura calendar. The official announcement of the month is what counts.</p>
+<h2>Saudi Arabia</h2>
+<ul class="ms-5 list-disc space-y-1"><li>The limit: 6 hours a day or 36 a week for Muslim workers (Labour Law article 98).</li><li>The rule is in the law itself, so it applies every year without a new announcement.</li><li>It doesn't cover non-Muslim workers, though many companies apply the shorter day to everyone.</li><li>Example: someone working 8 hours, 6 days a week (48 hours) works at most 36 hours in Ramadan, for the same pay.</li></ul>
+<h2>UAE</h2>
+<ul class="ms-5 list-disc space-y-1"><li>Normal private-sector hours are cut by 2 hours a day.</li><li>The cut covers all employees, whatever their religion.</li><li>The Ministry of Human Resources and Emiratisation confirms it in a circular each year before Ramadan; in 2026 it was issued on 12 February.</li><li>Companies may use flexible or remote work within the shorter hours.</li><li>Example: an 8-hour day becomes 6 hours, so a five-day week is 30 hours instead of 40.</li></ul>
+<h2>Extra hours</h2>
+<p>Hours beyond the reduced day count as overtime in both countries and are paid at the legal overtime rate.</p>
+<h2>Side by side</h2>
+<table><thead><tr><th></th><th>Saudi Arabia</th><th>UAE</th></tr></thead><tbody>
+<tr><td>Ramadan limit</td><td>6 hours a day or 36 a week</td><td>Normal hours minus 2 a day</td></tr>
+<tr><td>Who it covers</td><td>Muslim workers</td><td>All private-sector employees</td></tr>
+<tr><td>Pay</td><td>Unchanged</td><td>Unchanged</td></tr>
+</tbody></table>
+<h2>Example: what an overtime hour pays in Ramadan</h2>
+<ul class="ms-5 list-disc space-y-2"><li><strong>Saudi Arabia:</strong> an overtime hour pays the hourly wage plus 50% of the basic hourly wage (article 107). For a worker on SAR 8,000 actual and 6,000 basic working 8-hour days: the hourly wage is SAR {N(saHourly)} and an overtime hour <strong>SAR {N(saOt)}</strong>.</li><li><strong>UAE:</strong> an overtime hour pays the hourly wage plus at least 25%, or 50% between 10 pm and 4 am. On AED 8,000: the hourly wage is AED {N(aeHourly)} and an overtime hour at least <strong>AED {N(aeOt)}</strong>.</li></ul>
+<p>This is an approximation on 30 days of 8 hours; the exact figure depends on the wage and hours in your contract.</p>
+<h2>Frequently asked questions</h2><details class="bt-faq"><summary>Can my employer refuse the shorter day?</summary><p>No. It is a legal right in Saudi Arabia for Muslim workers, and in the UAE for all workers under the Ministry's decision. If you work longer, the extra hours are overtime.</p></details>
+<details class="bt-faq"><summary>Is the shorter day taken from my pay or leave?</summary><p>No. Pay stays the same, and the shorter hours don't come out of your leave balance.</p></details>
+<details class="bt-faq"><summary>Do government offices follow the same hours?</summary><p>Government hours are set separately by each country every year and differ from the private sector; check the announcement for your authority.</p></details>
+</Article>

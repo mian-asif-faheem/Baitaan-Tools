@@ -16,6 +16,19 @@ import { saudiEos as xEos } from "@bt/tools/gulf";
 import XBarChart from "@bt/ui/BarChart.astro";
 const xYrs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
 const xSa = xYrs.map((y) => ({ y, ended: xEos({ monthlyWage: 10000, years: y, reason: "employer" }).award, quit: xEos({ monthlyWage: 10000, years: y, reason: "resignation" }).award }));
+const yLoc = "ar-u-nu-latn";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { saudiEos as yEos } from "@bt/tools/gulf";
+const ySc1 = yEos({ monthlyWage: 9000, years: 3, reason: "employer" }).award;
+const ySc2 = yEos({ monthlyWage: 12000, years: 6 + 8 / 12, reason: "employer" }).award;
+const ySc3a = yEos({ monthlyWage: 10000, years: 7, reason: "employer" }).award;
+const ySc3b = yEos({ monthlyWage: 8000, years: 7, reason: "employer" }).award;
+const ySc4a = yEos({ monthlyWage: 7000, years: 4, reason: "fullResignation" }).award;
+const ySc4b = yEos({ monthlyWage: 7000, years: 4, reason: "resignation" }).award;
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -113,6 +126,63 @@ const xSa = xYrs.map((y) => ({ y, ended: xEos({ monthlyWage: 10000, years: y, re
       <h2>متى لا يستحق العامل المكافأة؟</h2>
 
       <p>تسقط المكافأة إذا فسخ صاحب العمل العقد لأحد أسباب المادة 80، مثل الاعتداء على صاحب العمل أو الغياب دون عذر أكثر من 30 يومًا متفرقة في السنة أو 15 يومًا متتالية بعد الإنذار، أو عدم أداء الالتزامات الجوهرية للعقد رغم الإنذار الكتابي. وكذلك عند الاستقالة قبل إكمال سنتين.</p>
+
+
+      <!-- extra-content-r2 -->
+
+
+      <h2>حالات عملية</h2>
+
+
+      <ul class="ms-5 list-disc space-y-2">
+
+
+        <li><strong>استقلت في فترة التجربة أو قبل سنتين:</strong> لا مكافأة. أما إذا أنهى صاحب العمل العقد بعد فترة التجربة فتُستحق المكافأة عن المدة كلها.</li>
+
+
+        <li><strong>عقد محدد المدة لم يُجدَّد بعد 3 سنوات، والأجر 9,000 ريال:</strong> المكافأة كاملة: <strong>{yN(ySc1)} ريال</strong>.</li>
+
+
+        <li><strong>6 سنوات و8 أشهر بأجر 12,000 ريال، وأنهى صاحب العمل العقد:</strong> تُحسب الأشهر الثمانية بنسبتها: <strong>{yN(ySc2)} ريال</strong>.</li>
+
+
+        <li><strong>زاد أجرك في السنة الأخيرة من 8,000 إلى 10,000 ريال، بعد 7 سنوات:</strong> تُحسب المكافأة على آخر أجر: <strong>{yN(ySc3a)} ريال</strong> بدل {yN(ySc3b)} ريال.</li>
+
+
+        <li><strong>عاملة أنهت عقدها خلال 6 أشهر من زواجها، بعد 4 سنوات وأجر 7,000 ريال:</strong> تستحق المكافأة كاملة (المادة 87): <strong>{yN(ySc4a)} ريال</strong>، لا الثلث ({yN(ySc4b)} ريال).</li>
+
+
+      </ul>
+
+
+
+      <!-- extra-content-r3 -->
+
+
+
+      <h2>مقالات ذات صلة</h2>
+
+
+
+      <ul class="ms-5 list-disc space-y-1">
+
+
+
+        <li><a class="text-link underline" href="/maqalat/istiqala-nihayat-alkhidma-saudi/">مكافأة نهاية الخدمة عند الاستقالة في السعودية</a></li>
+
+
+
+        <li><a class="text-link underline" href="/maqalat/alajr-alasasi-walajr-alfiei/">الأجر الأساسي والأجر الفعلي: أيهما يُحسب؟</a></li>
+
+
+
+        <li><a class="text-link underline" href="/maqalat/mawid-sarf-mustahaqat-nihayat-alkhidma/">متى تُصرف مستحقات نهاية الخدمة؟</a></li>
+
+
+
+      </ul>
+
+
 
 
       <h2>أسئلة شائعة</h2>

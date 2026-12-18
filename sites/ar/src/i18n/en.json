@@ -24,6 +24,10 @@
   ],
   "footer": [
     {
+      "href": "/en/maqalat/",
+      "label": "Articles"
+    },
+    {
       "href": "/en/about/",
       "label": "About"
     },

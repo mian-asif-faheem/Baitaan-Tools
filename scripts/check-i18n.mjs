@@ -34,7 +34,7 @@ for (const [site, native] of Object.entries(SITES)) {
   // English pages must render in English and link to English pages.
   for (const p of enPages) {
     const src = readFileSync(join(pagesDir, "en", p), "utf8");
-    if (!/<Layout[^>]*\blang="en"/.test(src)) problems.push(`${site}: en/${p} doesn't pass lang="en" to Layout`);
+    if (!/<(Layout|Article)[^>]*\blang="en"/.test(src)) problems.push(`${site}: en/${p} doesn't pass lang="en" to Layout`);
     for (const m of src.matchAll(/client:\w+(?![^>]*lang="en")[^>]*\/>/g))
       if (!/t=\{t\./.test(m[0])) problems.push(`${site}: en/${p} has an island without lang="en": ${m[0].slice(0, 60)}`);
     for (const m of src.matchAll(/href="(\/[^"]*)"/g))

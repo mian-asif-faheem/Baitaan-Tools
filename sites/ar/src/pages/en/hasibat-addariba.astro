@@ -10,6 +10,14 @@ const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigi
 const xDAY = 86_400_000;
 import { vat as xVat } from "@bt/tools/gulf";
 const xAmts = [100, 500, 1000, 5000, 10000].map((a) => ({ a, sa: xVat(a, 15, "add"), ae: xVat(a, 5, "add") }));
+const yLoc = "en-GB";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { vat as yVat, VAT_RATES as yRates } from "@bt/tools/gulf";
+const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR", "2018 (15% منذ يوليو 2020)", "2018 (15% since July 2020)"], ["ae", "الإمارات", "UAE", "درهم", "AED", "2018", "2018"], ["bh", "البحرين", "Bahrain", "دينار", "BHD", "2019 (10% منذ يناير 2022)", "2019 (10% since January 2022)"], ["om", "عُمان", "Oman", "ريال عماني", "OMR", "2021", "2021"]].map(([k, a, e, ca, ce, sa, se]) => ({ k, a, e, ca, ce, sa, se, rate: yRates[k as keyof typeof yRates], r: yVat(1000, yRates[k as keyof typeof yRates], "remove") }));
 ---
 <Layout
   bleed
@@ -70,6 +78,40 @@ const xAmts = [100, 500, 1000, 5000, 10000].map((a) => ({ a, sa: xVat(a, 15, "ad
         </table>
 
       </div>
+
+
+      <!-- extra-content-r2 -->
+
+
+      <h2>VAT in the four Gulf countries that charge it</h2>
+
+
+      <div class="overflow-x-auto">
+
+
+        <table class="w-full text-sm">
+
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Country</th><th class="py-2 text-end font-medium">Rate</th><th class="py-2 text-start font-medium">Since</th><th class="py-2 text-end font-medium">VAT inside a 1,000 total</th></tr></thead>
+
+
+          <tbody>
+
+
+            {yCountries.map((c) => (<tr class="border-t border-hair"><td class="py-2">{c.e}</td><td class="py-2 text-end tabular-nums">{c.rate}%</td><td class="py-2">{c.se}</td><td class="py-2 text-end tabular-nums">{yN(c.r.vat)} {c.ce}</td></tr>))}
+
+
+          </tbody>
+
+
+        </table>
+
+
+      </div>
+
+
+      <p>Qatar and Kuwait don't charge VAT so far. When you buy in another Gulf country, the VAT is that country's.</p>
+
 
 
       <h2>Frequently asked questions</h2>

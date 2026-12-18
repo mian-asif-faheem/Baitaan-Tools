@@ -1,0 +1,47 @@
+---
+import Article from "../../../components/Article.astro";
+const LANG: "ar" | "en" = "en";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+import { zakat, NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS } from "@bt/tools/gulf";
+const r = zakat({ cash: 45000, goldValue: 30 * 400, investments: 25000, receivables: 8000, debts: 15000, goldPricePerGram: 400 });
+const lv = [30000, 50000, 100000, 250000, 500000].map((n) => ({ n, z: zakat({ cash: n, goldPricePerGram: 400 }) }));
+---
+<Article
+  lang="en"
+  title="How to work out zakat on wealth, step by step | Baitaan"
+  description="Zakat on wealth in 5 steps: zakatable assets, debts, the nisab, the lunar year and the 2.5% rate, with a worked family example."
+  heading="How to work out zakat on wealth, step by step"
+  lead="Zakat is 2.5% of your zakatable wealth after debts due now, if it reaches the nisab and a full lunar year has passed. Here are the steps with a worked example."
+  updated="Updated: December 2026"
+  tools={[{ href: "/en/hasibat-azzakat/", label: "Zakat calculator" }]}
+  sources={[{ href: "https://zatca.gov.sa/", label: "Zakat, Tax and Customs Authority (ZATCA)" }]}
+>
+<h2>The five steps</h2>
+<ol class="ms-5 list-decimal space-y-2"><li><strong>Fix your zakat date:</strong> the day your wealth first reached the nisab. Many people pick a fixed day each year, such as 1 Ramadan.</li><li><strong>Add up your zakatable wealth on that day:</strong> cash in accounts and at home, gold and silver kept as savings, shares held for trading, trade stock, and money owed to you that you expect back.</li><li><strong>Subtract debts due now:</strong> what must be paid now, such as instalments due or bills; many scholars say not the whole long-term loan.</li><li><strong>Compare with the nisab:</strong> the value of {NISAB_GOLD_GRAMS} grams of 24-carat gold, or {NISAB_SILVER_GRAMS} grams of silver.</li><li><strong>Multiply by 2.5%:</strong> if the net reaches the nisab, zakat is a quarter of a tenth of it.</li></ol>
+<h2>Worked example</h2>
+<table><tbody>
+<tr><td>Cash in accounts</td><td class="n">45,000</td></tr>
+<tr><td>Gold kept as savings, 30 g × 400</td><td class="n">12,000</td></tr>
+<tr><td>Shares held for trading</td><td class="n">25,000</td></tr>
+<tr><td>Loan to a friend, expected back</td><td class="n">8,000</td></tr>
+<tr><td>(−) Instalments and bills due</td><td class="n">−15,000</td></tr>
+<tr><td><strong>Net</strong></td><td class="n"><strong>{N(r.net, 0)}</strong></td></tr>
+<tr><td>Nisab (85 × 400)</td><td class="n">{N(r.nisab, 0)}</td></tr>
+<tr><td><strong>Zakat at 2.5%</strong></td><td class="n"><strong>SAR {N(r.zakat)}</strong></td></tr>
+</tbody></table>
+<h2>Common mistakes</h2>
+<ul class="ms-5 list-disc space-y-1"><li>Working out zakat on the monthly salary itself; it is due on what is left saved on your zakat date.</li><li>Including your home or personal car, which carry no zakat.</li><li>Forgetting money others owe you that you expect back.</li><li>Confusing zakat on wealth with zakat al-fitr, a fixed amount per person paid before the Eid prayer.</li></ul>
+<h2>Lunar or Gregorian year?</h2>
+<p>The zakat year is lunar. People who use the Gregorian year, about 11 days longer, sometimes use 2.577% instead of 2.5% to make up the difference.</p>
+<p class="text-sm text-muted">This is the method most scholars follow; some points, such as worn jewellery and long-term investment shares, are debated. Ask a scholar you trust about your own case.</p>
+<h2>Zakat by amount (gold at SAR 400 a gram)</h2>
+<table><thead><tr><th>Net zakatable wealth</th><th class="n">Zakat</th></tr></thead>
+<tbody>{lv.map((r) => (<tr><td>SAR {N(r.n, 0)}</td><td class="n">{r.z.due ? `SAR ${N(r.z.zakat)}` : "Below the nisab"}</td></tr>))}</tbody></table>
+<h2>Frequently asked questions</h2><details class="bt-faq"><summary>Is zakat due on jewellery that is worn?</summary><p>Scholars differ: some require it on worn jewellery, others only on gold kept as savings. Paying it to be safe settles the duty under every view.</p></details>
+<details class="bt-faq"><summary>Can I give zakat to relatives?</summary><p>Yes, to eligible relatives you are not obliged to support, such as needy brothers or uncles, where it counts as charity and family ties. Not to parents, children or a wife, whose support is already your duty.</p></details>
+<details class="bt-faq"><summary>Can zakat be paid early?</summary><p>Many scholars allow paying up to a year early once wealth reaches the nisab, which helps when someone eligible has an urgent need.</p></details>
+</Article>

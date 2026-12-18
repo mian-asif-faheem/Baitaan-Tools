@@ -16,6 +16,19 @@ import { saudiEos as xEos } from "@bt/tools/gulf";
 import XBarChart from "@bt/ui/BarChart.astro";
 const xYrs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
 const xSa = xYrs.map((y) => ({ y, ended: xEos({ monthlyWage: 10000, years: y, reason: "employer" }).award, quit: xEos({ monthlyWage: 10000, years: y, reason: "resignation" }).award }));
+const yLoc = "en-GB";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { saudiEos as yEos } from "@bt/tools/gulf";
+const ySc1 = yEos({ monthlyWage: 9000, years: 3, reason: "employer" }).award;
+const ySc2 = yEos({ monthlyWage: 12000, years: 6 + 8 / 12, reason: "employer" }).award;
+const ySc3a = yEos({ monthlyWage: 10000, years: 7, reason: "employer" }).award;
+const ySc3b = yEos({ monthlyWage: 8000, years: 7, reason: "employer" }).award;
+const ySc4a = yEos({ monthlyWage: 7000, years: 4, reason: "fullResignation" }).award;
+const ySc4b = yEos({ monthlyWage: 7000, years: 4, reason: "resignation" }).award;
 ---
 <Layout
   bleed
@@ -113,6 +126,63 @@ const xSa = xYrs.map((y) => ({ y, ended: xEos({ monthlyWage: 10000, years: y, re
       <h2>When no award is due</h2>
 
       <p>No award is due if the employer ends the contract for one of the reasons in article 80, such as assaulting the employer, unexcused absence of more than 30 separate days in a year or 15 in a row after a warning, or failing the essential duties of the contract despite written warnings. Nor is any due on resignation before two years of service.</p>
+
+
+      <!-- extra-content-r2 -->
+
+
+      <h2>Real situations</h2>
+
+
+      <ul class="ms-5 list-disc space-y-2">
+
+
+        <li><strong>You resign during probation, or before two years:</strong> no award. If the employer ends the contract after probation, the award is due for the whole period.</li>
+
+
+        <li><strong>A 3-year fixed-term contract not renewed, wage SAR 9,000:</strong> the full award: <strong>{yN(ySc1)} SAR</strong>.</li>
+
+
+        <li><strong>6 years 8 months at SAR 12,000, contract ended by the employer:</strong> the 8 months count in proportion: <strong>{yN(ySc2)} SAR</strong>.</li>
+
+
+        <li><strong>Your wage rose from SAR 8,000 to 10,000 in the last year, after 7 years:</strong> the award uses the last wage: <strong>{yN(ySc3a)} SAR</strong>, not {yN(ySc3b)} SAR.</li>
+
+
+        <li><strong>A woman ends her contract within 6 months of marrying, after 4 years at SAR 7,000:</strong> she gets the full award (article 87): <strong>{yN(ySc4a)} SAR</strong>, not the third ({yN(ySc4b)} SAR).</li>
+
+
+      </ul>
+
+
+
+      <!-- extra-content-r3 -->
+
+
+
+      <h2>Related articles</h2>
+
+
+
+      <ul class="ms-5 list-disc space-y-1">
+
+
+
+        <li><a class="text-link underline" href="/en/maqalat/istiqala-nihayat-alkhidma-saudi/">The Saudi end-of-service award when you resign</a></li>
+
+
+
+        <li><a class="text-link underline" href="/en/maqalat/alajr-alasasi-walajr-alfiei/">Basic wage and actual wage: which one counts?</a></li>
+
+
+
+        <li><a class="text-link underline" href="/en/maqalat/mawid-sarf-mustahaqat-nihayat-alkhidma/">When end-of-service pay must be paid</a></li>
+
+
+
+      </ul>
+
+
 
 
       <h2>Frequently asked questions</h2>

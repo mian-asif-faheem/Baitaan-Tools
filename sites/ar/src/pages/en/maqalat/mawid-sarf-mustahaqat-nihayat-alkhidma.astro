@@ -1,0 +1,41 @@
+---
+import Article from "../../../components/Article.astro";
+const LANG: "ar" | "en" = "en";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+
+
+---
+<Article
+  lang="en"
+  title="When end-of-service pay is due in Saudi Arabia and the UAE | Baitaan"
+  description="The legal deadline to pay the end-of-service award and dues in Saudi Arabia (one or two weeks) and the UAE (14 days), what they include, and what to do if they are late."
+  heading="When end-of-service pay must be paid"
+  lead="In Saudi Arabia, within a week of the end of employment if the employer ended it, and within two weeks if the worker resigned (article 88). In the UAE, within 14 days of the contract ending, whatever the reason."
+  updated="Updated: December 2026"
+  tools={[{ href: "/en/nihayat-alkhidma-saudi/", label: "Saudi end-of-service calculator" }, { href: "/en/nihayat-alkhidma-uae/", label: "UAE gratuity calculator" }, { href: "/en/rateb-alijaza-uae/", label: "UAE leave salary calculator" }]}
+  sources={[{ href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "Saudi Ministry of Human Resources: Labour Law" }, { href: "https://www.mohre.gov.ae/", label: "UAE Ministry of Human Resources and Emiratisation" }]}
+>
+<h2>The deadline in each country</h2>
+<table><thead><tr><th></th><th>Saudi Arabia</th><th>UAE</th></tr></thead><tbody>
+<tr><td>Employer ended the contract, or it expired</td><td>Within a week</td><td>Within 14 days</td></tr>
+<tr><td>Worker resigned</td><td>Within two weeks</td><td>Within 14 days</td></tr>
+<tr><td>Legal basis</td><td>Labour Law article 88</td><td>Federal Decree-Law No. 33 of 2021</td></tr>
+</tbody></table>
+<h2>What the dues include</h2>
+<ul class="ms-5 list-disc space-y-1"><li>The end-of-service award.</li><li>Unpaid wages for days worked in the last month.</li><li>Pay for earned, unused annual leave.</li><li>Any other wage, commission or allowance due and unpaid.</li><li>In the UAE: the cost of the worker's return home, under the law and the contract.</li></ul>
+<h2>Can the employer deduct from them?</h2>
+<p>It may deduct amounts the worker is proven to owe, such as an unpaid advance, within the limits the law allows. It may not hold back all the dues over an unresolved dispute, or make payment conditional on the worker giving up a right.</p>
+<h2>If payment is late</h2>
+<ol class="ms-5 list-decimal space-y-1"><li>Ask for a written statement of dues, and keep your contract, payslips and the resignation or termination letter.</li><li>Write to the employer giving the date the deadline passed.</li><li>In Saudi Arabia: file an amicable settlement request through the Ministry of Human Resources platforms, then the labour court if it isn't resolved.</li><li>In the UAE: file a complaint with the Ministry of Human Resources and Emiratisation through its app or website; unresolved cases go to court.</li></ol>
+<h2>Don't rush to sign</h2>
+<p>Many employers ask you to sign a "final settlement". Read it and check the figures against the calculator first: signing can count as confirming you received everything you were owed.</p>
+<h2>Checklist before your last day</h2>
+<ol class="ms-5 list-decimal space-y-1"><li>Work out the award and leave pay with the calculator and keep the result.</li><li>Ask HR for a statement of dues before your last day.</li><li>Hand back company property and get proof of the handover.</li><li>Ask for your certificate of service, which is free.</li><li>Check the bank account your employer has on file.</li></ol>
+<h2>Frequently asked questions</h2><details class="bt-faq"><summary>Am I entitled to a certificate of service?</summary><p>Yes. In Saudi Arabia and the UAE the employer must give the worker, free of charge, a certificate stating the length of service, the job and the wage when the contract ends.</p></details>
+<details class="bt-faq"><summary>How long do I have to claim if I'm not paid?</summary><p>In Saudi Arabia a labour claim is accepted within 12 months of the end of employment; in the UAE within a year of the contract ending. Don't wait until the end.</p></details>
+<details class="bt-faq"><summary>Are dues paid in cash?</summary><p>They are usually transferred to your bank account like your salary and show on your statement, so keep it as proof of payment.</p></details>
+</Article>

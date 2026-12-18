@@ -1,0 +1,24 @@
+---
+import Layout from "../../../components/Layout.astro";
+const items = [
+  { href: "/en/maqalat/istiqala-nihayat-alkhidma-saudi/", title: "The Saudi end-of-service award when you resign", text: "How much end-of-service award you get when you resign in Saudi Arabia: one third, two thirds or the full award by years of service, with a table and worked examples." },
+  { href: "/en/maqalat/alajr-alasasi-walajr-alfiei/", title: "Basic wage and actual wage: which one counts?", text: "What basic and actual wage mean, and which one the Saudi and UAE end-of-service awards and GOSI use, with a worked example on SAR 10,000." },
+  { href: "/en/maqalat/mawid-sarf-mustahaqat-nihayat-alkhidma/", title: "When end-of-service pay must be paid", text: "The legal deadline to pay the end-of-service award and dues in Saudi Arabia (one or two weeks) and the UAE (14 days), what they include, and what to do if they are late." },
+  { href: "/en/maqalat/hisab-zakat-almal/", title: "How to work out zakat on wealth, step by step", text: "Zakat on wealth in 5 steps: zakatable assets, debts, the nisab, the lunar year and the 2.5% rate, with a worked family example." },
+  { href: "/en/maqalat/almunasabat-alislamiya-1448/", title: "Islamic occasions in 1448 AH and their dates", text: "The dates of the Islamic occasions of 1448 AH in the Gregorian calendar, by Umm al-Qura: Ramadan, Eid al-Fitr, the Day of Arafah, Eid al-Adha and the Islamic New Year." },
+  { href: "/en/maqalat/saat-alamal-fi-ramadan-1448/", title: "Working hours in Ramadan 1448", text: "Ramadan 2027 working hours: 6 hours a day for Muslim workers in Saudi Arabia, and 2 hours less a day in the UAE private sector, with examples and the rule on extra hours." },
+  { href: "/en/maqalat/ijazat-aleid-1448/", title: "The two Eid holidays of 1448 in Saudi Arabia and the UAE", text: "The Eid al-Fitr and Eid al-Adha 1448 (2027) private-sector holiday dates in Saudi Arabia and the UAE, how many days, and the rules on working on Eid or Eid falling on a weekend." },
+  { href: "/en/maqalat/nihayat-alkhidma-uae-alistiqala-walfasl/", title: "The UAE gratuity: resignation, dismissal and contract end", text: "Is the UAE end-of-service gratuity lower if you resign? How it is worked out under the current law, the cap, basic wage, who doesn't get it, with a table." }
+];
+---
+<Layout lang="en" title="Articles: end of service, zakat, Ramadan and the Hijri calendar | Baitaan" description="Practical explainers with worked examples: end of service in Saudi Arabia and the UAE, zakat, Ramadan and the Eids, and the Hijri calendar.">
+  <article class="space-y-4 text-ink">
+    <h1 class="text-3xl font-bold text-ink">Articles</h1>
+    <p class="text-lg">Practical explainers for the calculators, with examples worked out by the same tools and official sources.</p>
+    <ul class="m-0 grid list-none gap-3 p-0">
+      {items.map((i) => (
+        <li class="bt-panel"><a class="text-link text-lg font-semibold underline" href={i.href}>{i.title}</a><p class="m-0 mt-1 text-sm text-muted">{i.text}</p></li>
+      ))}
+    </ul>
+  </article>
+</Layout>

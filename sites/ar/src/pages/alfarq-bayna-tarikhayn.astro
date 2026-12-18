@@ -3,6 +3,17 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import DateDiffCalc from "../components/DateDiffCalc.tsx";
+const yLoc = "ar-u-nu-latn";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { toGregorian as yToG2 } from "@bt/tools/hijri";
+const yS = new Date(Date.UTC(2027, 0, 1));
+const yReady = [30, 60, 90, 120, 180, 365].map((n) => ({ n, d: new Date(yS.getTime() + n * yDAY) }));
+const yH0 = yToG2({ year: 1448, month: 7, day: 1 });
+const yH1 = yToG2({ year: 1449, month: 7, day: 1 });
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -63,6 +74,31 @@ import DateDiffCalc from "../components/DateDiffCalc.tsx";
         </table>
       </div>
       <p>لذلك لا تساوي «90 يومًا» دائمًا «3 أشهر»: من 1 يناير إلى 1 أبريل 90 يومًا في السنة العادية، و91 في الكبيسة. وإذا ذكر العقد المدة بالأيام فاحسبها بالأيام.</p>
+
+      <!-- extra-content-r2 -->
+
+      <h2>إجابات جاهزة لمدد شائعة</h2>
+
+      <p>من 1 يناير 2027، بعد:</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">المدة</th><th class="py-2 text-start font-medium">التاريخ</th></tr></thead>
+
+          <tbody>
+
+            {yReady.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.n} يومًا</td><td class="py-2">{yD(r.d)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>وسنة هجرية واحدة من 1 رجب 1448 ({yDs(yH0)}) تنتهي في 1 رجب 1449 ({yDs(yH1)})، أي {Math.round((yH1.getTime() - yH0.getTime()) / yDAY)} يومًا، أقصر من السنة الميلادية بـ 11 يومًا تقريبًا. لذلك تنتهي العقود والإقامات المحسوبة بالهجري قبل نظيرتها الميلادية.</p>
+
 
       <h2>أسئلة شائعة</h2>
       <details class="bt-faq"><summary>هل يُحتسب اليوم الأخير؟</summary><p>بشكل افتراضي لا: من 1 إلى 31 ديسمبر 30 يومًا. فعّل خيار احتساب اليوم الأخير إذا كانت المدة تشمل اليومين، كما في الإجازات: من 1 إلى 31 ديسمبر عندئذ 31 يومًا.</p></details>

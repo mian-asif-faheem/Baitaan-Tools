@@ -1,0 +1,46 @@
+---
+import Article from "../../../components/Article.astro";
+const LANG: "ar" | "en" = "en";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+import { uaeGratuity } from "@bt/tools/gulf";
+const rows = [1, 3, 5, 7, 10].map((y) => ({ y, g: uaeGratuity({ basicWage: 7000, years: y }).gratuity }));
+import { uaeLeave } from "@bt/tools/gulf-payroll";
+const full = uaeGratuity({ basicWage: 7000, years: 4 + 9 / 12 });
+const lv = uaeLeave({ basic: 7000, allowances: 3000, startDate: "2022-03-01", endDate: "2026-11-30", daysTaken: 110 });
+---
+<Article
+  lang="en"
+  title="UAE gratuity when you resign or are dismissed | Baitaan"
+  description="Is the UAE end-of-service gratuity lower if you resign? How it is worked out under the current law, the cap, basic wage, who doesn't get it, with a table."
+  heading="The UAE gratuity: resignation, dismissal and contract end"
+  lead="Under the current UAE Labour Law (Federal Decree-Law No. 33 of 2021) the gratuity is not lower when you resign: it is worked out the same way whatever the reason the contract ends, as long as you have completed a year."
+  updated="Updated: December 2026"
+  tools={[{ href: "/en/nihayat-alkhidma-uae/", label: "UAE gratuity calculator" }, { href: "/en/rateb-alijaza-uae/", label: "UAE leave salary calculator" }]}
+  sources={[{ href: "https://www.mohre.gov.ae/", label: "UAE Ministry of Human Resources and Emiratisation" }, { href: "https://u.ae/en/information-and-services/jobs/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector", label: "UAE Government portal: end-of-service benefits" }]}
+>
+<h2>How it is worked out</h2>
+<ul class="ms-5 list-disc space-y-1"><li>21 days of basic pay for each of the first five years.</li><li>30 days for each year after.</li><li>Part-years in proportion; days of unpaid absence don't count.</li><li>The cap is two years' pay.</li></ul>
+<h2>Table: AED 7,000 basic</h2>
+<table><thead><tr><th>Years</th><th class="n">Gratuity</th></tr></thead>
+<tbody>{rows.map((r) => (<tr><td>{r.y}</td><td class="n">AED {N(r.g)}</td></tr>))}</tbody></table>
+<h2>What changed from the old law</h2>
+<p>Under the previous law, the gratuity was reduced when someone resigned from an unlimited contract before 5 years. Now all contracts are fixed-term, and the gratuity is the same whether you resign, the employer ends the contract, or it expires.</p>
+<h2>Who it doesn't cover</h2>
+<ul class="ms-5 list-disc space-y-1"><li>Anyone with less than a year of service.</li><li>UAE nationals, who are covered by the pensions and social security system instead.</li><li>Employees in the DIFC and ADGM, which have their own employment laws and savings schemes.</li></ul>
+<h2>What is paid with it</h2>
+<p>The gratuity is paid within 14 days of the contract ending, with pay for the last days worked, unused leave on basic pay, and any other dues. The employer may deduct amounts the worker is proven to owe.</p>
+<h2>A full example of the dues</h2>
+<p>An employee on AED 7,000 basic and 3,000 allowances worked 4 years and 9 months and took 110 days of leave over that time:</p>
+<table><tbody>
+<tr><td>Gratuity ({N(full.days)} days of basic pay)</td><td class="n">AED {N(full.gratuity)}</td></tr>
+<tr><td>{N(lv.unused)} days of unused leave, on basic pay</td><td class="n">AED {N(lv.encashment)}</td></tr>
+<tr><td><strong>Total, plus pay for the last days worked</strong></td><td class="n"><strong>AED {N(full.gratuity + lv.encashment)}</strong></td></tr>
+</tbody></table>
+<h2>Frequently asked questions</h2><details class="bt-faq"><summary>Which salary is the gratuity worked out on?</summary><p>On the last basic wage before your service ended, even if you earned less in earlier years.</p></details>
+<details class="bt-faq"><summary>Can we agree on a lower gratuity?</summary><p>No. The legal minimum can't be reduced; only better terms for the worker can be agreed.</p></details>
+<details class="bt-faq"><summary>I'm moving to a new role at the same company. Is the gratuity paid now?</summary><p>Not if service with the same employer continues without a break; the whole period counts when your service ends.</p></details>
+</Article>

@@ -1,0 +1,52 @@
+---
+import Article from "../../../components/Article.astro";
+const LANG: "ar" | "en" = "en";
+const ar = LANG === "ar";
+const loc = ar ? "ar-u-nu-latn" : "en-GB";
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const DAY = 86_400_000;
+import { toGregorian as G } from "@bt/tools/hijri";
+const occ = [
+  [1448, 1, 1, "رأس السنة الهجرية 1448", "Islamic New Year 1448"],
+  [1448, 1, 10, "يوم عاشوراء", "Day of Ashura"],
+  [1448, 3, 12, "12 ربيع الأول", "12 Rabi al-Awwal"],
+  [1448, 7, 27, "27 رجب", "27 Rajab"],
+  [1448, 8, 15, "منتصف شعبان", "Mid-Shaban"],
+  [1448, 9, 1, "أول رمضان", "First day of Ramadan"],
+  [1448, 9, 27, "ليلة 27 رمضان (مساء اليوم السابق)", "Night of 27 Ramadan (the evening before)"],
+  [1448, 10, 1, "عيد الفطر", "Eid al-Fitr"],
+  [1448, 12, 8, "يوم التروية", "Day of Tarwiyah"],
+  [1448, 12, 9, "يوم عرفة", "Day of Arafah"],
+  [1448, 12, 10, "عيد الأضحى", "Eid al-Adha"],
+  [1448, 12, 13, "آخر أيام التشريق", "Last day of tashriq"],
+  [1449, 1, 1, "رأس السنة الهجرية 1449", "Islamic New Year 1449"],
+].map(([y, m, d, a, e]) => ({ h: `${d}/${m}/${y}`, g: G({ year: y as number, month: m as number, day: d as number }), a, e }));
+const nxt = [1449, 1450, 1451].map((y) => ({ y, ram: G({ year: y, month: 9, day: 1 }), fitr: G({ year: y, month: 10, day: 1 }), adha: G({ year: y, month: 12, day: 10 }) }));
+---
+<Article
+  lang="en"
+  title="Islamic occasions in 1448 AH and their Gregorian dates | Baitaan"
+  description="The dates of the Islamic occasions of 1448 AH in the Gregorian calendar, by Umm al-Qura: Ramadan, Eid al-Fitr, the Day of Arafah, Eid al-Adha and the Islamic New Year."
+  heading="Islamic occasions in 1448 AH and their dates"
+  lead="The year 1448 AH began on 16 June 2026 and ends on 5 June 2027. These are its main dates in the Gregorian calendar, by Umm al-Qura."
+  updated="Updated: December 2026"
+  tools={[{ href: "/en/tahweel-altareekh/", label: "Hijri date converter" }, { href: "/en/kam-baqi-ala-ramadan/", label: "Ramadan countdown" }, { href: "/en/kam-baqi-ala-eid-aladha/", label: "Eid al-Adha countdown" }]}
+  sources={[{ href: "https://www.ummulqura.org.sa/", label: "Umm al-Qura calendar" }]}
+>
+<h2>The full table</h2>
+<table><thead><tr><th>Occasion</th><th>Hijri</th><th>Gregorian</th></tr></thead>
+<tbody>{occ.map((o) => (<tr><td>{o.e}</td><td>{o.h}</td><td>{D(o.g)}</td></tr>))}</tbody></table>
+<h2>Why a date can move by a day</h2>
+<p>Umm al-Qura is calculated in advance, but the start of Ramadan, Shawwal and Dhu al-Hijjah is announced after the crescent is sought on the evening of the 29th of the month before. If it isn't seen, the month runs to 30 days and the date moves a day later. Countries that follow their own sighting can differ by a day.</p>
+<h2>Occasions and public holidays</h2>
+<p>In Saudi Arabia the private-sector public holidays are Eid al-Fitr and Eid al-Adha, plus Founding Day (22 February) and National Day (23 September). In the UAE the holidays also include the Day of Arafah, the Islamic New Year and the Prophet's Birthday, under Cabinet Resolution No. 27 of 2024.</p>
+<h2>Next year</h2>
+<p>The year 1449 AH begins on {D(occ[occ.length - 1].g)}, about 11 days earlier in the Gregorian calendar than this year, which is how the occasions move each year.</p>
+<h2>The main occasions in coming years</h2>
+<table><thead><tr><th>Year</th><th>1 Ramadan</th><th>Eid al-Fitr</th><th>Eid al-Adha</th></tr></thead>
+<tbody>{nxt.map((r) => (<tr><td>{r.y} AH</td><td>{D(r.ram)}</td><td>{D(r.fitr)}</td><td>{D(r.adha)}</td></tr>))}</tbody></table>
+<h2>Frequently asked questions</h2><details class="bt-faq"><summary>When does 1448 AH end?</summary><p>On 29 Dhu al-Hijjah 1448, 5 June 2027 by the Umm al-Qura calendar; 1449 AH starts the next day.</p></details>
+<details class="bt-faq"><summary>Is the Hijri calendar the same in every country?</summary><p>The months and days are the same, but a month can start a day apart between a country using Umm al-Qura or astronomical calculation and one using local moon sighting.</p></details>
+<details class="bt-faq"><summary>How do I find the Hijri date for any day?</summary><p>Use the date converter: it shows the matching date and weekday by the Umm al-Qura calendar.</p></details>
+</Article>

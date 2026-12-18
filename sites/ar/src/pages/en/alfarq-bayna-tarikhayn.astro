@@ -3,6 +3,17 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import DateDiffCalc from "../../components/DateDiffCalc.tsx";
+const yLoc = "en-GB";
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const yDAY = 86_400_000;
+import { toGregorian as yToG2 } from "@bt/tools/hijri";
+const yS = new Date(Date.UTC(2027, 0, 1));
+const yReady = [30, 60, 90, 120, 180, 365].map((n) => ({ n, d: new Date(yS.getTime() + n * yDAY) }));
+const yH0 = yToG2({ year: 1448, month: 7, day: 1 });
+const yH1 = yToG2({ year: 1449, month: 7, day: 1 });
 ---
 <Layout
   bleed
@@ -63,6 +74,31 @@ import DateDiffCalc from "../../components/DateDiffCalc.tsx";
         </table>
       </div>
       <p>So “90 days” is not always “3 months”: 1 January to 1 April is 90 days in a normal year and 91 in a leap year. If a contract gives a period in days, count days.</p>
+
+      <!-- extra-content-r2 -->
+
+      <h2>Ready answers for common periods</h2>
+
+      <p>Counting from 1 January 2027, after:</p>
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full text-sm">
+
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Period</th><th class="py-2 text-start font-medium">Date</th></tr></thead>
+
+          <tbody>
+
+            {yReady.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.n} days</td><td class="py-2">{yD(r.d)}</td></tr>))}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <p>And one Hijri year from 1 Rajab 1448 ({yDs(yH0)}) runs to 1 Rajab 1449 ({yDs(yH1)}), which is {Math.round((yH1.getTime() - yH0.getTime()) / yDAY)} days, about 11 shorter than a Gregorian year. That is why contracts and permits counted in Hijri years end earlier than Gregorian ones.</p>
+
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Is the last day counted?</summary><p>Not by default: 1 to 31 December is 30 days. Turn on the option to count the last day when the period includes both days, as with leave: 1 to 31 December is then 31 days.</p></details>
