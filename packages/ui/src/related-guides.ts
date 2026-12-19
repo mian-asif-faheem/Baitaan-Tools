@@ -48,6 +48,6 @@ export function relatedLabel(lang: string | undefined, n: number) {
   const l = (lang ?? "en").slice(0, 2);
   if (l === "es") return n > 1 ? "Guías relacionadas (en inglés)" : "Guía relacionada (en inglés)";
   if (l === "pt") return n > 1 ? "Guias relacionados (em inglês)" : "Guia relacionado (em inglês)";
-  if (l === "ar") return n > 1 ? "أدلة ذات صلة (بالإنجليزية)" : "دليل ذو صلة (بالإنجليزية)";
+  if (l === "ar") return n > 1 ? "دليل ذو صلة (بالإنجليزية)" : "دليل ذو صلة (بالإنجليزية)";
   return n > 1 ? "Related guides" : "Related guide";
 }

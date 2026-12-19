@@ -4,20 +4,20 @@ import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import VatCalc from "../components/VatCalc.tsx";
 const xLoc = "ar-u-nu-latn";
-const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
 const xDAY = 86_400_000;
 import { vat as xVat } from "@bt/tools/gulf";
 const xAmts = [100, 500, 1000, 5000, 10000].map((a) => ({ a, sa: xVat(a, 15, "add"), ae: xVat(a, 5, "add") }));
 const yLoc = "ar-u-nu-latn";
-const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
 const yDAY = 86_400_000;
 import { vat as yVat, VAT_RATES as yRates } from "@bt/tools/gulf";
-const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR", "2018 (15% منذ يوليو 2020)", "2018 (15% since July 2020)"], ["ae", "الإمارات", "UAE", "درهم", "AED", "2018", "2018"], ["bh", "البحرين", "Bahrain", "دينار", "BHD", "2019 (10% منذ يناير 2022)", "2019 (10% since January 2022)"], ["om", "عُمان", "Oman", "ريال عماني", "OMR", "2021", "2021"]].map(([k, a, e, ca, ce, sa, se]) => ({ k, a, e, ca, ce, sa, se, rate: yRates[k as keyof typeof yRates], r: yVat(1000, yRates[k as keyof typeof yRates], "remove") }));
+const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR", "2018 (15% منذ يوليو 2020)", "2018 (15% since July 2020)"], ["ae", "الإمارات", "UAE", "درهم", "AED", "2018", "2018"], ["bh", "البحرين", "Bahrain", "دينارًا بحرينيًا", "BHD", "2019 (10% منذ يناير 2022)", "2019 (10% since January 2022)"], ["om", "عُمان", "Oman", "ريال عماني", "OMR", "2021", "2021"]].map(([k, a, e, ca, ce, sa, se]) => ({ k, a, e, ca, ce, sa, se, rate: yRates[k as keyof typeof yRates], r: yVat(1000, yRates[k as keyof typeof yRates], "remove") }));
 ---
 <!-- TODO (native review): Arabic copy. -->
 <Layout
@@ -26,8 +26,9 @@ const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR"
   description="أضف ضريبة القيمة المضافة إلى السعر أو استخرجها من مبلغ شامل للضريبة: السعودية 15%، الإمارات 5%، البحرين 10%، عُمان 5%. مجانية ودون تسجيل."
 >
   <ToolPage
+    methodText="نحسب وفق أنظمة ضريبة القيمة المضافة ولوائحها في كل دولة، ونتحقق من النتائج بالأمثلة التوضيحية الواردة في هذه الصفحة. إذا لاحظت خطأً"
     heading="حاسبة ضريبة القيمة المضافة"
-    lead="لإضافة الضريبة اضرب المبلغ في (1 + النسبة). ولاستخراجها من مبلغ شامل للضريبة اقسم المبلغ على (1 + النسبة)، والفرق هو قيمة الضريبة."
+    lead="لإضافة الضريبة اضرب المبلغ في (1 + نسبة الضريبة) حيث تُكتب النسبة عددًا عشريًا (15% = 0.15). ولاستخراجها من مبلغ شامل الضريبة اقسمه على (1 + نسبة الضريبة)، والفرق بين المبلغ الشامل والمبلغ قبل الضريبة هو قيمة الضريبة."
     updated="آخر تحديث: ديسمبر 2026"
     sourcesHeading="المصادر"
     sources={[
@@ -44,20 +45,20 @@ const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR"
         <li>الإمارات: 5%</li>
         <li>البحرين: 10%</li>
         <li>عُمان: 5%</li>
-        <li>قطر والكويت: لا تطبقان ضريبة القيمة المضافة حتى الآن.</li>
+        <li>قطر والكويت: لم تطبّقا ضريبة القيمة المضافة بعد.</li>
       </ul>
 
       <h2>أمثلة</h2>
       <ul>
-        <li>سعر 1,000 ريال قبل الضريبة في السعودية: الضريبة 150، والإجمالي <strong>1,150 ريال</strong>.</li>
-        <li>فاتورة 1,150 ريال شاملة الضريبة: المبلغ قبل الضريبة 1,150 ÷ 1.15 = 1,000، والضريبة <strong>150 ريال</strong>.</li>
+        <li>مبلغ 1,000 ريال قبل الضريبة في السعودية: الضريبة 150 ريالًا، والإجمالي <strong>1,150 ريالًا</strong>.</li>
+        <li>فاتورة بمبلغ 1,150 ريالًا شاملًا الضريبة: المبلغ قبل الضريبة 1,150 ÷ 1.15 = 1,000، والضريبة <strong>150 ريال</strong>.</li>
         <li>مبلغ 210 دراهم شامل الضريبة في الإمارات: 210 ÷ 1.05 = 200، والضريبة <strong>10 دراهم</strong>.</li>
       </ul>
 
       <AdSlot unit="0000000000" label="إعلان" />
 
       <h2>خطأ شائع</h2>
-      <p>لا تحسب الضريبة بضرب المبلغ الشامل في 15%. فضرب 1,150 ريالًا في 15% يعطي 172.50، بينما الضريبة الصحيحة 150 ريالًا. اقسم أولًا على 1.15.</p>
+      <p>لا تحسب الضريبة بضرب المبلغ الشامل للضريبة في 15%؛ فحاصل ضرب 1,150 ريالًا في 15% يساوي 172.50 ريالًا، بينما الضريبة الصحيحة 150 ريالًا. والطريقة الصحيحة أن تقسم المبلغ أولًا على 1.15.</p>
 
       <!-- extra-content-2026-12 -->
 
@@ -67,7 +68,7 @@ const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR"
 
         <table class="w-full text-sm">
 
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">المبلغ قبل الضريبة</th><th class="py-2 text-end font-medium">السعودية 15%</th><th class="py-2 text-end font-medium">الإجمالي</th><th class="py-2 text-end font-medium">الإمارات 5%</th><th class="py-2 text-end font-medium">الإجمالي</th></tr></thead>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">المبلغ قبل الضريبة</th><th class="py-2 text-end font-medium">السعودية 15%</th><th class="py-2 text-end font-medium">الإجمالي في السعودية (ريال)</th><th class="py-2 text-end font-medium">الإمارات 5%</th><th class="py-2 text-end font-medium">الإجمالي في الإمارات (درهم)</th></tr></thead>
 
           <tbody>
 
@@ -92,7 +93,7 @@ const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR"
         <table class="w-full text-sm">
 
 
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الدولة</th><th class="py-2 text-end font-medium">النسبة</th><th class="py-2 text-start font-medium">منذ</th><th class="py-2 text-end font-medium">الضريبة داخل فاتورة 1,000 شاملة</th></tr></thead>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الدولة</th><th class="py-2 text-end font-medium">النسبة</th><th class="py-2 text-start font-medium">منذ</th><th class="py-2 text-end font-medium">قيمة الضريبة المتضمنة في مبلغ شامل قدره 1,000</th></tr></thead>
 
 
           <tbody>
@@ -110,7 +111,7 @@ const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR"
       </div>
 
 
-      <p>قطر والكويت لا تطبقان ضريبة القيمة المضافة حتى الآن. وإذا اشتريت من دولة خليجية أخرى فالضريبة هي ضريبة البلد الذي تشتري منه.</p>
+      <p>قطر والكويت لا تطبقان ضريبة القيمة المضافة حتى الآن. وإذا اشتريت من دولة خليجية أخرى طُبّقت ضريبة دولة الشراء (مكان التوريد).</p>
 
 
 
@@ -140,9 +141,9 @@ const yCountries = [["sa", "السعودية", "Saudi Arabia", "ريال", "SAR"
 
 
       <h2>أسئلة شائعة</h2>
-      <details class="bt-faq"><summary>منذ متى أصبحت الضريبة 15% في السعودية؟</summary><p>منذ 1 يوليو 2020، بعد أن كانت 5%. وتطبّق الإمارات 5% منذ 2018، والبحرين 10% منذ يناير 2022، وعُمان 5% منذ أبريل 2021.</p></details>
-      <details class="bt-faq"><summary>هل تشمل أسعار المتاجر الضريبة؟</summary><p>في السعودية والإمارات يجب أن تُعرَض الأسعار للمستهلك شاملة الضريبة، فاختر «شامل الضريبة» لمعرفة الضريبة داخل السعر.</p></details>
-      <details class="bt-faq"><summary>ماذا تتضمن الفاتورة الضريبية؟</summary><p>المبلغ قبل الضريبة وقيمة الضريبة والإجمالي، مع الرقم الضريبي للبائع. وفي السعودية تحمل الفاتورة الإلكترونية المبسطة رمز QR يمكن مسحه ضوئيًا.</p></details>
+      <details class="bt-faq"><summary>منذ متى أصبحت نسبة الضريبة 15% في السعودية؟</summary><p>رُفعت إلى 15% اعتبارًا من 1 يوليو 2020 بعد أن كانت 5%، وتطبّق الإمارات نسبة 5% منذ عام 2018، والبحرين نسبة 10% منذ يناير 2022، وعُمان نسبة 5% منذ أبريل 2021.</p></details>
+      <details class="bt-faq"><summary>هل تشمل أسعار المتاجر الضريبة؟</summary><p>في السعودية والإمارات يجب أن تُعرَض الأسعار للمستهلك شاملةً الضريبة، فاختر «شامل الضريبة» لمعرفة الضريبة داخل السعر.</p></details>
+      <details class="bt-faq"><summary>ماذا تتضمن الفاتورة الضريبية؟</summary><p>تتضمن الفاتورة الضريبية المبلغ قبل الضريبة وقيمة الضريبة والإجمالي ورقم التسجيل الضريبي للبائع، وتحمل الفاتورة الإلكترونية المبسطة في السعودية رمز استجابة سريعة (QR) قابلًا للمسح.</p></details>
 
       <details class="bt-faq"><summary>متى يجب التسجيل في ضريبة القيمة المضافة؟</summary><p>في السعودية والإمارات يلزم التسجيل إذا تجاوزت التوريدات الخاضعة للضريبة 375,000 (ريال أو درهم) في 12 شهرًا، ويجوز التسجيل اختياريًا من 187,500.</p></details>
 

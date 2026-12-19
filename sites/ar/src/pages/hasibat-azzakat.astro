@@ -4,7 +4,7 @@ import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import ZakatCalc from "../components/ZakatCalc.tsx";
 const xLoc = "ar-u-nu-latn";
-const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
 const xDAY = 86_400_000;
@@ -12,7 +12,7 @@ import { NISAB_GOLD_GRAMS as xNG, NISAB_SILVER_GRAMS as xNS } from "@bt/tools/gu
 const xGold = [300, 350, 400, 450, 500].map((p) => ({ p, nisab: p * xNG }));
 const xSilver = [3, 4, 5, 6].map((p) => ({ p, nisab: p * xNS }));
 const yLoc = "ar-u-nu-latn";
-const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
@@ -46,23 +46,23 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
     <Fragment slot="guide">
       <h2>طريقة الحساب</h2>
       <ol class="ms-5 list-decimal space-y-1">
-        <li>اجمع أموالك الزكوية: النقد، والذهب والفضة المدخرة، والأسهم، وعروض التجارة، والديون التي يُرجى تحصيلها.</li>
-        <li>اطرح الديون الحالّة عليك.</li>
-        <li>قارن الناتج بالنصاب: 85 غرامًا من الذهب عيار 24، أو 595 غرامًا من الفضة.</li>
-        <li>إذا بلغ النصاب وحال عليه الحول، فالزكاة 2.5% منه.</li>
+        <li>اجمع أموالك الزكوية: النقود، وما ادّخرته من الذهب والفضة، والأسهم المعدّة للتجارة، وعروض التجارة، والديون التي يُرجى تحصيلها.</li>
+        <li>اخصم الديون المستحقة عليك والحالّة الأداء.</li>
+        <li>قارن صافي أموالك بقيمة النصاب، وهي ما يعادل 85 غرامًا من الذهب من عيار 24 أو 595 غرامًا من الفضة.</li>
+        <li>إذا بلغ صافي أموالك الزكوية النصاب وحال عليه الحول الهجري، فزكاته 2.5% منه.</li>
       </ol>
 
       <h2>مثال</h2>
-      <p>لديك 60,000 ريال، وسعر غرام الذهب عيار 24 هو 400 ريال. النصاب 85 × 400 = 34,000 ريال، وأموالك تزيد عليه، فالزكاة 60,000 × 2.5% = <strong>1,500 ريال</strong>.</p>
+      <p>لديك 60,000 ريال، وسعر غرام الذهب من عيار 24 يبلغ 400 ريال، فتكون قيمة النصاب 85 × 400 = 34,000 ريال، وتزيد أموالك على النصاب، فتكون الزكاة 60,000 × 2.5% = <strong>1,500 ريال</strong>.</p>
 
       <AdSlot unit="0000000000" label="إعلان" />
 
       <h2>الذهب أم الفضة؟</h2>
-      <p>نصاب الفضة أقل بكثير من نصاب الذهب بالأسعار الحالية، فمن يحسب بالفضة تجب عليه الزكاة في مال أقل. اختر ما يأخذ به أهل العلم الذين تتبعهم.</p>
+      <p>نصاب الفضة أقل بكثير من نصاب الذهب بالأسعار الحالية، فمن اعتمد نصاب الفضة وجبت عليه الزكاة عند بلوغ مالٍ أقل. فاختر القول الذي تأخذ به ممن تثق بعلمهم.</p>
 
       <!-- extra-content-2026-12 -->
 
-      <h2>النصاب حسب سعر الذهب</h2>
+      <h2>النصاب بحسب سعر الذهب</h2>
 
       <p>النصاب = 85 غرامًا × سعر غرام الذهب عيار 24. إذا بلغت أموالك الزكوية هذا المبلغ وحال عليها الحول فعليك الزكاة.</p>
 
@@ -70,7 +70,7 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
 
         <table class="w-full text-sm">
 
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">سعر غرام الذهب</th><th class="py-2 text-end font-medium">النصاب</th><th class="py-2 text-end font-medium">الزكاة على النصاب نفسه</th></tr></thead>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">سعر غرام الذهب</th><th class="py-2 text-end font-medium">النصاب</th><th class="py-2 text-end font-medium">الزكاة المستحقة عند بلوغ النصاب</th></tr></thead>
 
           <tbody>
 
@@ -82,10 +82,10 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
 
       </div>
 
-      <p>وبالفضة: 595 غرامًا. فإذا كان سعر غرام الفضة {xSilver.map((r) => `${r.p}`).join(" / ")} ريال، يكون النصاب {xSilver.map((r) => xN(r.nisab, 0)).join(" / ")} ريال.</p>
+      <p>أما نصاب الفضة فهو 595 غرامًا؛ فإذا كان سعر الغرام {xSilver.map((r) => `${r.p}`).join(" أو ")} ريالات كانت قيمة النصاب على الترتيب {xSilver.map((r) => xN(r.nisab, 0)).join(" أو ")} ريالًا.</p>
 
 
-      <h2>ما يدخل في حساب الزكاة وما لا يدخل</h2>
+      <h2>ما يُحتسب في وعاء الزكاة وما لا يُحتسب</h2>
 
       <div class="grid gap-4 sm:grid-cols-2">
 
@@ -95,15 +95,15 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
 
           <ul class="ms-5 list-disc space-y-1">
 
-            <li>النقد في الحساب والمدخرات والودائع</li>
+            <li>النقود في الحسابات والمدخرات والودائع</li>
 
             <li>الذهب والفضة المدّخران</li>
 
             <li>الأسهم والصناديق المعدّة للتجارة</li>
 
-            <li>بضاعة التجارة بقيمتها يوم الحساب</li>
+            <li>عروض التجارة مقوّمة بقيمتها السوقية يوم وجوب الزكاة</li>
 
-            <li>الديون التي لك ويُرجى تحصيلها</li>
+            <li>الديون المستحقة لك التي يُرجى تحصيلها</li>
 
           </ul>
 
@@ -115,13 +115,11 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
 
           <ul class="ms-5 list-disc space-y-1">
 
-            <li>البيت الذي تسكنه</li>
+            <li>مسكنك الخاص</li>
 
-            <li>السيارة والأثاث والأجهزة للاستعمال</li>
+            <li>السيارة والأثاث والأجهزة المعدّة للاستعمال الشخصي</li>
 
             <li>أدوات العمل والمعدات</li>
-
-            <li>الديون الحالّة عليك تُطرح من المجموع</li>
 
           </ul>
 
@@ -129,13 +127,15 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
 
       </div>
 
-      <p class="text-sm text-muted">هذه قواعد عامة عند أكثر العلماء، وفي بعض المسائل خلاف؛ ارجع إلى من تثق بعلمه في حالتك.</p>
+      <p>أما الديون الحالّة عليك فتُخصم من مجموع الأموال الزكوية قبل المقارنة بالنصاب.</p>
+
+      <p class="text-sm text-muted">هذه قواعد عامة عند جمهور العلماء، ولبعض المسائل أحكام مختلف فيها؛ فارجع في حالتك الخاصة إلى عالم تثق بعلمه.</p>
 
 
       <!-- extra-content-r2 -->
 
 
-      <h2>خمسة أمثلة محلولة (سعر غرام الذهب 400 ريال)</h2>
+      <h2>خمسة أمثلة تطبيقية (سعر غرام الذهب 400 ريال)</h2>
 
 
       <div class="overflow-x-auto">
@@ -144,13 +144,13 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
         <table class="w-full text-sm">
 
 
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الحالة</th><th class="py-2 text-end font-medium">الصافي</th><th class="py-2 text-end font-medium">الزكاة</th></tr></thead>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الحالة</th><th class="py-2 text-end font-medium">صافي الأموال الزكوية</th><th class="py-2 text-end font-medium">الزكاة</th></tr></thead>
 
 
           <tbody>
 
 
-            {yEx.map((e) => (<tr class="border-t border-hair"><td class="py-2">{({1: "مدّخرات 20,000 ريال فقط", 2: "نقد 50,000 ريال", 3: "نقد 40,000 وذهب مدّخر 50 غرامًا", 4: "نقد 100,000 وأسهم للتجارة 30,000 وأقساط حالّة 20,000", 5: "تاجر: بضاعة 250,000 وديون له 50,000 وعليه 80,000"} as Record<number, string>)[e.k]}</td><td class="py-2 text-end tabular-nums">{yN(e.r.net, 0)} ريال</td><td class="py-2 text-end font-semibold tabular-nums">{e.r.due ? `${yN(e.r.zakat)} ريال` : "لم يبلغ النصاب"}</td></tr>))}
+            {yEx.map((e) => (<tr class="border-t border-hair"><td class="py-2">{({1: "مدّخرات 20,000 ريال فقط", 2: "نقد 50,000 ريال", 3: "نقود قدرها 40,000 ريال وذهب مدّخر وزنه 50 غرامًا", 4: "نقد 100,000 وأسهم للتجارة 30,000 وأقساط حالّة 20,000", 5: "لدى تاجر بضاعة قيمتها 250,000 ريال وديون مستحقة له قدرها 50,000 ريال وديون عليه قدرها 80,000 ريال"} as Record<number, string>)[e.k]}</td><td class="py-2 text-end tabular-nums">{yN(e.r.net, 0)} ريال</td><td class="py-2 text-end font-semibold tabular-nums">{e.r.due ? `${yN(e.r.zakat)} ريال` : "دون النصاب"}</td></tr>))}
 
 
           </tbody>
@@ -169,7 +169,7 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
       <h2>زكاة الذهب بالوزن</h2>
 
 
-      <p>للذهب المدّخر عيار 24 بسعر 400 ريال للغرام. أما ذهب الزينة المستعمل ففيه خلاف بين العلماء.</p>
+      <p>ينطبق الجدول التالي على الذهب المدّخر من عيار 24 بسعر 400 ريال للغرام، أما حليّ الذهب المعدّة للاستعمال ففي وجوب زكاتها خلاف بين العلماء.</p>
 
 
       <div class="overflow-x-auto">
@@ -196,7 +196,7 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
       </div>
 
 
-      <p>لعيار 21 اضرب الوزن في 21 ÷ 24 أولًا، ولعيار 18 في 18 ÷ 24، لمعرفة ما يعادله من الذهب الخالص.</p>
+      <p>لتحويل ذهب عيار 21 إلى ما يعادله من الذهب الخالص اضرب وزنه في 21 ÷ 24، ولعيار 18 اضرب وزنه في 18 ÷ 24.</p>
 
 
 
@@ -222,14 +222,14 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
 
 
       <h2>أسئلة شائعة</h2>
-      <details class="bt-faq"><summary>هل في ذهب الزينة زكاة؟</summary><p>اختلف العلماء في الذهب المعدّ للاستعمال الشخصي. أدخل في الحاسبة الذهب الذي تعتقد وجوب الزكاة فيه.</p></details>
-      <details class="bt-faq"><summary>من أين أعرف سعر الذهب اليوم؟</summary><p>من موقع البنك أو محل الذهب الذي تتعامل معه. أدخل سعر الغرام بالعملة نفسها التي أدخلت بها أموالك.</p></details>
+      <details class="bt-faq"><summary>هل في ذهب الزينة زكاة؟</summary><p>اختلف العلماء في الذهب المعدّ للاستعمال الشخصي. أدخل وزن الذهب الذي ترى وجوب الزكاة فيه وفق القول الذي تأخذ به.</p></details>
+      <details class="bt-faq"><summary>من أين أعرف سعر الذهب اليوم؟</summary><p>يمكنك معرفته من موقع المصرف أو متجر الذهب الذي تتعامل معه، واحرص على إدخال سعر الغرام بالعملة نفسها التي قيّمت بها أموالك.</p></details>
       <details class="bt-faq"><summary>هل في الراتب الشهري زكاة؟</summary><p>الزكاة على ما يبقى مدخرًا من الراتب إذا بلغ النصاب وحال عليه الحول، لا على الراتب نفسه.</p></details>
-      <details class="bt-faq"><summary>متى أُخرج الزكاة؟</summary><p>إذا حال الحول الهجري على مالك وهو بالغ النصاب. ويجعل كثيرون موعد زكاتهم في رمضان ويحسبونها في اليوم نفسه كل عام.</p></details>
-      <details class="bt-faq"><summary>وإن حسبت بالسنة الميلادية؟</summary><p>السنة الميلادية أطول بنحو 11 يومًا، لذلك يحسب بعضهم 2.577% بدل 2.5% تعويضًا عن الفرق.</p></details>
-      <details class="bt-faq"><summary>هل هي زكاة الفطر نفسها؟</summary><p>لا. زكاة الفطر مقدار ثابت عن كل فرد يُخرَج قبل صلاة العيد، أما هذه الحاسبة فلزكاة المال. اطّلع على <a class="text-link underline" href="/kam-baqi-ala-eid-alfitr/">صفحة عيد الفطر</a>.</p></details>
+      <details class="bt-faq"><summary>متى أُخرج الزكاة؟</summary><p>إذا حال الحول الهجري على مالك وهو بالغ النصاب. ويختار كثيرون شهر رمضان موعدًا سنويًا لإخراجها مع مراعاة يوم تمام الحول.</p></details>
+      <details class="bt-faq"><summary>وإذا حسبت على أساس السنة الميلادية؟</summary><p>السنة الميلادية أطول بنحو 11 يومًا، لذلك يحسب بعضهم 2.577% بدل 2.5% تعويضًا عن الفرق.</p></details>
+      <details class="bt-faq"><summary>هل هذه هي زكاة الفطر؟</summary><p>لا. زكاة الفطر مقدار محدد عن كل شخص يُخرج قبل صلاة عيد الفطر، أما هذه الحاسبة فلزكاة المال. اطّلع على <a class="text-link underline" href="/kam-baqi-ala-eid-alfitr/">صفحة عيد الفطر</a>.</p></details>
 
-      <details class="bt-faq"><summary>هل تُزكّى الأسهم؟</summary><p>الأسهم المعدّة للبيع والتجارة تُزكّى بقيمتها السوقية يوم الحساب. أما المقتناة للاستثمار طويل المدى ففيها تفصيل عند العلماء، وكثير من الشركات المدرجة في السعودية تزكّي عن مساهميها.</p></details>
+      <details class="bt-faq"><summary>هل تُزكّى الأسهم؟</summary><p>الأسهم المعدّة للبيع والتجارة تُزكّى بقيمتها السوقية يوم الحساب. أما المقتناة للاستثمار طويل الأجل ففيها تفصيل عند العلماء، وكثير من الشركات المدرجة في السعودية وتخرج كثير من الشركات المساهمة المدرجة في السعودية الزكاة عن مساهميها.</p></details>
 
       <details class="bt-faq"><summary>هل أطرح القرض العقاري كله من أموالي؟</summary><p>يرى كثير من العلماء أن يُطرح ما حلّ من أقساطه فقط، لا كامل القرض. أدخل في خانة الديون الأقساط المستحقة الآن.</p></details>
     </Fragment>

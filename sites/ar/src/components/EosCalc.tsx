@@ -1,7 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { saudiEos, serviceLength, uaeGratuity, type SaudiReason } from "@bt/tools/gulf";
 import { getT, type Lang } from "../i18n";
-import { NumberField, Result, Rows, Toggle, count, durationText, fieldClass, money, numFmt, Note } from "./form";
+import { NumberField, Result, Rows, Toggle, count, dayCount, durationText, fieldClass, money, numFmt, Note } from "./form";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -113,7 +113,7 @@ export default function EosCalc({ country, lang = "ar" }: { country: "sa" | "ae"
                 <Rows
                   rows={[
                     { label: L.daily, value: cur.format(r.ae.daily), muted: true },
-                    { label: L.daysLine, value: Number.isInteger(r.ae.days) ? count(r.ae.days, "days", lang) : `${num.format(r.ae.days)} ${C.days}` },
+                    { label: L.daysLine, value: dayCount(r.ae.days, lang) },
                     { label: L.cap, value: cur.format(r.ae.cap), muted: true },
                     { label: L.result, value: cur.format(r.ae.gratuity), strong: true },
                   ]}

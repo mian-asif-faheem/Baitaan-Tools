@@ -4,14 +4,14 @@ import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import EosCalc from "../components/EosCalc.tsx";
 const xLoc = "ar-u-nu-latn";
-const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
 const xDAY = 86_400_000;
 import { uaeGratuity as xGr } from "@bt/tools/gulf";
 const xAe = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30].map((y) => ({ y, ...xGr({ basicWage: 5000, years: y }) }));
 const yLoc = "ar-u-nu-latn";
-const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
@@ -29,7 +29,7 @@ const yU3 = yGr({ basicWage: 9000, years: 8 });
 >
   <ToolPage
     heading="حساب مكافأة نهاية الخدمة في الإمارات"
-    lead="بعد إتمام سنة واحدة في الخدمة، يستحق الموظف أجر 21 يومًا من راتبه الأساسي عن كل سنة من السنوات الخمس الأولى، و30 يومًا عن كل سنة بعدها، بحد أقصى أجر سنتين. ولا تنقص المكافأة عند الاستقالة وفق المرسوم بقانون اتحادي رقم 33 لسنة 2021."
+    lead="بعد إتمام سنة واحدة في الخدمة، يستحق العامل مكافأة تعادل أجر 21 يومًا من أجره الأساسي عن كل سنة من السنوات الخمس الأولى، و30 يومًا عن كل سنة بعدها، بحد أقصى يعادل أجر سنتين من الراتب الأساسي. ولا تُخفَّض المكافأة بسبب الاستقالة وفق المرسوم بقانون اتحادي رقم 33 لسنة 2021."
     updated="آخر تحديث: ديسمبر 2026"
     sourcesHeading="المصادر"
     sources={[{ href: "https://www.mohre.gov.ae/", label: "وزارة الموارد البشرية والتوطين" }]}
@@ -42,8 +42,8 @@ const yU3 = yGr({ basicWage: 9000, years: 8 });
         <li>الأجر اليومي = الراتب الأساسي ÷ 30. وتستخدم بعض جهات العمل طريقة أخرى: الراتب الأساسي × 12 ÷ 365.</li>
         <li>عن كل سنة من السنوات الخمس الأولى: 21 يومًا.</li>
         <li>عن كل سنة بعدها: 30 يومًا.</li>
-        <li>تُحسب أجزاء السنة بنسبتها، ولا تُحسب أيام الغياب دون أجر.</li>
-        <li>لا تزيد المكافأة على أجر سنتين (24 راتبًا أساسيًا).</li>
+        <li>تُحتسب أجزاء السنة بنسبة مدتها، ولا تُحتسب أيام الانقطاع عن العمل دون أجر ضمن مدة الخدمة.</li>
+        <li>لا تزيد المكافأة على أجر سنتين (أي ما يعادل 24 شهرًا من الراتب الأساسي).</li>
       </ol>
 
       <h2>أمثلة براتب أساسي 5,000 درهم</h2>
@@ -75,18 +75,18 @@ const yU3 = yGr({ basicWage: 9000, years: 8 });
 
       </div>
 
-      <p>الحد الأقصى أجر سنتين، أي 24 راتبًا أساسيًا (120,000 درهم هنا)، ويُبلَغ بعد نحو 25 سنة ونصف من الخدمة.</p>
+      <p>الحد الأقصى ما يعادل أجر 24 شهرًا من الراتب الأساسي (120,000 درهم هنا)، ويُبلَغ بعد نحو 25 سنة ونصف من الخدمة.</p>
 
 
-      <h2>ما الذي لا يدخل في المكافأة؟</h2>
+      <h2>ما الذي لا يُحتسب ضمن المكافأة؟</h2>
 
       <ul class="ms-5 list-disc space-y-1">
 
-        <li>البدلات: السكن والمواصلات وغيرها. الحساب على الأساسي وحده.</li>
+        <li>لا تُحتسب البدلات كالسكن والمواصلات؛ إذ تُحسب المكافأة على أساس الراتب الأساسي وحده.</li>
 
         <li>أيام الغياب دون أجر لا تُحسب من مدة الخدمة.</li>
 
-        <li>بدل الإجازة غير المستخدمة يُدفع منفصلًا مع المكافأة، احسبه في <a class="text-link underline" href="/rateb-alijaza-uae/">حاسبة راتب الإجازة</a>.</li>
+        <li>يُصرف بدل رصيد الإجازة غير المستخدم بصورة مستقلة إلى جانب المكافأة، ويمكنك حسابه ب<a class="text-link underline" href="/rateb-alijaza-uae/">حاسبة راتب الإجازة</a>.</li>
 
       </ul>
 
@@ -106,7 +106,7 @@ const yU3 = yGr({ basicWage: 9000, years: 8 });
         <li><strong>3 سنوات و6 أشهر براتب أساسي 6,000 درهم:</strong> {yN(yU1.days)} يومًا من الأجر = <strong>{yN(yU1.gratuity)} درهم</strong>.</li>
 
 
-        <li><strong>المدة نفسها مع 20 يوم غياب دون أجر:</strong> تُطرح الأيام من مدة الخدمة، فتصبح المكافأة <strong>{yN(yU2.gratuity)} درهم</strong>.</li>
+        <li><strong>المدة نفسها مع 20 يومًا من الانقطاع عن العمل دون أجر:</strong> تُطرح الأيام من مدة الخدمة، فتصبح المكافأة <strong>{yN(yU2.gratuity)} درهم</strong>.</li>
 
 
         <li><strong>8 سنوات براتب أساسي 9,000 درهم، استقالة أو إنهاء:</strong> المبلغ نفسه في الحالتين: <strong>{yN(yU3.gratuity)} درهم</strong>.</li>
@@ -146,13 +146,13 @@ const yU3 = yGr({ basicWage: 9000, years: 8 });
 
 
       <h2>أسئلة شائعة</h2>
-      <details class="bt-faq"><summary>هل تقل المكافأة إذا استقلت؟</summary><p>لا. في المرسوم بقانون رقم 33 لسنة 2021 تُحسب المكافأة بالطريقة نفسها سواء استقال الموظف أو أنهى صاحب العمل العقد، ما دام قد أتم سنة خدمة.</p></details>
+      <details class="bt-faq"><summary>هل تقل المكافأة إذا استقلت؟</summary><p>لا. وفق المرسوم بقانون اتحادي رقم 33 لسنة 2021 تُحسب المكافأة بالطريقة نفسها سواء استقال العامل أم أنهى صاحب العمل العقد، متى أتم العامل سنة خدمة متصلة.</p></details>
       <details class="bt-faq"><summary>هل يدخل بدل السكن في الحساب؟</summary><p>لا. تُحسب المكافأة على آخر راتب أساسي فقط، دون البدلات أو العمولات.</p></details>
-      <details class="bt-faq"><summary>متى يجب صرفها؟</summary><p>خلال 14 يومًا من تاريخ انتهاء العلاقة التعاقدية.</p></details>
+      <details class="bt-faq"><summary>متى يجب صرفها؟</summary><p>خلال 14 يومًا من تاريخ انتهاء عقد العمل.</p></details>
 
-      <details class="bt-faq"><summary>هل أستحق مكافأة إذا عملت أقل من سنة؟</summary><p>لا. تُستحق المكافأة بعد إكمال سنة خدمة متصلة على الأقل، ثم تُحسب أجزاء السنوات التالية بنسبتها.</p></details>
+      <details class="bt-faq"><summary>هل أستحق مكافأة إذا عملت أقل من سنة؟</summary><p>لا. لا يستحق العامل المكافأة إلا بعد إتمام سنة خدمة متصلة، ثم تُحتسب أجزاء السنة التالية بنسبة مدتها.</p></details>
 
-      <details class="bt-faq"><summary>هل يجوز لصاحب العمل أن يخصم من المكافأة؟</summary><p>يجوز له أن يقتطع منها المبالغ المستحقة له على العامل، مثل سلفة لم تُسدَّد، بشرط أن تكون ثابتة ومستحقة.</p></details>
+      <details class="bt-faq"><summary>هل يجوز لصاحب العمل أن يخصم من المكافأة؟</summary><p>يجوز لصاحب العمل أن يقتطع من المكافأة المبالغ المستحقة له في ذمة العامل، كسلفة لم تُسدَّد، بشرط أن تكون ثابتة بالأدلة وحالّة الأداء.</p></details>
       <p>هل تعمل في السعودية؟ استخدم <a class="text-link underline" href="/nihayat-alkhidma-saudi/">حاسبة نهاية الخدمة في السعودية</a>.</p>
     </Fragment>
   </ToolPage>

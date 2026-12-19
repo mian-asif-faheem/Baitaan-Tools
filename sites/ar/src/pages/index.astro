@@ -4,7 +4,7 @@ import ToolGrid, { type Group } from "@bt/ui/ToolGrid.astro";
 import Layout from "../components/Layout.astro";
 import HomeExtras from "../components/HomeExtras.astro";
 import PhoneShot from "@bt/ui/sections/PhoneShot.astro";
-import { toHijri, HIJRI_MONTHS_AR } from "@bt/tools/hijri";
+import { toHijri, HIJRI_MONTHS_AR_AFTER_DAY as HIJRI_MONTHS_AR } from "@bt/tools/hijri";
 
 // Today's Hijri date as of the build; the script below refreshes it in the browser.
 const h = toHijri(new Date());
@@ -120,7 +120,7 @@ const groups: Group[] = [
 </Layout>
 
 <script>
-  import { toHijri, HIJRI_MONTHS_AR } from "@bt/tools/hijri";
+  import { toHijri, HIJRI_MONTHS_AR_AFTER_DAY as HIJRI_MONTHS_AR } from "@bt/tools/hijri";
   const el = document.getElementById("bt-today");
   const h = toHijri(new Date());
   if (el) el.textContent = `${h.day} ${HIJRI_MONTHS_AR[h.month - 1]} ${h.year}\u00a0هـ`;

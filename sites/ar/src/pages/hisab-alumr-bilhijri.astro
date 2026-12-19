@@ -3,8 +3,9 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import HijriAgeCalc from "../components/HijriAgeCalc.tsx";
+import { count } from "../components/form.tsx";
 const xLoc = "ar-u-nu-latn";
-const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
 const xDAY = 86_400_000;
@@ -12,7 +13,7 @@ import { hijriAge as xHA } from "@bt/tools/hijri";
 const xOn = new Date(Date.UTC(2027, 0, 1));
 const xAges = [10, 15, 18, 21, 25, 30, 33, 40, 50, 60, 65, 70].map((g) => ({ g, h: xHA(new Date(Date.UTC(2027 - g, 0, 1)), xOn) }));
 const yLoc = "ar-u-nu-latn";
-const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
@@ -25,7 +26,7 @@ const yBy = [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010].map((y) => { 
 <Layout
   bleed
   title="حساب العمر بالهجري والميلادي | بيتان"
-  description="احسب عمرك بالتقويم الهجري والميلادي بالسنوات والأشهر والأيام، واعرف تاريخ ميلادك بالهجري وموعد عيد ميلادك الهجري القادم. مجاني ودون تسجيل."
+  description="احسب عمرك بالتقويم الهجري والميلادي بالسنوات والأشهر والأيام، واعرف تاريخ ميلادك بالهجري وموعد يوم ميلادك الهجري القادم. مجاني ودون تسجيل."
 >
   <ToolPage
     heading="حساب العمر بالهجري"
@@ -38,7 +39,7 @@ const yBy = [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010].map((y) => { 
 
     <Fragment slot="guide">
       <h2>لماذا عمري بالهجري أكبر؟</h2>
-      <p>السنة الهجرية أقصر من الميلادية بنحو 11 يومًا، فيزيد العمر بالهجري سنة تقريبًا عن كل 33 سنة ميلادية. فمن عمره 33 سنة ميلادية يكون عمره نحو 34 سنة هجرية.</p>
+      <p>السنة الهجرية أقصر من الميلادية بنحو 11 يومًا، فيزيد العمر بالتقويم الهجري بمقدار سنة تقريبًا مقابل كل 33 سنة ميلادية. فمن عمره 33 سنة ميلادية يكون عمره نحو 34 سنة هجرية.</p>
 
       <h2>متى يُطلب العمر بالهجري؟</h2>
       <ul>
@@ -49,11 +50,11 @@ const yBy = [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010].map((y) => { 
 
       <AdSlot unit="0000000000" label="إعلان" />
 
-      <p>تعتمد الأداة على تقويم أم القرى. وقد يختلف التاريخ الهجري يومًا واحدًا عمّا كان مطبّقًا في بلدك يوم ولادتك إذا كان يعتمد رؤية الهلال.</p>
+      <p>تعتمد الأداة على تقويم أم القرى. وقد يختلف التاريخ الهجري بمقدار يوم واحد عمّا كان معمولاً به في بلدك يوم ولادتك إذا كان يعتمد على رؤية الهلال.</p>
       <p>يمكن حساب المدة بين أي تاريخين باستخدام <a class="text-link underline" href="/alfarq-bayna-tarikhayn/">حاسبة المدة بين تاريخين</a>.</p>
 
       <h2>مثال</h2>
-      <p>من وُلد في 1 يناير 1993 يوافق تاريخ ميلاده 8 رجب 1413 هـ. وفي 1 ديسمبر 2026 يكون عمره:</p>
+      <p>من وُلد في 1 يناير 1993 فإن تاريخ ميلاده يوافق 8 رجب 1413 هـ. وفي 1 ديسمبر 2026 يكون عمره:</p>
       <ul class="ms-5 list-disc space-y-1">
         <li><strong>بالميلادي:</strong> 33 سنة و11 شهرًا.</li>
         <li><strong>بالهجري:</strong> 34 سنة و11 شهرًا و13 يومًا.</li>
@@ -70,7 +71,7 @@ const yBy = [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010].map((y) => { 
           </tbody>
         </table>
       </div>
-      <p>يتسع الفرق كلما كبر العمر: نحو سنة كاملة عند 33 سنة، وسنتين عند 65.</p>
+      <p>يزداد الفرق كلما تقدّم العمر: نحو سنة كاملة عند 33 سنة، وسنتين عند 65.</p>
 
       <!-- extra-content-r2 -->
 
@@ -86,7 +87,7 @@ const yBy = [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010].map((y) => { 
 
           <tbody>
 
-            {yBy.map((r) => (<tr class="border-t border-hair"><td class="py-2">1/1/{r.y}</td><td class="py-2">{r.h.day} {yMA[r.h.month - 1]} {r.h.year}</td><td class="py-2">{r.a.years} سنة و{r.a.months} أشهر</td></tr>))}
+            {yBy.map((r) => (<tr class="border-t border-hair"><td class="py-2">1/1/{r.y}</td><td class="py-2">{r.h.day} {yMA[r.h.month - 1].replace(/^ذو /, "ذي ")} {r.h.year} هـ</td><td class="py-2">{count(r.a.years, "years")}{r.a.months ? ` و${count(r.a.months, "months")}` : " تمامًا"}</td></tr>))}
 
           </tbody>
 
@@ -112,9 +113,9 @@ const yBy = [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010].map((y) => { 
 
 
       <h2>أسئلة شائعة</h2>
-      <details class="bt-faq"><summary>لماذا عمري بالهجري أكبر من الميلادي؟</summary><p>لأن السنة الهجرية أقصر بنحو 11 يومًا، فتكتمل السنوات الهجرية أسرع، ويزيد العمر بالهجري سنة تقريبًا كل 33 سنة.</p></details>
+      <details class="bt-faq"><summary>لماذا عمري بالهجري أكبر من الميلادي؟</summary><p>لأن السنة الهجرية أقصر بنحو 11 يومًا، فتكتمل السنوات الهجرية أسرع، ويزيد العمر بالتقويم الهجري بمقدار سنة تقريبًا مقابل كل 33 سنة ميلادية.</p></details>
       <details class="bt-faq"><summary>بأي تقويم تُكتب التواريخ في الوثائق السعودية؟</summary><p>تعتمد الجهات الحكومية في السعودية تقويم أم القرى في التاريخ الهجري، وتستخدم كثير من الوثائق الحديثة التاريخين معًا.</p></details>
-      <details class="bt-faq"><summary>هل قد يختلف تاريخ ميلادي الهجري يومًا؟</summary><p>نعم. إذا كانت بداية الشهر في بلدك يوم ولادتك تعتمد رؤية الهلال، فقد يختلف يومًا عن تقويم أم القرى. اعتمد التاريخ المكتوب في وثائقك الرسمية.</p></details>
+      <details class="bt-faq"><summary>هل قد يختلف تاريخ ميلادي الهجري يومًا؟</summary><p>نعم. إذا كانت بداية الشهر في بلدك يوم ولادتك تعتمد رؤية الهلال، فقد يختلف يومًا عن تقويم أم القرى. التزم بالتاريخ المكتوب في وثائقك الرسمية.</p></details>
       <details class="bt-faq"><summary>كم سنة هجرية في 60 سنة ميلادية؟</summary><p>نحو {xAges[9].h.years} سنة هجرية و{xAges[9].h.months} أشهر، لأن كل 33 سنة ميلادية تقابل نحو 34 سنة هجرية.</p></details>
     </Fragment>
   </ToolPage>

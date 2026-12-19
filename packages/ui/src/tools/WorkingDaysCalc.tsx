@@ -31,7 +31,7 @@ export default function WorkingDaysCalc(props: { country: "mx" | "br"; lang: "es
   const loc = props.lang === "en" ? "en-GB" : props.lang === "pt" ? "pt-BR" : "es-MX";
   const long = new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const short = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  const fmt = (iso: string, f = short) => f.format(new Date(`${iso}T00:00:00Z`));
+  const fmt = (iso: string, f = short) => f.format(new Date(`${iso}T00:00:00Z`)).replace(/^(\S+)، /, "$1 ");
   const [mode, setMode] = useState<"count" | "add">("count");
   const [start, setStart] = useState(today());
   const [end, setEnd] = useState(plusDays(today(), 30));

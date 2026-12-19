@@ -8,9 +8,9 @@ import { nextHijriOccurrence } from "@bt/tools/hijri-dates";
 const next = nextHijriOccurrence(9, 1);
 const y = next.hijri.year;
 const gYear = next.gregorian.getUTCFullYear();
-const dateText = new Intl.DateTimeFormat("ar-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(next.gregorian);
+const dateText = new Intl.DateTimeFormat("ar-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(next.gregorian).replace(/^(\S+)، /, "$1 ");
 const xLoc = "ar-u-nu-latn";
-const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
 const xDAY = 86_400_000;
@@ -31,7 +31,7 @@ const xSeason = (m: number, ar: boolean) => (m === 11 || m <= 1 ? (ar ? "شتا�
 >
   <ToolPage
     heading={`كم باقي على رمضان ${y}؟`}
-    lead={`يبدأ شهر رمضان ${y} هـ حسب تقويم أم القرى في التاريخ الموضَّح أدناه، ويُعلن الموعد الرسمي بعد تحرّي الهلال مساء 29 شعبان.`}
+    lead={`يبدأ شهر رمضان ${y} هـ حسب تقويم أم القرى في التاريخ التالي، ويُعلن الموعد الرسمي بعد تحرّي الهلال مساء التاسع والعشرين من شعبان.`}
     updated="يُحدَّث العد تلقائيًا كل ثانية"
     sourcesHeading="المصادر"
     sources={[{ href: "https://www.ummulqura.org.sa/", label: "تقويم أم القرى" }]}
@@ -40,9 +40,9 @@ const xSeason = (m: number, ar: boolean) => (m === 11 || m <= 1 ? (ar ? "شتا�
 
     <Fragment slot="guide">
       <h2>كيف يُحدَّد أول رمضان؟</h2>
-      <p>في السعودية تتحرى المحكمة العليا رؤية الهلال مساء يوم 29 من شعبان. فإن رُئي الهلال كان اليوم التالي أول رمضان، وإلا أُكمل شعبان ثلاثين يومًا. لذلك قد يتقدم الموعد الفعلي أو يتأخر يومًا واحدًا عن تقويم أم القرى.</p>
+      <p>في السعودية تتحرى المحكمة العليا رؤية الهلال مساء التاسع والعشرين من شعبان. فإن رُئي الهلال كان اليوم التالي أول رمضان، وإلا أُكمل شعبان ثلاثين يومًا. لذلك قد يتقدم الموعد الفعلي أو يتأخر يومًا واحدًا عن تقويم أم القرى.</p>
 
-      <h2>مواعيد قريبة</h2>
+      <h2>مناسبات قادمة</h2>
       <ul>
         <li><a class="text-link underline" href="/kam-baqi-ala-eid-alfitr/">كم باقي على عيد الفطر</a></li>
         <li><a class="text-link underline" href="/kam-baqi-ala-eid-aladha/">كم باقي على عيد الأضحى</a></li>
@@ -53,13 +53,13 @@ const xSeason = (m: number, ar: boolean) => (m === 11 || m <= 1 ? (ar ? "شتا�
       <h2>استعد لرمضان</h2>
       <ul>
         <li>احسب زكاة مالك مبكرًا مع <a class="text-link underline" href="/hasibat-azzakat/">حاسبة الزكاة</a>، فكثيرون يُخرجونها في رمضان.</li>
-        <li>حوّل أي تاريخ بين الهجري والميلادي باستخدام <a class="text-link underline" href="/tahweel-altareekh/">محوّل التاريخ</a>.</li>
+        <li>حوّل أي تاريخ بين الهجري والميلادي باستخدام <a class="text-link underline" href="/tahweel-altareekh/">تحويل التاريخ</a>.</li>
       </ul>
 
-      <h2>كيف يعمل العد التنازلي؟</h2>
-      <p>يُحسَب الوقت المتبقي حتى منتصف الليل بتوقيت مكة المكرمة، أي حتى بداية يوم 1 رمضان {y} هـ، الموافق {dateText} حسب تقويم أم القرى. ويُحدَّث العد كل ثانية، وبعد دخول رمضان ينتقل العدّ إلى العام التالي.</p>
+      <h2>كيف يُحسَب العدّ التنازلي؟</h2>
+      <p>يُحسَب الوقت المتبقي حتى منتصف الليل بتوقيت مكة المكرمة، أي حتى بداية يوم 1 رمضان {y} هـ، الموافق {dateText} حسب تقويم أم القرى. ويُحدَّث العد كل ثانية، وبعد دخول رمضان يبدأ العدّ لرمضان العام التالي.</p>
       <h2>لماذا يتقدّم رمضان كل عام؟</h2>
-      <p>السنة الهجرية سنة قمرية تبلغ نحو 354 يومًا، أي أقصر من السنة الميلادية بنحو 11 يومًا. لذلك يبدأ رمضان كل عام قبل موعده في العام السابق بنحو 11 يومًا، ويدور على فصول السنة كلها خلال قرابة 33 عامًا.</p>
+      <p>السنة الهجرية سنة قمرية تبلغ نحو 354 يومًا، أي أقصر من السنة الميلادية بنحو 11 يومًا. لذلك يبدأ رمضان كل عام قبل موعده في العام السابق بنحو 11 يومًا، ويتنقّل بين فصول السنة كلها خلال نحو 33 سنة.</p>
       <!-- extra-content-2026-12 -->
       <h2>رمضان في السنوات العشر القادمة</h2>
       <div class="overflow-x-auto">
@@ -71,7 +71,7 @@ const xSeason = (m: number, ar: boolean) => (m === 11 || m <= 1 ? (ar ? "شتا�
         </table>
       </div>
       <XBarChart
-        caption={"يبدأ رمضان كل عام قبل العام السابق بنحو 11 يومًا، فيمرّ بالفصول كلها في نحو 33 سنة. طول العمود: موعد أول رمضان في السنة الميلادية."}
+        caption={"يبدأ رمضان كل عام قبل العام السابق بنحو 11 يومًا، فيمرّ بالفصول كلها في نحو 33 سنة. يمثّل طول العمود موعد أول رمضان في السنة الميلادية."}
         bars={xRam.map((r) => ({ label: `${r.y} هـ`, values: [r.doy], display: [xDs(r.start)] }))}
       />
 
@@ -83,7 +83,7 @@ const xSeason = (m: number, ar: boolean) => (m === 11 || m <= 1 ? (ar ? "شتا�
       <p>ما يزيد على الساعات المخفضة يُحسب عملًا إضافيًا. التفاصيل والأمثلة في <a class="text-link underline" href="https://baitaandessigns.com/guides/ramadan-2027-dates-working-hours/" lang="en" dir="ltr">Ramadan 2027 guide</a>.</p>
 
       <h2>ليلة القدر والعشر الأواخر</h2>
-      <p>تُلتمس ليلة القدر في ليالي الوتر من العشر الأواخر، وأشهر ما يُتحرّى ليلة السابع والعشرين. في رمضان 1448 هـ توافق ليلة 27 مساء {xD(xRam[0].qadr)}، حسب تقويم أم القرى.</p>
+      <p>تُلتمس ليلة القدر في ليالي الوتر من العشر الأواخر، وأرجى لياليها ليلة السابع والعشرين. في رمضان 1448 هـ توافق ليلة السابع والعشرين مساءَ {xD(xRam[0].qadr)}، حسب تقويم أم القرى.</p>
 
       <!-- extra-content-r3 -->
 
@@ -99,11 +99,11 @@ const xSeason = (m: number, ar: boolean) => (m === 11 || m <= 1 ? (ar ? "شتا�
 
 
       <h2>أسئلة شائعة</h2>
-      <details class="bt-faq"><summary>متى يبدأ رمضان {gYear}؟</summary><p>حسب تقويم أم القرى يوافق الأول من رمضان {y} هـ يوم {dateText}. ويُعلَن عن بدء رمضان رسميًا بعد تحرّي الهلال مساء 29 شعبان، لذلك قد يختلف الموعد يومًا واحدًا.</p></details>
-      <details class="bt-faq"><summary>كم يومًا يكون رمضان؟</summary><p>29 أو 30 يومًا. ينتهي برؤية هلال شوال مساء 29 رمضان، فإن لم يُرَ أُكمل رمضان ثلاثين يومًا.</p></details>
+      <details class="bt-faq"><summary>متى يبدأ رمضان {gYear}؟</summary><p>حسب تقويم أم القرى يوافق الأول من رمضان {y} هـ يوم {dateText}. ويُعلَن عن بدء رمضان رسميًا بعد تحرّي الهلال مساء التاسع والعشرين من شعبان، لذلك قد يختلف الموعد يومًا واحدًا.</p></details>
+      <details class="bt-faq"><summary>كم عدد أيام رمضان؟</summary><p>29 أو 30 يومًا. ينتهي برؤية هلال شوال مساء 29 رمضان، فإن لم يُرَ أُكمل رمضان ثلاثين يومًا.</p></details>
       <details class="bt-faq"><summary>متى عيد الفطر؟</summary><p>في الأول من شوال، أي اليوم التالي لنهاية رمضان. اطّلع على <a class="text-link underline" href="/kam-baqi-ala-eid-alfitr/">العد التنازلي لعيد الفطر</a>.</p></details>
       <details class="bt-faq"><summary>هل تبدأ دول الخليج رمضان في اليوم نفسه؟</summary><p>تعلن كل دولة بداية الشهر بنفسها. وغالبًا ما تبدأ دول الخليج في اليوم نفسه الذي تبدأ فيه السعودية، وقد يكون الفرق يومًا واحدًا.</p></details>
-      <details class="bt-faq"><summary>كم يومًا رمضان 1448؟</summary><p>{xRam[0].days} يومًا حسب تقويم أم القرى، فيكون عيد الفطر {xD(xRam[0].eid)}. ويُعلَن الطول الفعلي بعد تحرّي هلال شوال مساء 29 رمضان.</p></details>
+      <details class="bt-faq"><summary>كم عدد أيام رمضان 1448؟</summary><p>{xRam[0].days} يومًا حسب تقويم أم القرى، فيكون عيد الفطر يوم {xD(xRam[0].eid)}. ويُعلَن الطول الفعلي بعد تحرّي هلال شوال مساء 29 رمضان.</p></details>
       <details class="bt-faq"><summary>متى تبدأ صلاة التراويح؟</summary><p>في الليلة التي يُعلَن فيها دخول رمضان، أي مساء اليوم السابق لأول أيام الصيام، بعد صلاة العشاء.</p></details>
     </Fragment>
   </ToolPage>

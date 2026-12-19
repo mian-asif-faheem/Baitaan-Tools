@@ -1,7 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { uaeLeave } from "@bt/tools/gulf-payroll";
 import { getT, type Lang } from "../i18n";
-import { NumberField, Note, Result, Rows, Toggle, durationText, fieldClass, money, numFmt } from "./form";
+import { NumberField, Note, Result, Rows, Toggle, dayCount, durationText, fieldClass, money, numFmt } from "./form";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -69,8 +69,8 @@ export default function UaeLeaveCalc({ lang = "ar" }: { lang?: Lang }) {
           {r.accrued === 0 && <p class="mt-3 text-sm">{L.none}</p>}
           <Rows
             rows={[
-              { label: L.accrued, value: num.format(r.accrued), muted: true },
-              ...(mode === "encash" ? [{ label: L.unused, value: num.format(r.unused), muted: true }] : []),
+              { label: L.accrued, value: dayCount(r.accrued, lang), muted: true },
+              ...(mode === "encash" ? [{ label: L.unused, value: dayCount(r.unused, lang), muted: true }] : []),
               mode === "leave"
                 ? { label: L.dailyFull, value: aed.format(r.dailyFull), muted: true }
                 : { label: L.dailyBasic, value: aed.format(r.dailyBasic), muted: true },

@@ -4,7 +4,7 @@ import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import DateDiffCalc from "../components/DateDiffCalc.tsx";
 const yLoc = "ar-u-nu-latn";
-const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
@@ -31,10 +31,10 @@ const yH1 = yToG2({ year: 1449, month: 7, day: 1 });
     <DateDiffCalc client:load />
 
     <Fragment slot="guide">
-      <h2>استخدامات شائعة</h2>
+      <h2>فيمَ تُستخدم؟</h2>
       <ul>
         <li>حساب مدة العقود والإجازات وفترات التجربة.</li>
-        <li>معرفة الأيام المتبقية على موعد رسمي أو انتهاء الإقامة أو جواز السفر.</li>
+        <li>معرفة الأيام المتبقية حتى موعد رسمي أو انتهاء الإقامة أو جواز السفر.</li>
         <li>حساب العِدّة والمدد الشرعية بالتقويم الهجري.</li>
       </ul>
 
@@ -44,15 +44,15 @@ const yH1 = yToG2({ year: 1449, month: 7, day: 1 });
       <AdSlot unit="0000000000" label="إعلان" />
 
       <h2>أيام العمل</h2>
-      <p>تحسب الأداة أيام العمل بعد استبعاد الجمعة والسبت، وهي عطلة نهاية الأسبوع في السعودية ومعظم دول الخليج. أما في الإمارات فاختر السبت والأحد. ولا تستبعد الأداة الإجازات الرسمية، فاستبعدها يدويًا عند الحاجة.</p>
-      <p>تريد عمرك بالهجري؟ استخدم <a class="text-link underline" href="/hisab-alumr-bilhijri/">حساب العمر بالهجري</a>.</p>
+      <p>تحسب الأداة أيام العمل بعد استبعاد الجمعة والسبت، وهما يوما عطلة نهاية الأسبوع في السعودية ومعظم دول الخليج. أما في الإمارات فاختر السبت والأحد. ولا تستبعد الأداة الإجازات الرسمية، فاستبعدها يدويًا عند الحاجة.</p>
+      <p>هل تريد حساب عمرك بالتقويم الهجري؟ استخدم <a class="text-link underline" href="/hisab-alumr-bilhijri/">حساب العمر بالهجري</a>.</p>
 
-      <h2>أمثلة محسوبة بالأداة</h2>
+      <h2>أمثلة محلولة</h2>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead><tr class="text-muted"><th class="py-2 text-start font-medium">من</th><th class="py-2 text-end font-medium">إلى</th><th class="py-2 text-end font-medium">النتيجة</th></tr></thead>
           <tbody>
-            <tr class="border-t border-hair"><td class="py-2 ">1 محرم 1447 (26 يونيو 2025)</td><td class="py-2 text-end tabular-nums">1 محرم 1448 (16 يونيو 2026)</td><td class="py-2 text-end tabular-nums">سنة هجرية واحدة = 355 يومًا = 11 شهرًا و21 يومًا ميلاديًا</td></tr>
+            <tr class="border-t border-hair"><td class="py-2 ">1 محرم 1447 هـ الموافق 26 يونيو 2025</td><td class="py-2 text-end tabular-nums">1 محرم 1448 هـ الموافق 16 يونيو 2026</td><td class="py-2 text-end tabular-nums">سنة هجرية واحدة أي 355 يومًا، تعادل 11 شهرًا و21 يومًا بالتقويم الميلادي</td></tr>
             <tr class="border-t border-hair"><td class="py-2 ">1 ديسمبر 2026</td><td class="py-2 text-end tabular-nums">31 ديسمبر 2026</td><td class="py-2 text-end tabular-nums">30 يومًا، أو 31 يومًا مع احتساب اليوم الأخير</td></tr>
             <tr class="border-t border-hair"><td class="py-2 ">1 ديسمبر 2026</td><td class="py-2 text-end tabular-nums">31 ديسمبر 2026</td><td class="py-2 text-end tabular-nums">22 يوم عمل، أو 23 مع احتساب اليوم الأخير (عطلة الجمعة والسبت)</td></tr>
           </tbody>
@@ -73,13 +73,13 @@ const yH1 = yToG2({ year: 1449, month: 7, day: 1 });
           </tbody>
         </table>
       </div>
-      <p>لذلك لا تساوي «90 يومًا» دائمًا «3 أشهر»: من 1 يناير إلى 1 أبريل 90 يومًا في السنة العادية، و91 في الكبيسة. وإذا ذكر العقد المدة بالأيام فاحسبها بالأيام.</p>
+      <p>لذلك لا تعادل 90 يومًا دائمًا ثلاثة أشهر: من 1 يناير إلى 1 أبريل 90 يومًا في السنة العادية، و91 في الكبيسة. وإذا ذكر العقد المدة بالأيام فالتزم بعدد الأيام.</p>
 
       <!-- extra-content-r2 -->
 
-      <h2>إجابات جاهزة لمدد شائعة</h2>
+      <h2>مدد شائعة وتواريخ انتهائها</h2>
 
-      <p>من 1 يناير 2027، بعد:</p>
+      <p>ابتداءً من 1 يناير 2027، يكون التاريخ بعد:</p>
 
       <div class="overflow-x-auto">
 
@@ -97,12 +97,12 @@ const yH1 = yToG2({ year: 1449, month: 7, day: 1 });
 
       </div>
 
-      <p>وسنة هجرية واحدة من 1 رجب 1448 ({yDs(yH0)}) تنتهي في 1 رجب 1449 ({yDs(yH1)})، أي {Math.round((yH1.getTime() - yH0.getTime()) / yDAY)} يومًا، أقصر من السنة الميلادية بـ 11 يومًا تقريبًا. لذلك تنتهي العقود والإقامات المحسوبة بالهجري قبل نظيرتها الميلادية.</p>
+      <p>وسنة هجرية واحدة من 1 رجب 1448 ({yDs(yH0)}) تنتهي في 1 رجب 1449 ({yDs(yH1)})، أي {Math.round((yH1.getTime() - yH0.getTime()) / yDAY)} يومًا، أقصر من السنة الميلادية بـ 11 يومًا تقريبًا. لذلك تنتهي العقود والإقامات المحسوبة بالتقويم الهجري قبل نظيراتها المحسوبة بالتقويم الميلادي.</p>
 
 
       <h2>أسئلة شائعة</h2>
-      <details class="bt-faq"><summary>هل يُحتسب اليوم الأخير؟</summary><p>بشكل افتراضي لا: من 1 إلى 31 ديسمبر 30 يومًا. فعّل خيار احتساب اليوم الأخير إذا كانت المدة تشمل اليومين، كما في الإجازات: من 1 إلى 31 ديسمبر عندئذ 31 يومًا.</p></details>
-      <details class="bt-faq"><summary>أي أيام تُعدّ عطلة نهاية الأسبوع؟</summary><p>الجمعة والسبت في السعودية ومعظم دول الخليج، والسبت والأحد في الإمارات. اختر ما يناسبك قبل حساب أيام العمل.</p></details>
+      <details class="bt-faq"><summary>هل يُحتسب اليوم الأخير؟</summary><p>افتراضيًا لا: من 1 إلى 31 ديسمبر 30 يومًا. فعّل خيار احتساب اليوم الأخير إذا كانت المدة تشمل يومي البدء والانتهاء، كما في الإجازات: من 1 إلى 31 ديسمبر عندئذ 31 يومًا.</p></details>
+      <details class="bt-faq"><summary>ما يوما عطلة نهاية الأسبوع؟</summary><p>الجمعة والسبت في السعودية ومعظم دول الخليج، والسبت والأحد في الإمارات. اختر ما يناسبك قبل حساب أيام العمل.</p></details>
       <details class="bt-faq"><summary>لماذا تختلف المدة بالهجري عن الميلادي؟</summary><p>الشهر الهجري 29 أو 30 يومًا حسب تقويم أم القرى، والسنة الهجرية 354 أو 355 يومًا، أي أقصر من الميلادية بنحو 11 يومًا.</p></details>
       <details class="bt-faq"><summary>كيف أحسب تاريخ انتهاء فترة التجربة؟</summary><p>إذا كانت 90 يومًا فأضف 90 يومًا إلى تاريخ المباشرة. وإن كانت بالأشهر فهي تنتهي في اليوم المقابل من الشهر الثالث. استخدم الأداة لمعرفة عدد الأيام بين التاريخين.</p></details>
     </Fragment>

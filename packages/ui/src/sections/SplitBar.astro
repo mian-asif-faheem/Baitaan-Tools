@@ -7,9 +7,10 @@ interface Props {
 const { label, parts } = Astro.props;
 const total = parts.reduce((a, p) => a + p.value, 0);
 const pct = (v: number) => Math.round((v / total) * 100);
+const sep = /[\u0600-\u06FF]/.test(label) ? "، " : ", ";
 ---
 <figure class="bt-split">
-  <div class="bt-split__bar" role="img" aria-label={`${label}: ${parts.map((p) => `${p.label} ${pct(p.value)}%`).join(", ")}`}>
+  <div class="bt-split__bar" role="img" aria-label={`${label}: ${parts.map((p) => `${p.label} ${pct(p.value)}%`).join(sep)}`}>
     {parts.map((p, i) => <span class={`bt-split__p bt-split__p--${i}`} style={`flex-grow:${p.value}`}></span>)}
   </div>
   <figcaption class="bt-split__legend">

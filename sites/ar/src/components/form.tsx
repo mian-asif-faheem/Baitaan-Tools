@@ -1,6 +1,6 @@
 export * from "@bt/ui/form";
 import { fieldClass } from "@bt/ui/form";
-import { HIJRI_MONTHS_AR, HIJRI_MONTHS_EN, hijriMonthLength } from "@bt/tools/hijri";
+import { HIJRI_MONTHS_AR, HIJRI_MONTHS_AR_AFTER_DAY, HIJRI_MONTHS_EN, hijriMonthLength } from "@bt/tools/hijri";
 import { getT, locale, type Lang } from "../i18n";
 
 export const money = (currency: string, lang: Lang = "ar") =>
@@ -8,13 +8,16 @@ export const money = (currency: string, lang: Lang = "ar") =>
 export const numFmt = (lang: Lang = "ar") => new Intl.NumberFormat(locale(lang), { maximumFractionDigits: 2 });
 /** Arabic formatter, kept for pages that render at build time. */
 export const num = numFmt("ar");
-export const gregLongFmt = (lang: Lang = "ar") =>
-  new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" });
+export const gregLongFmt = (lang: Lang = "ar") => {
+  const f = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "UTC" });
+  // Arabic house style: no comma after the weekday ("الثلاثاء 9 مارس 2027").
+  return { format: (d: Date) => f.format(d).replace(/^(\S+)، /, "$1 ") };
+};
 export const gregLong = gregLongFmt("ar");
 export const hijriMonths = (lang: Lang = "ar") => (lang === "en" ? HIJRI_MONTHS_EN : HIJRI_MONTHS_AR);
 /** "17 Muharram 1416 AH" / "17 محرم 1416 هـ". */
 export const hijriText = (h: { year: number; month: number; day: number }, lang: Lang = "ar") =>
-  `${h.day} ${hijriMonths(lang)[h.month - 1]} ${h.year} ${getT(lang).conv.hijriSuffix}`;
+  `${h.day} ${(lang === "en" ? HIJRI_MONTHS_EN : HIJRI_MONTHS_AR_AFTER_DAY)[h.month - 1]} ${h.year} ${getT(lang).conv.hijriSuffix}`;
 
 export function HijriDateInput(props: {
   label: string;
@@ -81,6 +84,12 @@ export function count(n: number, unit: keyof typeof FORMS, lang: Lang = "ar") {
   const r = k % 100;
   const word = r >= 3 && r <= 10 ? f.few : r >= 11 ? f.many : f.one;
   return `${num.format(n)} ${word}`;
+}
+
+/** Day counts that may be fractional: integers follow count(); a decimal takes the accusative "يومًا". */
+export function dayCount(n: number, lang: Lang = "ar") {
+  if (Number.isInteger(n)) return count(n, "days", lang);
+  return lang === "en" ? `${numFmt("en").format(n)} days` : `${num.format(n)} يومًا`;
 }
 
 /** Joins parts: "3 سنوات و8 أشهر و14 يومًا" / "3 years, 8 months and 14 days". */

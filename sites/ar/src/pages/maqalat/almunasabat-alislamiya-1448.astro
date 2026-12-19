@@ -3,7 +3,7 @@ import Article from "../../components/Article.astro";
 const LANG: "ar" | "en" = "ar";
 const ar = LANG === "ar";
 const loc = ar ? "ar-u-nu-latn" : "en-GB";
-const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const D = (d: Date) => new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const N = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
 const DAY = 86_400_000;
 import { toGregorian as G } from "@bt/tools/hijri";
@@ -14,7 +14,7 @@ const occ = [
   [1448, 7, 27, "27 رجب", "27 Rajab"],
   [1448, 8, 15, "منتصف شعبان", "Mid-Shaban"],
   [1448, 9, 1, "أول رمضان", "First day of Ramadan"],
-  [1448, 9, 27, "ليلة 27 رمضان (مساء اليوم السابق)", "Night of 27 Ramadan (the evening before)"],
+  [1448, 9, 27, "ليلة السابع والعشرين من رمضان (تبدأ مساء 26 رمضان)", "Night of 27 Ramadan (the evening before)"],
   [1448, 10, 1, "عيد الفطر", "Eid al-Fitr"],
   [1448, 12, 8, "يوم التروية", "Day of Tarwiyah"],
   [1448, 12, 9, "يوم عرفة", "Day of Arafah"],
@@ -37,17 +37,17 @@ const nxt = [1449, 1450, 1451].map((y) => ({ y, ram: G({ year: y, month: 9, day:
 <h2>الجدول الكامل</h2>
 <table><thead><tr><th>المناسبة</th><th>بالهجري</th><th>بالميلادي</th></tr></thead>
 <tbody>{occ.map((o) => (<tr><td>{o.a}</td><td>{o.h}</td><td>{D(o.g)}</td></tr>))}</tbody></table>
-<h2>لماذا قد يختلف الموعد يومًا؟</h2>
-<p>تقويم أم القرى محسوب مسبقًا، لكن بداية رمضان وشوال وذي الحجة تُعلَن رسميًا بعد تحرّي الهلال مساء التاسع والعشرين من الشهر السابق. فإذا لم يُرَ الهلال أُكمل الشهر ثلاثين يومًا وتأخر الموعد يومًا. وقد تختلف الدول التي تعتمد رؤيتها المحلية يومًا واحدًا.</p>
+<h2>لماذا قد يتقدم الموعد أو يتأخر يومًا؟</h2>
+<p>تقويم أم القرى تقويم حسابي يُعدّ مسبقًا، لكن بداية رمضان وشوال وذي الحجة تُعلَن رسميًا بعد ترائي الهلال مساء يوم التاسع والعشرين من الشهر السابق. فإذا لم يُرَ الهلال أُكمل الشهر ثلاثين يومًا وتأخر الموعد يومًا. وقد يختلف الموعد بيوم واحد في الدول التي تعتمد على الرؤية المحلية.</p>
 <h2>المناسبات والإجازات الرسمية</h2>
 <p>في السعودية الإجازات الرسمية للقطاع الخاص هي عيد الفطر وعيد الأضحى، إضافة إلى يوم التأسيس (22 فبراير) واليوم الوطني (23 سبتمبر). وفي الإمارات تشمل العطلات أيضًا يوم عرفة ورأس السنة الهجرية والمولد النبوي، وفق قرار مجلس الوزراء رقم 27 لسنة 2024.</p>
 <h2>السنة القادمة</h2>
-<p>تبدأ سنة 1449 هـ في {D(occ[occ.length - 1].g)}، أي قبل السنة الحالية بنحو 11 يومًا في التقويم الميلادي، وهكذا تتقدم المناسبات كل عام.</p>
-<h2>المناسبات الرئيسة في السنوات القادمة</h2>
+<p>تبدأ سنة 1449 هـ يوم {D(occ[occ.length - 1].g)}، أي قبل موعدها في العام السابق بنحو 11 يومًا، وهكذا تتقدم مواعيد المناسبات كل عام.</p>
+<h2>المناسبات الرئيسية في السنوات القادمة</h2>
 <table><thead><tr><th>السنة</th><th>أول رمضان</th><th>عيد الفطر</th><th>عيد الأضحى</th></tr></thead>
 <tbody>{nxt.map((r) => (<tr><td>{r.y} هـ</td><td>{D(r.ram)}</td><td>{D(r.fitr)}</td><td>{D(r.adha)}</td></tr>))}</tbody></table>
 <p class="bt-panel"><strong>حوّل أي تاريخ:</strong> استخدم <a class="text-link underline" href="/tahweel-altareekh/">أداة تحويل التاريخ بين الهجري والميلادي</a> حسب تقويم أم القرى، أو اعرف <a class="text-link underline" href="/kam-baqi-ala-ramadan/">كم باقي على رمضان</a>.</p>
 <h2>أسئلة شائعة</h2><details class="bt-faq"><summary>متى تنتهي سنة 1448 هـ؟</summary><p>في 29 ذي الحجة 1448، الموافق 5 يونيو 2027 حسب تقويم أم القرى، لتبدأ 1449 هـ في اليوم التالي.</p></details>
 <details class="bt-faq"><summary>هل التقويم الهجري هو نفسه في كل الدول؟</summary><p>الأشهر والأيام واحدة، لكن بداية الشهر قد تختلف يومًا بين دولة تعتمد تقويم أم القرى أو الحساب الفلكي ودولة تعتمد الرؤية المحلية.</p></details>
-<details class="bt-faq"><summary>كيف أعرف اليوم الهجري لأي تاريخ؟</summary><p>استخدم أداة تحويل التاريخ، فهي تعرض اليوم المقابل واسم اليوم من الأسبوع حسب تقويم أم القرى.</p></details>
+<details class="bt-faq"><summary>كيف أعرف اليوم الهجري لأي تاريخ؟</summary><p>استخدم أداة تحويل التاريخ، فهي تعرض التاريخ المقابل ويوم الأسبوع حسب تقويم أم القرى.</p></details>
 </Article>

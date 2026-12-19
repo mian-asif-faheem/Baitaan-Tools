@@ -81,6 +81,9 @@ export const HIJRI_MONTHS_AR = [
   "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة",
 ] as const;
 
+/** Month names as they read after a day number ("10 ذي الحجة"): ذو becomes genitive ذي. */
+export const HIJRI_MONTHS_AR_AFTER_DAY = HIJRI_MONTHS_AR.map((m) => m.replace(/^ذو /, "ذي "));
+
 /** Common English transliterations, as used by Saudi and UAE government sites. */
 export const HIJRI_MONTHS_EN = [
   "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Ula", "Jumada al-Akhirah",

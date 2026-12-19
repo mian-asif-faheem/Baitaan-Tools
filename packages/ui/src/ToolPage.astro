@@ -20,8 +20,10 @@ interface Props {
   sourcesHeading?: string;
   /** Show the reviewer line even without official sources (tools with nothing to cite). */
   reviewed?: boolean;
+  /** Page-specific wording for the "how we calculate" line; defaults to the site chrome text. */
+  methodText?: string;
 }
-const { heading, lead, updated, sources = [], sourcesHeading = "Fuentes", reviewed: reviewedProp = false } = Astro.props;
+const { heading, lead, updated, sources = [], sourcesHeading = "Fuentes", reviewed: reviewedProp = false, methodText } = Astro.props;
 const guideHtml = Astro.slots.has("guide") ? await Astro.slots.render("guide") : "";
 const { chrome, nav, homeHref, contact } = shell(Astro.locals);
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -149,7 +151,7 @@ const others = nav.filter((n) => n.href !== here);
           <span class="text-[13px] text-muted">{updated}</span>
           {chrome.methodTitle && (
             <p class="bt-method m-0 text-sm text-muted">
-              <strong class="font-semibold text-ink">{chrome.methodTitle}:</strong> {chrome.methodText}{" "}
+              <strong class="font-semibold text-ink">{chrome.methodTitle}:</strong> {methodText ?? chrome.methodText}{" "}
               <a href={contact ?? "mailto:hello@baitaandessigns.com"}>{chrome.methodLink}</a>.
             </p>
           )}

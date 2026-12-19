@@ -48,7 +48,7 @@ const ld = {
     <ul class="ms-5 list-disc space-y-1">
       {sources.map((s) => <li><a class="text-link underline" href={s.href} rel="noopener">{s.label}</a></li>)}
     </ul>
-    {disclaimer ? <p class="text-sm text-muted">{disclaimer} {ar ? "وجدت خطأً؟ راسلنا على" : "Found a mistake? Write to"} <a class="text-link underline" href="mailto:hello@baitaandessigns.com">hello@baitaandessigns.com</a>.</p> : <p class="text-sm text-muted">{ar ? "هذه معلومات عامة وتقديرات وفق الأنظمة الرسمية، وليست استشارة قانونية. جهة العمل أو الجهات الرسمية أو المحكمة هي صاحبة الرقم النهائي. وجدت خطأً؟ راسلنا على" : "This is general information and estimates under the official rules, not legal advice. Your employer, the authorities or a court have the final figure. Found a mistake? Write to"} <a class="text-link underline" href="mailto:hello@baitaandessigns.com">hello@baitaandessigns.com</a>.</p>}
+    {disclaimer ? <p class="text-sm text-muted">{disclaimer} {ar ? "هل وجدت خطأ؟ راسلنا على" : "Found a mistake? Write to"} <a class="text-link underline" href="mailto:hello@baitaandessigns.com">hello@baitaandessigns.com</a>.</p> : <p class="text-sm text-muted">{ar ? "هذه معلومات عامة وتقديرات مبنية على الأنظمة الرسمية، وليست استشارة قانونية؛ والمبلغ الملزم هو ما تقرره جهة العمل أو الجهة المختصة أو المحكمة. هل وجدت خطأ؟ راسلنا على" : "This is general information and estimates under the official rules, not legal advice. Your employer, the authorities or a court have the final figure. Found a mistake? Write to"} <a class="text-link underline" href="mailto:hello@baitaandessigns.com">hello@baitaandessigns.com</a>.</p>}
   </article>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
 </Layout>

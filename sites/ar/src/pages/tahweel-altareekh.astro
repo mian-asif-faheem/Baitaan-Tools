@@ -4,7 +4,7 @@ import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import HijriConverter from "../components/HijriConverter.tsx";
 const xLoc = "ar-u-nu-latn";
-const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const xD = (d: Date) => new Intl.DateTimeFormat(xLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const xDs = (d: Date) => new Intl.DateTimeFormat(xLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const xN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
 const xDAY = 86_400_000;
@@ -16,7 +16,7 @@ const xYears = Array.from({ length: 21 }, (_, i) => 1440 + i).map((y) => {
 });
 const xMonths = Array.from({ length: 12 }, (_, i) => ({ i, len: xLen(1448, i + 1), start: xToG({ year: 1448, month: i + 1, day: 1 }) }));
 const yLoc = "ar-u-nu-latn";
-const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
+const yD = (d: Date) => new Intl.DateTimeFormat(yLoc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d).replace(/^(\S+)، /, "$1 ");
 const yDs = (d: Date) => new Intl.DateTimeFormat(yLoc, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d);
 const yDm = (d: Date) => `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
 const yN = (n: number, f = 2) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
@@ -39,7 +39,7 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
 >
   <ToolPage
     heading="تحويل التاريخ الهجري والميلادي"
-    lead="اختر الاتجاه وأدخل التاريخ لتحصل على التاريخ المقابل واسم اليوم فورًا، حسب تقويم أم القرى."
+    lead="اختر نوع التحويل وأدخل التاريخ لتحصل على التاريخ المقابل واسم اليوم فورًا، حسب تقويم أم القرى."
     updated="آخر تحديث: ديسمبر 2026"
     sourcesHeading="المصادر"
     sources={[{ href: "https://www.ummulqura.org.sa/", label: "تقويم أم القرى — مدينة الملك عبدالعزيز للعلوم والتقنية" }]}
@@ -48,22 +48,22 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
 
     <Fragment slot="guide">
       <h2>ما هو تقويم أم القرى؟</h2>
-      <p>تقويم أم القرى هو التقويم الهجري الرسمي في المملكة العربية السعودية. يُحسب مسبقًا اعتمادًا على الحسابات الفلكية، لذلك قد تختلف بداية الشهر بيوم واحد في الدول التي تعتمد رؤية الهلال.</p>
+      <p>تقويم أم القرى هو التقويم الهجري الرسمي في المملكة العربية السعودية. يُحسب مسبقًا اعتمادًا على الحسابات الفلكية، لذلك قد تختلف بداية الشهر بمقدار يوم واحد في الدول التي تعتمد رؤية الهلال.</p>
 
       <h2>لماذا يختلف عدد أيام الشهر الهجري؟</h2>
       <p>الشهر الهجري 29 أو 30 يومًا، والسنة الهجرية نحو 354 يومًا، أي أقصر من السنة الميلادية بنحو 11 يومًا.</p>
 
       <AdSlot unit="0000000000" label="إعلان" />
 
-      <h2>أمثلة حسب تقويم أم القرى</h2>
+      <h2>أمثلة وفق تقويم أم القرى</h2>
       <ul>
-        <li>1 محرّم 1447 هـ = 26 يونيو 2025</li>
-        <li>1 رمضان 1447 هـ = 18 فبراير 2026</li>
-        <li>1 شوال 1447 هـ (عيد الفطر) = 20 مارس 2026</li>
-        <li>1 محرّم 1448 هـ = 16 يونيو 2026</li>
+        <li>1 محرم 1447 هـ الموافق 26 يونيو 2025</li>
+        <li>1 رمضان 1447 هـ الموافق 18 فبراير 2026</li>
+        <li>1 شوال 1447 هـ (عيد الفطر) الموافق 20 مارس 2026</li>
+        <li>1 محرم 1448 هـ الموافق 16 يونيو 2026</li>
       </ul>
-      <h2>تقدير سريع دون أداة</h2>
-      <p>السنة الميلادية ≈ السنة الهجرية − (السنة الهجرية ÷ 33) + 622. فمثلًا 1448 − 43.9 + 622 ≈ 2026، وقد بدأت سنة 1448 هـ فعلًا في يونيو 2026. ويمكن معرفة اليوم بدقة باستخدام الأداة.</p>
+      <h2>تقدير سريع من دون الأداة</h2>
+      <p>السنة الميلادية ≈ السنة الهجرية − (السنة الهجرية ÷ 33) + 622. فعلى سبيل المثال: 1448 − 43.9 + 622 ≈ 2026، وقد بدأت سنة 1448 هـ فعلًا في يونيو 2026. ويمكن معرفة اليوم بدقة باستخدام الأداة.</p>
       <!-- extra-content-2026-12 -->
       <h2>السنوات الهجرية وما يقابلها بالميلادي</h2>
       <p>بداية كل سنة هجرية ونهايتها وعدد أيامها حسب تقويم أم القرى، من 1440 إلى 1460 هـ.</p>
@@ -77,7 +77,7 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
       </div>
 
       <h2>الأشهر الهجرية في سنة 1448 هـ</h2>
-      <p>لا يتكرر طول الشهر كل سنة: قد يكون الشهر نفسه 29 يومًا في سنة و30 في أخرى. هذه أشهر السنة الحالية:</p>
+      <p>لا يثبت عدد أيام الشهر من سنة إلى أخرى: قد يكون الشهر نفسه 29 يومًا في سنة و30 في أخرى. هذه أشهر السنة الحالية:</p>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الشهر</th><th class="py-2 text-start font-medium">يبدأ</th><th class="py-2 text-end font-medium">الأيام</th></tr></thead>
@@ -99,7 +99,7 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
 
       <h2>التقويم الهجري 1448 هـ كاملًا</h2>
 
-      <p>كل شهر من أشهر السنة الهجرية الحالية يومًا بيوم: الرقم الكبير هو اليوم الهجري، والصغير اليوم والشهر الميلادي. افتح أي شهر لعرضه.</p>
+      <p>كل شهر من أشهر السنة الهجرية الحالية يومًا بيوم: الرقم الكبير لليوم الهجري، والصغير لليوم والشهر الميلاديَّيْن. افتح أي شهر لعرضه.</p>
 
       <div class="grid gap-2">
 
@@ -149,12 +149,12 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
 
 
       <h2>أسئلة شائعة</h2>
-      <details class="bt-faq"><summary>ما أسماء الأشهر الهجرية؟</summary><p>بالترتيب: محرّم، صفر، ربيع الأول، ربيع الآخر، جمادى الأولى، جمادى الآخرة، رجب، شعبان، رمضان، شوال، ذو القعدة، ذو الحجة.</p></details>
-      <details class="bt-faq"><summary>لماذا يختلف التاريخ يومًا عن موقع آخر؟</summary><p>بعض المواقع تعتمد تقويمًا هجريًا حسابيًا ثابتًا أو رؤية الهلال المحلية بدلًا من أم القرى. أما هذه الأداة فتعتمد تقويم أم القرى، التقويم الرسمي في السعودية.</p></details>
+      <details class="bt-faq"><summary>ما أسماء الأشهر الهجرية؟</summary><p>بالترتيب: محرم، صفر، ربيع الأول، ربيع الآخر، جمادى الأولى، جمادى الآخرة، رجب، شعبان، رمضان، شوال، ذو القعدة، ذو الحجة.</p></details>
+      <details class="bt-faq"><summary>لماذا يختلف التاريخ بمقدار يوم عن موقع آخر؟</summary><p>بعض المواقع تعتمد تقويمًا هجريًا حسابيًا ثابتًا أو رؤية الهلال المحلية بدلًا من أم القرى. أما هذه الأداة فتعتمد تقويم أم القرى، التقويم الرسمي في السعودية.</p></details>
       <details class="bt-faq"><summary>هل تصلح لتواريخ الميلاد والوثائق؟</summary><p>نعم. ولحساب العمر بالتقويمين استخدم <a class="text-link underline" href="/hisab-alumr-bilhijri/">حاسبة العمر بالهجري</a>.</p></details>
       <details class="bt-faq"><summary>كم يومًا في السنة الهجرية؟</summary><p>354 أو 355 يومًا. فسنة 1448 هـ مثلًا {xYears[8].days} يومًا، تبدأ في {xDs(xYears[8].a)} وتنتهي في {xDs(xYears[8].b)}.</p></details>
-      <details class="bt-faq"><summary>ما أطول مدى يمكن تحويله؟</summary><p>تعتمد الأداة جدول أم القرى المضمَّن في المتصفح، ويغطي تقريبًا السنوات من 1300 إلى 1600 هـ، وهذا يكفي لتواريخ الميلاد والوثائق والمواعيد القادمة.</p></details>
-      <details class="bt-faq"><summary>هل تعرض الأداة اسم اليوم؟</summary><p>نعم. تعرض مع التاريخ المقابل اسم اليوم من الأسبوع، وهو نفسه في التقويمين.</p></details>
+      <details class="bt-faq"><summary>ما أقصى مدى زمني تغطيه الأداة؟</summary><p>تعتمد الأداة جدول أم القرى المدمج في المتصفح، ويغطي تقريبًا السنوات من 1300 إلى 1600 هـ، وهذا يكفي لتواريخ الميلاد والوثائق والمواعيد القادمة.</p></details>
+      <details class="bt-faq"><summary>هل تعرض الأداة اسم اليوم؟</summary><p>نعم. تعرض مع التاريخ المقابل اسم يوم الأسبوع، وهو نفسه في التقويمين.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>
