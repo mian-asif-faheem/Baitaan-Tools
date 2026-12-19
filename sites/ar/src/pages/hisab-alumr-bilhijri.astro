@@ -67,7 +67,7 @@ const yBy = [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010].map((y) => { 
         <table class="w-full text-sm">
           <thead><tr class="text-muted"><th class="py-2 text-start font-medium">العمر بالميلادي</th><th class="py-2 text-start font-medium">العمر بالهجري</th></tr></thead>
           <tbody>
-            {xAges.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.g}</td><td class="py-2">{r.h.years} سنة و{r.h.months} أشهر</td></tr>))}
+            {xAges.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.g}</td><td class="py-2">{count(r.h.years, "years")}{r.h.months ? ` و${count(r.h.months, "months")}` : " تمامًا"}</td></tr>))}
           </tbody>
         </table>
       </div>
