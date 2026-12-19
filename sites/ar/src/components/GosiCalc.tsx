@@ -61,7 +61,7 @@ export default function GosiCalc({ lang = "ar" }: { lang?: Lang }) {
               ...(r.annuityRate > 0
                 ? [
                     { label: `${L.annuities} (${pct(r.annuityRate)})`, value: sar.format(r.employee.annuities) },
-                    { label: `${L.saned} (0.75%)`, value: sar.format(r.employee.saned) },
+                    { label: `${L.saned} 0.75%`, value: sar.format(r.employee.saned) },
                   ]
                 : []),
               { label: L.employeeTotal, value: sar.format(r.employee.total), strong: true },
