@@ -40,9 +40,9 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
   <ToolPage
     heading="تحويل التاريخ الهجري والميلادي"
     lead="اختر الاتجاه وأدخل التاريخ لتحصل على التاريخ المقابل واسم اليوم فورًا، حسب تقويم أم القرى."
-    updated="آخر تحديث: نوفمبر 2026"
+    updated="آخر تحديث: ديسمبر 2026"
     sourcesHeading="المصادر"
-    sources={[{ href: "https://www.ummulqura.org.sa/", label: "تقويم أم القرى" }]}
+    sources={[{ href: "https://www.ummulqura.org.sa/", label: "تقويم أم القرى — مدينة الملك عبدالعزيز للعلوم والتقنية" }]}
   >
     <HijriConverter client:load />
 
@@ -105,7 +105,7 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
 
         {yCal.map((c) => (
 
-          <details class="bt-faq">
+          <details class="bt-faq bt-cal">
 
             <summary>{yMAR[c.m]} 1448 · {yDs(c.start)} – {yDs(c.end)} ({c.len} يومًا)</summary>
 

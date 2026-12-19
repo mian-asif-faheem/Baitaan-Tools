@@ -37,9 +37,9 @@ const yGw = [85, 100, 150, 200, 300, 500].map((g) => ({ g, v: g * yGp, z: g >= 8
   <ToolPage
     heading="Zakat calculator"
     lead="If your wealth reaches the nisab and a full Hijri year passes over it, its zakat is 2.5% of its value. The nisab is the value of 85 grams of gold or 595 grams of silver."
-    updated="Updated: November 2026"
+    updated="Updated: December 2026"
     sourcesHeading="Sources"
-    sources={[{ href: "https://www.alifta.gov.sa/", label: "General Presidency of Scholarly Research and Ifta (Saudi Arabia): zakat rulings and the nisab" }]}
+    sources={[{ href: "https://zatca.gov.sa/", label: "Zakat, Tax and Customs Authority (ZATCA)" }, { href: "https://www.alifta.gov.sa/", label: "General Presidency of Scholarly Research and Ifta (Saudi Arabia): zakat rulings and the nisab" }]}
   >
     <ZakatCalc client:load lang="en" />
 

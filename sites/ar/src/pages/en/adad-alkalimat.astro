@@ -13,7 +13,8 @@ import WordCounter from "../../components/WordCounter.tsx";
   <ToolPage
     heading="Word and character counter"
     lead="Paste your text to see the number of words and characters, with and without spaces, and the number of diacritics. You can also strip all the diacritics in one click."
-    updated="Updated: November 2026"
+    updated="Updated: December 2026"
+    reviewed
   >
     <WordCounter client:load lang="en" />
 
@@ -58,6 +59,11 @@ import WordCounter from "../../components/WordCounter.tsx";
         </table>
       </div>
       <p>Why only 70 characters in an Arabic SMS? Arabic letters are sent in an encoding that takes twice the space, so longer text is split into several messages. Diacritics count as characters on messages and platforms too.</p>
+
+      <!-- extra-content-r4 -->
+
+      <p class="text-sm text-muted">Counting happens inside your browser; the text you paste is never uploaded to any server.</p>
+
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Why is the count different from Word?</summary><p>Word counts by spaces and may count “و”, numbers or symbols standing alone as separate words. This tool also counts by spaces, but doesn't count punctuation on its own as a word, so the totals can differ slightly.</p></details>

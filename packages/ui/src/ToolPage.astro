@@ -18,8 +18,10 @@ interface Props {
   updated: string; // shown to users: "Actualizado: noviembre 2026"
   sources?: { href: string; label: string }[];
   sourcesHeading?: string;
+  /** Show the reviewer line even without official sources (tools with nothing to cite). */
+  reviewed?: boolean;
 }
-const { heading, lead, updated, sources = [], sourcesHeading = "Fuentes" } = Astro.props;
+const { heading, lead, updated, sources = [], sourcesHeading = "Fuentes", reviewed: reviewedProp = false } = Astro.props;
 const guideHtml = Astro.slots.has("guide") ? await Astro.slots.render("guide") : "";
 const { chrome, nav, homeHref, contact } = shell(Astro.locals);
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -47,7 +49,7 @@ const faq = [...guideHtml.matchAll(/<details class="bt-faq"[^>]*>\s*<summary[^>]
 const CURRENCY: Record<string, string> = { es: "MXN", pt: "BRL", ar: "SAR", root: "USD" };
 const finance = /calculadora|nihayat|hasibat|zakat|addariba/.test(here);
 // Pages with official sources (the calculators) name who reviews them.
-const reviewed = sources.length > 0 && !!chrome.reviewerName && !!chrome.reviewerHref;
+const reviewed = (sources.length > 0 || reviewedProp) && !!chrome.reviewerName && !!chrome.reviewerHref;
 const ld = {
   "@context": "https://schema.org",
   "@graph": [
@@ -156,6 +158,14 @@ const others = nav.filter((n) => n.href !== here);
               {chrome.reviewedBy} <a href={chrome.reviewerHref}>{chrome.reviewerName}</a>{chrome.reviewerRole}.
             </p>
           )}
+        </section>
+      )}
+
+      {sources.length === 0 && reviewed && (
+        <section class="bt-sources mt-4 max-w-[60ch]">
+          <p class="bt-method m-0 text-sm text-muted">
+            {updated} · {chrome.reviewedBy} <a href={chrome.reviewerHref}>{chrome.reviewerName}</a>{chrome.reviewerRole}.
+          </p>
         </section>
       )}
     </div>

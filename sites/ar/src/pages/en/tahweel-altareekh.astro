@@ -40,9 +40,9 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
   <ToolPage
     heading="Hijri and Gregorian date converter"
     lead="Pick a direction and enter a date to get the matching date and the day of the week instantly, using the Umm al-Qura calendar."
-    updated="Updated: November 2026"
+    updated="Updated: December 2026"
     sourcesHeading="Sources"
-    sources={[{ href: "https://www.ummulqura.org.sa/", label: "Umm al-Qura calendar" }]}
+    sources={[{ href: "https://www.ummulqura.org.sa/", label: "Umm al-Qura calendar — King Abdulaziz City for Science and Technology (KACST)" }]}
   >
     <HijriConverter client:load lang="en" />
 
@@ -105,7 +105,7 @@ const yCal = Array.from({ length: 12 }, (_, m) => {
 
         {yCal.map((c) => (
 
-          <details class="bt-faq">
+          <details class="bt-faq bt-cal">
 
             <summary>{yMEN[c.m]} 1448 · {yDs(c.start)} – {yDs(c.end)} ({c.len} days)</summary>
 

@@ -30,7 +30,7 @@ const nxt = [1449, 1450, 1451].map((y) => ({ y, ram: G({ year: y, month: 9, day:
   description="مواعيد المناسبات الإسلامية لعام 1448 هـ بالتاريخ الميلادي حسب تقويم أم القرى: رمضان وعيد الفطر ويوم عرفة وعيد الأضحى ورأس السنة الهجرية."
   heading="المناسبات الإسلامية 1448 هـ ومواعيدها"
   lead="بدأت سنة 1448 هـ في 16 يونيو 2026 وتنتهي في 5 يونيو 2027. هذه أهم مواعيدها بالتاريخ الميلادي حسب تقويم أم القرى."
-  updated="آخر تحديث: ديسمبر 2026"
+  updated="آخر تحديث: ديسمبر 2026" disclaimer="المواعيد حسب تقويم أم القرى، والإعلان الرسمي برؤية الهلال هو المعتمد، وقد يختلف بيوم."
   tools={[{ href: "/tahweel-altareekh/", label: "تحويل التاريخ" }, { href: "/kam-baqi-ala-ramadan/", label: "كم باقي على رمضان" }, { href: "/kam-baqi-ala-eid-aladha/", label: "كم باقي على عيد الأضحى" }]}
   sources={[{ href: "https://www.ummulqura.org.sa/", label: "تقويم أم القرى" }]}
 >
@@ -46,6 +46,7 @@ const nxt = [1449, 1450, 1451].map((y) => ({ y, ram: G({ year: y, month: 9, day:
 <h2>المناسبات الرئيسة في السنوات القادمة</h2>
 <table><thead><tr><th>السنة</th><th>أول رمضان</th><th>عيد الفطر</th><th>عيد الأضحى</th></tr></thead>
 <tbody>{nxt.map((r) => (<tr><td>{r.y} هـ</td><td>{D(r.ram)}</td><td>{D(r.fitr)}</td><td>{D(r.adha)}</td></tr>))}</tbody></table>
+<p class="bt-panel"><strong>حوّل أي تاريخ:</strong> استخدم <a class="text-link underline" href="/tahweel-altareekh/">أداة تحويل التاريخ بين الهجري والميلادي</a> حسب تقويم أم القرى، أو اعرف <a class="text-link underline" href="/kam-baqi-ala-ramadan/">كم باقي على رمضان</a>.</p>
 <h2>أسئلة شائعة</h2><details class="bt-faq"><summary>متى تنتهي سنة 1448 هـ؟</summary><p>في 29 ذي الحجة 1448، الموافق 5 يونيو 2027 حسب تقويم أم القرى، لتبدأ 1449 هـ في اليوم التالي.</p></details>
 <details class="bt-faq"><summary>هل التقويم الهجري هو نفسه في كل الدول؟</summary><p>الأشهر والأيام واحدة، لكن بداية الشهر قد تختلف يومًا بين دولة تعتمد تقويم أم القرى أو الحساب الفلكي ودولة تعتمد الرؤية المحلية.</p></details>
 <details class="bt-faq"><summary>كيف أعرف اليوم الهجري لأي تاريخ؟</summary><p>استخدم أداة تحويل التاريخ، فهي تعرض اليوم المقابل واسم اليوم من الأسبوع حسب تقويم أم القرى.</p></details>

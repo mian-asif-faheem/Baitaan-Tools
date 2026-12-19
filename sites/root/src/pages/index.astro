@@ -143,8 +143,12 @@ const allTools = [
   ] },
 ];
 const toolCount = allTools.reduce((n, g) => n + g.tools.length, 0);
+const nTools = (s: (typeof allTools)[number]["site"]) => allTools.find((g) => g.site === s)!.tools.length;
 
 const news = [
+  { date: "Dec 2026", title: "Arabic articles section", text: "Eight practical guides on end-of-service, zakat, Ramadan and the Hijri calendar, each with worked examples and official sources.", href: "https://ar.baitaandessigns.com/maqalat/", link: "Read the articles" },
+  { date: "Dec 2026", title: "Six new tools", text: "Mexico ISR and working days, Brazil FGTS and working days, Saudi GOSI and UAE leave salary.", href: "#all-tools", link: "See all tools" },
+  { date: "Dec 2026", title: "Guides for 2027", text: "Ramadan working hours, the Eid holidays and every public holiday in 2027 in Mexico, Brazil, Saudi Arabia and the UAE.", href: "/guides/", link: "All guides" },
   { date: "Nov 2026", title: "A named reviewer on every calculator", text: "Each calculator says who checks it, and the About pages explain how." },
   { date: "Nov 2026", title: "Wording checked page by page", text: "The Spanish, Portuguese and Arabic sites were reviewed line by line; a few labels and examples were made clearer." },
   { date: "Nov 2026", title: "Longer guides where people search most", text: "Ramadan and Eid countdowns, the Hijri converter, VAT, zakat and the PDF tools now explain how they work, with FAQs." },
@@ -201,11 +205,11 @@ const short = { es: "México", pt: "Brasil", ar: "الخليج" } as Record<stri
 const law = { es: "Ley Federal del Trabajo", pt: "CLT", ar: "نظام العمل" } as Record<string, string>;
 
 const countries = [
-  { photo: "mexico", alt: "Paseo de la Reforma in Mexico City, Mexico", site: SITES.es, name: "Mexico", count: "6 tools in Spanish",
+  { photo: "mexico", alt: "Paseo de la Reforma in Mexico City, Mexico", site: SITES.es, name: "Mexico", count: `${nTools(SITES.es)} tools in Spanish`,
     text: "Ley Federal del Trabajo, ISR and IMSS. The 2026 minimum wage of $315.04 a day and the UMA of $117.31." },
-  { photo: "brazil", alt: "Avenida Paulista in São Paulo, Brazil", site: SITES.pt, name: "Brazil", count: "9 tools in Portuguese",
+  { photo: "brazil", alt: "Avenida Paulista in São Paulo, Brazil", site: SITES.pt, name: "Brazil", count: `${nTools(SITES.pt)} tools in Portuguese`,
     text: "CLT, INSS and income tax. Since January 2026, pay up to R$ 5.000 a month has no income tax withheld." },
-  { photo: "gulf", alt: "Riyadh skyline at sunset, Saudi Arabia", site: SITES.ar, name: "The Gulf", count: "14 tools in Arabic",
+  { photo: "gulf", alt: "Riyadh skyline at sunset, Saudi Arabia", site: SITES.ar, name: "The Gulf", count: `${nTools(SITES.ar)} tools in Arabic`,
     text: "Saudi and UAE labour laws, VAT and zakat, and the Umm al-Qura Hijri calendar." },
 ];
 
@@ -394,7 +398,7 @@ const faqs = [
     <Section id="updates" heading="Updated for 2026" lead="What changed this year, already in the calculators." class="bt-updates">
       <ol class="bt-updates__list">
         {updates.map((u) => (
-          <li><span class="bt-updates__date">{u.date}</span><span><strong>{u.title}</strong><span>{u.text}</span></span></li>
+          <li><span class="bt-updates__date">{u.date}</span><span><strong>{u.title}</strong><span>{u.text}{"href" in u && u.href && <> <a class="text-link underline" href={u.href}>{u.link}</a></>}</span></span></li>
         ))}
       </ol>
     </Section>
