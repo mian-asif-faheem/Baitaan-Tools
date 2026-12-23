@@ -38,6 +38,7 @@ export function aguinaldo({ dailySalary, daysWorked, aguinaldoDays = 15 }: Aguin
 export const monthlyToDaily = (monthly: number) => round2(monthly / 30);
 
 export { MX_2026 } from "./rates-2026";
+export { MX_2027, mxRatesOn } from "./rates-2027";
 export { vacationDays, vacaciones, vacationTable } from "./vacaciones";
 export { isrMensual, factorIntegracion, sueldoNeto } from "./sueldo-neto";
 export { finiquito, type Motivo, type FiniquitoResult } from "./finiquito";

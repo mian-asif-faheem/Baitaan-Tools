@@ -43,7 +43,9 @@
     "salaryType": "¿Cómo conoces tu salario?",
     "salaryMxn": "Salario bruto (MXN)",
     "frontera": "Trabajo en la Zona Libre de la Frontera Norte",
-    "dailyUsed": "Salario diario usado"
+    "dailyUsed": "Salario diario usado",
+    "year": "Año del sueldo",
+    "note2027": "Para 2027 ya usa el nuevo salario mínimo. La tarifa de ISR, la UMA y el subsidio son los últimos publicados; actualizaremos la página cuando salgan los de 2027."
   },
   "aguinaldo": {
     "salaryType": "¿Cómo conoces tu salario?",

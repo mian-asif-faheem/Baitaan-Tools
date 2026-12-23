@@ -53,8 +53,8 @@ export function sueldoNeto(
   const days = rates.daysPerMonth;
   const dailySalary = monthlyGross / days;
   const minWage = frontera ? rates.minimumWage.frontera : rates.minimumWage.general;
-  // Small tolerance so a salary entered as exactly the minimum (e.g. 315.04 × 30) still counts.
-  const minimumWageExempt = monthlyGross / 30 <= minWage + 0.005 || dailySalary <= minWage + 0.005;
+  // CONASAMI's monthly equivalent (daily × 365 ÷ 12) is the highest way a minimum-wage month is written; ×30 and ×30.4 are below it.
+  const minimumWageExempt = monthlyGross <= (minWage * 365) / 12 + 0.01;
 
   const sbcDaily = Math.min(dailySalary * factor, rates.uma.daily * rates.imssWorker.sbcCapUma);
 

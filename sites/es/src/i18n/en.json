@@ -43,7 +43,9 @@
     "salaryType": "How do you know your salary?",
     "salaryMxn": "Gross salary (MXN)",
     "frontera": "I work in the Northern Border Free Zone",
-    "dailyUsed": "Daily salary used"
+    "dailyUsed": "Daily salary used",
+    "year": "Year of the pay",
+    "note2027": "For 2027 this already uses the new minimum wage. The ISR table, UMA and subsidy are the latest published; we will update the page when the 2027 ones come out."
   },
   "aguinaldo": {
     "salaryType": "How do you know your salary?",

@@ -5,7 +5,7 @@ import AdSlot from "@bt/ui/AdSlot.astro";
 import VacacionesCalc from "../components/VacacionesCalc.tsx";
 const xM = (n: number) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(n);
 import { vacaciones as xVac } from "@bt/tools/mx";
-const xVc = [9451.2, 12000, 15000, 20000, 30000].map((m) => ({ m, y1: xVac({ dailySalary: m / 30, completedYears: 0 }), y6: xVac({ dailySalary: m / 30, completedYears: 5 }) }));
+const xVc = [9451.2, 10443.6, 12000, 15000, 20000, 30000].map((m) => ({ m, y1: xVac({ dailySalary: m / 30, completedYears: 0 }), y6: xVac({ dailySalary: m / 30, completedYears: 5 }) }));
 ---
 <Layout
   bleed
@@ -56,7 +56,7 @@ const xVc = [9451.2, 12000, 15000, 20000, 30000].map((m) => ({ m, y1: xVac({ dai
 
           <tbody>
 
-            {xVc.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xM(r.m)}{r.m === 9451.2 ? " (mínimo)" : ""}</td><td class="py-2 text-end tabular-nums">{xM(r.y1.primaVacacional)}</td><td class="py-2 text-end tabular-nums">{xM(r.y1.total)}</td><td class="py-2 text-end tabular-nums">{xM(r.y6.primaVacacional)}</td><td class="py-2 text-end tabular-nums">{xM(r.y6.total)}</td></tr>))}
+            {xVc.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xM(r.m)}{r.m === 9451.2 ? " (mínimo 2026)" : r.m === 10443.6 ? " (mínimo 2027)" : ""}</td><td class="py-2 text-end tabular-nums">{xM(r.y1.primaVacacional)}</td><td class="py-2 text-end tabular-nums">{xM(r.y1.total)}</td><td class="py-2 text-end tabular-nums">{xM(r.y6.primaVacacional)}</td><td class="py-2 text-end tabular-nums">{xM(r.y6.total)}</td></tr>))}
 
           </tbody>
 

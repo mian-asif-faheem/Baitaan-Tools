@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jornada, jornadaLimits, ptu } from "../src/mx";
+import { MX_2026, MX_2027, calculoIsr, finiquito, jornada, jornadaLimits, mxRatesOn, ptu, sueldoNeto } from "../src/mx";
 import { bancoDeHoras, cltYear, faltas, hText, hm, pjEquivalent, pjYear, simplesEffectiveRate, workedMinutes } from "../src/br";
 import { gulfHolidays, gulfHolidaysBetween, GULF_WEEKEND } from "../src/holidays/gulf";
 import { workingDays } from "../src/holidays";
@@ -130,5 +130,34 @@ describe("Gulf working days", () => {
   it("a plain week has five working days in both countries", () => {
     for (const c of ["sa", "ae"] as const)
       expect(workingDays("2027-01-10", "2027-01-16", { weekend: GULF_WEEKEND[c].two, holidays: gulfHolidaysBetween(c, "2027-01-10", "2027-01-16") }).workingDays).toBe(5);
+  });
+});
+
+describe("MX minimum wage 2027", () => {
+  it("changes on 1 January 2027 and nothing else does yet", () => {
+    expect(mxRatesOn("2026-12-31").minimumWage).toEqual({ general: 315.04, frontera: 440.87 });
+    expect(mxRatesOn("2027-01-01").minimumWage).toEqual({ general: 348.12, frontera: 462.91 });
+    expect(MX_2027.isrMonthly).toEqual(MX_2026.isrMonthly);
+    expect(MX_2027.uma).toEqual(MX_2026.uma);
+  });
+  it("finiquito caps the seniority premium by the last day's wage", () => {
+    const f = (startDate: string, endDate: string, frontera = false) =>
+      finiquito({ dailySalary: 2000, startDate, endDate, motivo: "despidoJustificado", frontera }).liquidacion[0];
+    const a = f("2026-01-01", "2026-12-31"), b = f("2026-01-02", "2027-01-01"), c = f("2026-01-02", "2027-01-01", true);
+    expect(a.amount).toBeCloseTo(12 * 630.08, 2);
+    expect(b.amount).toBeCloseTo(12 * 696.24, 2);
+    expect(c.amount).toBeCloseTo(12 * 925.82, 2);
+  });
+  it("every way of writing a minimum-wage month is exempt, and a peso more isn't", () => {
+    for (const [r, w] of [[MX_2026, 315.04], [MX_2027, 348.12]] as const) {
+      for (const m of [w * 30, w * 30.4, Math.round(((w * 365) / 12) * 100) / 100]) {
+        expect(sueldoNeto({ monthlyGross: m }, r).net).toBeCloseTo(m, 2);
+        expect(calculoIsr({ income: m }, r).isr).toBe(0);
+      }
+      expect(sueldoNeto({ monthlyGross: (w * 365) / 12 + 1 }, r).minimumWageExempt).toBe(false);
+    }
+    expect(calculoIsr({ income: 10_588.65 }, MX_2027).isr).toBe(0);
+    expect(calculoIsr({ income: 5294.32, period: "quincenal" }, MX_2027).isr).toBe(0);
+    expect(calculoIsr({ income: 10_588.65 }, MX_2026).isr).toBeGreaterThan(0);
   });
 });

@@ -56,8 +56,9 @@ export function calculoIsr({ income, period = "mensual", frontera = false }: Isr
   let row = table[0];
   for (const r of table) if (income >= r.lower) row = r;
   const minWage = frontera ? rates.minimumWage.frontera : rates.minimumWage.general;
-  // Small tolerance so exactly the minimum wage still counts as exempt.
-  const minimumWageExempt = income / days <= minWage + 0.005;
+  // A month is paid as daily × 30, × 30.4 or × 365 ÷ 12 (CONASAMI's monthly figure), and a fortnight as half of that.
+  const wageDays = period === "mensual" ? 365 / 12 : period === "quincenal" ? 365 / 24 : days;
+  const minimumWageExempt = income <= minWage * wageDays + 0.01;
   const excess = round2(Math.max(0, income - row.lower));
   const marginalTax = round2(excess * row.rate);
   const isrBeforeSubsidio = minimumWageExempt ? 0 : round2(row.fixed + marginalTax);

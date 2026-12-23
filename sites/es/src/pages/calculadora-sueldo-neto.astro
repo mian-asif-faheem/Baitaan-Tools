@@ -3,7 +3,7 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import SueldoNetoCalc from "../components/SueldoNetoCalc.tsx";
-import { MX_2026, sueldoNeto } from "@bt/tools/mx";
+import { MX_2026, MX_2027, sueldoNeto } from "@bt/tools/mx";
 
 const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
 const pct = (r: number) => `${(r * 100).toLocaleString("es-MX", { maximumFractionDigits: 3 })} %`;
@@ -18,6 +18,10 @@ const periods = [10000, 12000, 15000, 20000, 25000, 30000].map((g) => {
   const n = sueldoNeto({ monthlyGross: g }).net;
   return { g, n, q: Math.round((n / 2) * 100) / 100, w: Math.round(((n * 7) / 30.4) * 100) / 100 };
 });
+const minWages = [
+  { es: "General", en: "General", a: MX_2026.minimumWage.general, b: MX_2027.minimumWage.general },
+  { es: "Zona Libre de la Frontera Norte", en: "Northern Border Free Zone", a: MX_2026.minimumWage.frontera, b: MX_2027.minimumWage.frontera },
+];
 ---
 <Layout
   bleed
@@ -27,10 +31,11 @@ const periods = [10000, 12000, 15000, 20000, 25000, 30000].map((g) => {
   <ToolPage
     heading="Calculadora de sueldo neto 2026"
     lead="Tu sueldo neto es tu sueldo bruto menos el ISR y las cuotas del IMSS. Si ganas hasta $11,492.66 al mes, el subsidio para el empleo reduce tu ISR hasta en $535.65."
-    updated="Actualizado: noviembre de 2026 · Tarifa ISR 2026, UMA $117.31"
+    updated="Actualizado: diciembre de 2026 · Tarifa ISR 2026, UMA $117.31"
     sources={[
       { href: "https://www.sat.gob.mx/", label: "SAT: Anexo 8 de la Resolución Miscelánea Fiscal 2026" },
       { href: "https://www.inegi.org.mx/temas/uma/", label: "INEGI: valor de la UMA 2026" },
+      { href: "https://www.gob.mx/conasami", label: "CONASAMI: salarios mínimos de 2026 y 2027 (DOF del 21 de diciembre de 2026)" },
       { href: "https://www.imss.gob.mx/", label: "IMSS: cuotas obrero-patronales" },
     ]}
   >
@@ -150,8 +155,18 @@ const periods = [10000, 12000, 15000, 20000, 25000, 30000].map((g) => {
       </ul>
       <p>En total, la mayoría de las personas paga entre 2.4 % y 2.8 % de su sueldo al IMSS.</p>
 
+      <h2>Salario mínimo 2027</h2>
+      <p>El 1 de enero de 2027 el salario mínimo general sube 10.5% y el de la frontera norte, 5%. Si es tu único ingreso, recibes el sueldo completo: no te retienen ISR y tu patrón paga tus cuotas del IMSS.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Zona</th><th class="py-2 ps-3 text-end font-medium">Diario 2026</th><th class="py-2 ps-3 text-end font-medium">Diario 2027</th><th class="py-2 ps-3 text-end font-medium">Quincena 2027</th><th class="py-2 ps-3 text-end font-medium">Mensual 2027</th></tr></thead>
+          <tbody>{minWages.map((w) => (<tr class="border-t border-hair"><td class="py-2">{w.es}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format(w.a)}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format(w.b)}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format(w.b * 15)}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format((w.b * 365) / 12)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>El mensual es el diario por 365 entre 12, como lo publica la CONASAMI. Si te pagan por 30 días, son {mxn.format(MX_2027.minimumWage.general * 30)}.</p>
+
       <h2>Preguntas frecuentes</h2>
-      <details class="bt-faq"><summary>¿Si gano el salario mínimo me quitan ISR?</summary><p>No. Quien gana solo el salario mínimo ($315.04 diarios en 2026) no paga ISR, y su patrón cubre sus cuotas del IMSS.</p></details>
+      <details class="bt-faq"><summary>¿Si gano el salario mínimo me quitan ISR?</summary><p>No. Quien gana solo el salario mínimo ($315.04 diarios en 2026 y $348.12 en 2027) no paga ISR, y su patrón cubre sus cuotas del IMSS.</p></details>
       <details class="bt-faq"><summary>¿Cómo calculo mi sueldo neto quincenal?</summary><p>Divide el resultado mensual entre dos. Tu recibo puede variar unos pesos porque las empresas calculan la quincena con 15 o 15.2 días.</p></details>
       <details class="bt-faq"><summary>¿Cuál es la diferencia entre sueldo bruto y sueldo neto?</summary><p>El sueldo bruto es lo que dice tu contrato. El sueldo neto es lo que te depositan después de restar el ISR, el IMSS y cualquier otro descuento.</p></details>
       <details class="bt-faq"><summary>¿Por qué mi recibo no coincide exactamente?</summary><p>Lo más común: tu empresa usa otro factor de integración porque da más prestaciones, calcula con 15 días por quincena en lugar de 15.2, o agrega horas extra, bonos o faltas. La diferencia suele ser de pocos pesos; si es grande, pide a Recursos Humanos el desglose.</p></details>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
-import { calculoIsr, type IsrPeriod } from "@bt/tools/mx";
+import { MX_2026, MX_2027, calculoIsr, type IsrPeriod } from "@bt/tools/mx";
+import YearToggle, { type PayYear } from "./YearToggle";
 import { getT, locale, type Lang } from "../i18n";
 import { Check, NumberField, Note, Result, Rows, Toggle, money } from "./form";
 
@@ -12,16 +13,18 @@ export default function IsrCalc({ lang = "es" }: { lang?: Lang }) {
   const [income, setIncome] = useState("15000");
   const [period, setPeriod] = useState<IsrPeriod>("mensual");
   const [frontera, setFrontera] = useState(false);
+  const [year, setYear] = useState<PayYear>("2026");
 
   const r = useMemo(() => {
     const v = Number(income);
     if (!(v > 0)) return null;
-    return calculoIsr({ income: v, period, frontera });
-  }, [income, period, frontera]);
+    return calculoIsr({ income: v, period, frontera }, year === "2027" ? MX_2027 : MX_2026);
+  }, [income, period, frontera, year]);
 
   return (
     <div class="bt-tool">
       <form class="bt-panel grid gap-6 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+        <YearToggle lang={lang} value={year} onChange={setYear} />
         <Toggle
           class="sm:col-span-2"
           legend={L.period}
@@ -56,7 +59,7 @@ export default function IsrCalc({ lang = "es" }: { lang?: Lang }) {
       ) : (
         <Result label={L.result} amount="—" />
       )}
-      <Note>{L.disclaimer}</Note>
+      <Note>{L.disclaimer}{year === "2027" && ` ${C.note2027}`}</Note>
     </div>
   );
 }

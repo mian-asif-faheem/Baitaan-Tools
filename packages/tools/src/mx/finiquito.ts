@@ -11,12 +11,13 @@
  * worker rescinds (art. 52), and prima de antigüedad.
  *
  * Prima de antigüedad (art. 162): 12 days per year of service, salary capped at twice the
- * minimum wage (arts. 485, 486). Owed on any dismissal (justified or not) and on voluntary
+ * minimum wage in force when the job ends (arts. 485, 486). Owed on any dismissal (justified or not) and on voluntary
  * resignation only with 15 or more years of service.
  *
  * ISR is not withheld here; results are gross. Exemptions (LISR art. 93) are applied by payroll.
  */
-import { MX_2026, type MxRates } from "./rates-2026";
+import type { MxRates } from "./rates-2026";
+import { mxRatesOn } from "./rates-2027";
 import { vacationDays } from "./vacaciones";
 import { factorIntegracion } from "./sueldo-neto";
 
@@ -78,7 +79,7 @@ function lastAnniversary(start: number, end: number) {
   return { at: Math.max(ann(y), start), completedYears: y - s.getUTCFullYear() };
 }
 
-export function finiquito(input: FiniquitoInput, rates: MxRates = MX_2026): FiniquitoResult {
+export function finiquito(input: FiniquitoInput, rates: MxRates = mxRatesOn(input.endDate)): FiniquitoResult {
   const {
     dailySalary,
     motivo,

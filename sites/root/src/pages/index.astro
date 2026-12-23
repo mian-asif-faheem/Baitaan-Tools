@@ -152,6 +152,7 @@ const toolCount = allTools.reduce((n, g) => n + g.tools.length, 0);
 const nTools = (s: (typeof allTools)[number]["site"]) => allTools.find((g) => g.site === s)!.tools.length;
 
 const news = [
+  { date: "Dec 2026", title: "Mexico: 2027 minimum wage", text: "Finiquito uses the wage in force on your last day, and net pay and ISR let you pick 2026 or 2027.", href: "https://es.baitaandessigns.com/en/calculadora-sueldo-neto/", link: "Net pay calculator" },
   { date: "Dec 2026", title: "Six more tools for 2027", text: "Mexico’s 46-hour week and PTU, Brazil’s CLT vs PJ, absences and hour bank, and working days in Saudi Arabia and the UAE.", href: "#all-tools", link: "See all tools" },
   { date: "Dec 2026", title: "Arabic articles section", text: "Eight practical guides on end-of-service, zakat, Ramadan and the Hijri calendar, each with worked examples and official sources.", href: "https://ar.baitaandessigns.com/maqalat/", link: "Read the articles" },
   { date: "Dec 2026", title: "Six new tools", text: "Mexico ISR and working days, Brazil FGTS and working days, Saudi GOSI and UAE leave salary.", href: "#all-tools", link: "See all tools" },
@@ -213,7 +214,7 @@ const law = { es: "Ley Federal del Trabajo", pt: "CLT", ar: "نظام العمل
 
 const countries = [
   { photo: "mexico", alt: "Paseo de la Reforma in Mexico City, Mexico", site: SITES.es, name: "Mexico", count: `${nTools(SITES.es)} tools in Spanish`,
-    text: "Ley Federal del Trabajo, ISR and IMSS. The 2026 minimum wage of $315.04 a day and the UMA of $117.31." },
+    text: "Ley Federal del Trabajo, ISR and IMSS. The minimum wage of $315.04 a day in 2026 and $348.12 from January 2027." },
   { photo: "brazil", alt: "Avenida Paulista in São Paulo, Brazil", site: SITES.pt, name: "Brazil", count: `${nTools(SITES.pt)} tools in Portuguese`,
     text: "CLT, INSS and income tax. Since January 2026, pay up to R$ 5.000 a month has no income tax withheld." },
   { photo: "gulf", alt: "Riyadh skyline at sunset, Saudi Arabia", site: SITES.ar, name: "The Gulf", count: `${nTools(SITES.ar)} tools in Arabic`,
