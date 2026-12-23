@@ -1,5 +1,6 @@
+import type { ComponentChildren } from "preact";
 import { useMemo, useState } from "preact/hooks";
-import { addWorkingDays, holidaysBetween, workingDays } from "@bt/tools/holidays";
+import { addWorkingDays, holidaysBetween, workingDays, type Holiday } from "@bt/tools/holidays";
 import { Check, NumberField, Note, Result, Rows, Toggle, fieldClass } from "../form";
 
 export interface WorkingDaysLabels {
@@ -26,9 +27,19 @@ const today = () => new Date().toISOString().slice(0, 10);
 const plusDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /** Working days between two dates, or a date N working days away, with national holidays. */
-export default function WorkingDaysCalc(props: { country: "mx" | "br"; lang: "es" | "pt" | "en"; L: WorkingDaysLabels }) {
+export default function WorkingDaysCalc(props: {
+  country: "mx" | "br" | "sa" | "ae";
+  lang: "es" | "pt" | "ar" | "en";
+  L: WorkingDaysLabels;
+  /** Holidays for countries outside @bt/tools/holidays (the Gulf ones need the Hijri calendar). */
+  holidaysFor?: (start: string, end: string) => Holiday[];
+  /** Weekly rest days: the usual two, and the single one when Saturday is worked. */
+  weekend?: { two: number[]; one: number[] };
+  /** Extra field at the top of the form. */
+  top?: ComponentChildren;
+}) {
   const { L, country } = props;
-  const loc = props.lang === "en" ? "en-GB" : props.lang === "pt" ? "pt-BR" : "es-MX";
+  const loc = props.lang === "en" ? "en-GB" : props.lang === "pt" ? "pt-BR" : props.lang === "ar" ? "ar-u-nu-latn" : "es-MX";
   const long = new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const short = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const fmt = (iso: string, f = short) => f.format(new Date(`${iso}T00:00:00Z`)).replace(/^(\S+)، /, "$1 ");
@@ -39,30 +50,33 @@ export default function WorkingDaysCalc(props: { country: "mx" | "br"; lang: "es
   const [saturdays, setSaturdays] = useState(false);
   const [withStart, setWithStart] = useState(true);
   const [optional, setOptional] = useState(false);
-  const weekend = saturdays ? [0] : [0, 6];
+  const week = props.weekend ?? { two: [0, 6], one: [0] };
+  const weekend = saturdays ? week.one : week.two;
+  const list = (a: string, b: string) => props.holidaysFor?.(a, b) ?? holidaysBetween(country as "mx" | "br", a, b, optional);
 
   const r = useMemo(() => {
     try {
       if (mode === "count") {
-        const holidays = holidaysBetween(country, start, end, optional);
+        const holidays = list(start, end);
         return { kind: "count" as const, ...workingDays(start, end, { holidays, weekend, includeStart: withStart }) };
       }
       const days = Math.trunc(Number(n));
       if (!Number.isFinite(days) || Math.abs(days) > 3650) return null;
       const far = plusDays(start, Math.sign(days || 1) * (Math.abs(days) * 2 + 60));
-      const holidays = holidaysBetween(country, start, far, optional);
+      const holidays = list(start, far);
       const date = addWorkingDays(start, days, { holidays, weekend });
       return { kind: "add" as const, date, ...workingDays(start, date, { holidays, weekend, includeStart: false }) };
     } catch {
       return null;
     }
-  }, [mode, start, end, n, saturdays, withStart, optional]);
+  }, [mode, start, end, n, saturdays, withStart, optional, country]);
 
   const name = (h: { name: { local: string; en: string } }) => (props.lang === "en" ? h.name.en : h.name.local);
 
   return (
     <div class="bt-tool">
       <form class="bt-panel grid gap-6 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+        {props.top}
         <Toggle
           class="sm:col-span-2"
           legend={L.mode}

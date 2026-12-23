@@ -11,6 +11,7 @@
     "./hijri-dates": "./src/hijri/dates.ts",
     "./text": "./src/text/index.ts",
     "./holidays": "./src/holidays/index.ts",
+    "./gulf-holidays": "./src/holidays/gulf.ts",
     "./gulf-payroll": "./src/gulf/payroll.ts"
   },
   "scripts": {

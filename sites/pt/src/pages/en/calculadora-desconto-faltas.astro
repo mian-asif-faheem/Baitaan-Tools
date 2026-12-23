@@ -1,0 +1,99 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import FaltasCalc from "../../components/FaltasCalc.tsx";
+import { faltas } from "@bt/tools/br";
+
+const brl = new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" });
+const S = 3000;
+const f1 = faltas({ monthlySalary: S, absences: 1, weeks: 1 });
+const f2 = faltas({ monthlySalary: S, absences: 2, weeks: 1 });
+const f22 = faltas({ monthlySalary: S, absences: 2, weeks: 2 });
+const fh = faltas({ monthlySalary: S, absences: 1, weeks: 1, holidays: 1 });
+const late = faltas({ monthlySalary: S, absences: 0, weeks: 0, lateHours: 2 });
+const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthlySalary: s, absences: 1, weeks: 1 }), b: faltas({ monthlySalary: s, absences: 2, weeks: 1 }), c: faltas({ monthlySalary: s, absences: 3, weeks: 3 }) }));
+---
+<Layout
+  bleed
+  lang="en"
+  title="Absence deduction calculator, Brazil 2026 (day and DSR) | Baitaan"
+  description="Work out what an unjustified absence costs in Brazil: the day, the paid weekly rest (DSR), holidays and lateness, and the effect on your holidays and 13th salary."
+>
+  <ToolPage
+    heading="Brazil absence deduction calculator"
+    lead={`An unjustified absence costs the day (salary ÷ 30) and that week's paid rest day. On a salary of R$ 3,000, missing one day takes ${brl.format(f1.total)} off your gross pay.`}
+    updated="Updated: December 2026"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Law 605/1949 (paid weekly rest), articles 6 and 7" },
+      { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, articles 58, 130, 131 and 473" },
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l4090.htm", label: "Law 4.090/1962 (13th salary), article 1" },
+    ]}
+  >
+    <FaltasCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How an absence is deducted</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>The day:</strong> monthly salary ÷ 30. On R$ 3,000 that is {brl.format(f1.daily)}.</li>
+        <li><strong>The week's rest day (DSR):</strong> an unjustified absence also loses that week's paid rest: another {brl.format(f1.dsrCut)}.</li>
+        <li><strong>A holiday in the same week:</strong> pay for the holiday is lost too.</li>
+        <li><strong>Lateness:</strong> each hour is worth the salary ÷ 220 on a 44-hour week.</li>
+      </ol>
+      <p>You lose one rest day per week, not per absence. Two absences in the same week cost less than two in different weeks.</p>
+
+      <h2>Examples on a salary of R$ 3,000</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Case</th><th class="py-2 text-end font-medium">Days absent</th><th class="py-2 text-end font-medium">DSR and holiday</th><th class="py-2 text-end font-medium">Deduction</th><th class="py-2 text-end font-medium">Less net pay</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">1 absence</td><td class="py-2 text-end tabular-nums">{brl.format(f1.absenceCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f1.dsrCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f1.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(f1.netLoss)}</td></tr><tr class="border-t border-hair"><td class="py-2">2 absences in the same week</td><td class="py-2 text-end tabular-nums">{brl.format(f2.absenceCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f2.dsrCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f2.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(f2.netLoss)}</td></tr><tr class="border-t border-hair"><td class="py-2">2 absences in different weeks</td><td class="py-2 text-end tabular-nums">{brl.format(f22.absenceCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f22.dsrCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f22.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(f22.netLoss)}</td></tr><tr class="border-t border-hair"><td class="py-2">1 absence in a week with a holiday</td><td class="py-2 text-end tabular-nums">{brl.format(fh.absenceCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(fh.dsrCut + fh.holidayCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(fh.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(fh.netLoss)}</td></tr><tr class="border-t border-hair"><td class="py-2">2 hours late in the month</td><td class="py-2 text-end tabular-nums">—</td><td class="py-2 text-end tabular-nums">—</td><td class="py-2 text-end tabular-nums">{brl.format(late.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(late.netLoss)}</td></tr></tbody>
+        </table>
+      </div>
+      <p>Net pay falls a little less than gross pay, because INSS and income tax are worked out on the salary after the deduction.</p>
+
+      <h2>Deduction by salary</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salary</th><th class="py-2 text-end font-medium">1 absence</th><th class="py-2 text-end font-medium">2 in one week</th><th class="py-2 text-end font-medium">3 in 3 weeks</th></tr></thead>
+          <tbody>{table.map((r) => (<tr class="border-t border-hair"><td class="py-2">{brl.format(r.s)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.a.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.b.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.c.total)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>The first row is the 2026 minimum wage.</p>
+
+      <h2>The effect on your holidays</h2>
+      <p>Unjustified absences in the 12 months of the accrual period reduce your holiday days, under article 130 of the CLT:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Absences in the period</th><th class="py-2 text-end font-medium">Holiday days</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Up to 5</td><td class="py-2 text-end tabular-nums">30</td></tr><tr class="border-t border-hair"><td class="py-2">6 to 14</td><td class="py-2 text-end tabular-nums">24</td></tr><tr class="border-t border-hair"><td class="py-2">15 to 23</td><td class="py-2 text-end tabular-nums">18</td></tr><tr class="border-t border-hair"><td class="py-2">24 to 32</td><td class="py-2 text-end tabular-nums">12</td></tr><tr class="border-t border-hair"><td class="py-2">More than 32</td><td class="py-2 text-end tabular-nums">None</td></tr></tbody>
+        </table>
+      </div>
+      <p>The employer can't take absences off your holiday one by one; it can only apply this scale. For the amount, use the <a class="text-link underline" href="/en/calculadora-ferias/">holiday pay calculator</a>.</p>
+
+      <h2>The effect on the 13th salary</h2>
+      <p>A month only counts towards the 13th if you worked at least 15 days in it. With 16 or more unjustified absences in a 30-day month, you lose 1/12 of the <a class="text-link underline" href="/en/calculadora-13-salario/">13th salary</a>.</p>
+
+      <h2>Absences that can't be deducted</h2>
+      <p>Article 473 of the CLT and other laws protect your pay in cases like these. Always hand in the proof:</p>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>Illness, with a medical certificate.</li>
+        <li>Death of a spouse, parent, grandparent, child, grandchild, sibling or dependent: up to 2 days in a row.</li>
+        <li>Marriage: up to 3 days in a row.</li>
+        <li>Paternity leave: 5 days in 2026, extended in stages from January 2027 (Law 15.371/2026).</li>
+        <li>Giving blood: 1 day every 12 months.</li>
+        <li>University entrance exams, court summons and military service.</li>
+        <li>Cancer screening: up to 3 days every 12 months.</li>
+        <li>Taking a child of up to 6 to the doctor: 1 day a year.</li>
+      </ul>
+      <p>A collective agreement can extend these.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>Can the DSR be deducted from someone on a monthly salary?</summary><p>Many employers do it, based on article 6 of Law 605/1949. Some argue a monthly salary already includes the rest day. Check your collective agreement.</p></details>
+      <details class="bt-faq"><summary>Does missing half a day lose the DSR?</summary><p>The law asks for the whole week's hours to be worked, so unjustified lateness and leaving early can cost the rest day. Many employers deduct only the hours.</p></details>
+      <details class="bt-faq"><summary>How many minutes late are tolerated?</summary><p>Up to 5 minutes each time you clock in or out, and 10 minutes a day at most, are neither deducted nor paid as overtime (CLT article 58).</p></details>
+      <details class="bt-faq"><summary>Can I be dismissed for missing work often?</summary><p>Repeated absences can lead to a warning, suspension and dismissal for just cause. Thirty days in a row without turning up is usually treated as abandoning the job.</p></details>
+      <details class="bt-faq"><summary>Can an absence be made up instead of deducted?</summary><p>Yes, if there is an agreement to offset hours or an hour bank. See the <a class="text-link underline" href="/en/calculadora-banco-de-horas/">hour bank calculator</a>.</p></details>
+      <details class="bt-faq"><summary>What if I joined or left in the middle of the month?</summary><p>Then pay is proportional to the days of the contract. Use the <a class="text-link underline" href="/en/calculadora-salario-proporcional/">proportional salary calculator</a>.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

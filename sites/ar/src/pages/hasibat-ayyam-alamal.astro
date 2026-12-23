@@ -1,0 +1,107 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import GulfWorkingDaysCalc from "../components/GulfWorkingDaysCalc.tsx";
+import { addWorkingDays, workingDays } from "@bt/tools/holidays";
+import { GULF_WEEKEND, gulfHolidays, type GulfCountry } from "@bt/tools/gulf-holidays";
+
+const Y = 2027;
+const F = new Intl.DateTimeFormat("ar-u-nu-latn", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const d = (iso: string) => F.format(new Date(`${iso}T00:00:00Z`)).replace(/^(\S+)، /, "$1 ");
+const monthName = new Intl.DateTimeFormat("ar-u-nu-latn", { month: "long", timeZone: "UTC" });
+const pad = (n: number) => String(n).padStart(2, "0");
+const count = (c: GulfCountry, a: string, b: string) => workingDays(a, b, { holidays: gulfHolidays(c, Y), weekend: GULF_WEEKEND[c].two });
+const months = Array.from({ length: 12 }, (_, i) => {
+  const a = `${Y}-${pad(i + 1)}-01`, b = `${Y}-${pad(i + 1)}-${new Date(Date.UTC(Y, i + 1, 0)).getUTCDate()}`;
+  return { name: monthName.format(new Date(`${a}T00:00:00Z`)), sa: count("sa", a, b), ae: count("ae", a, b) };
+});
+const sa = count("sa", `${Y}-01-01`, `${Y}-12-31`), ae = count("ae", `${Y}-01-01`, `${Y}-12-31`);
+/** Consecutive days of the same occasion as one row. */
+const group = (c: GulfCountry) => {
+  const out: { name: { local: string; en: string }; from: string; to: string; n: number }[] = [];
+  for (const h of gulfHolidays(c, Y)) {
+    const last = out[out.length - 1];
+    if (last && last.name.en === h.name.en) { last.to = h.date; last.n++; } else out.push({ name: h.name, from: h.date, to: h.date, n: 1 });
+  }
+  return out;
+};
+const saH = group("sa"), aeH = group("ae");
+const exStart = `${Y}-05-06`;
+const exSa = addWorkingDays(exStart, 10, { holidays: gulfHolidays("sa", Y), weekend: GULF_WEEKEND.sa.two });
+const exAe = addWorkingDays(exStart, 10, { holidays: gulfHolidays("ae", Y), weekend: GULF_WEEKEND.ae.two });
+---
+<Layout
+  bleed
+  title="حاسبة أيام العمل في السعودية والإمارات 2027 | بيتان"
+  description="احسب عدد أيام العمل بين تاريخين في السعودية أو الإمارات، أو أضف أيام عمل إلى تاريخ، مع استبعاد الراحة الأسبوعية والعطل الرسمية. مع جدول أشهر عام 2027."
+>
+  <ToolPage
+    heading="حاسبة أيام العمل في السعودية والإمارات"
+    lead={`احسب أيام العمل بين تاريخين، أو اعرف موعد انتهاء مهلة محددة بأيام العمل، من دون أيام الراحة الأسبوعية والعطل الرسمية. يبلغ عدد أيام العمل في عام ${Y} نحو ${sa.workingDays} في السعودية و${ae.workingDays} في الإمارات لمن يعمل خمسة أيام في الأسبوع.`}
+    updated="آخر تحديث: ديسمبر 2026 · عطل عام 2027"
+    sources={[
+      { href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "وزارة الموارد البشرية والتنمية الاجتماعية في السعودية: الإجازات وفق نظام العمل" },
+      { href: "https://uaelegislation.gov.ae/en/legislations/2595/download", label: "الإمارات: قرار مجلس الوزراء رقم 27 لسنة 2024 بشأن العطل الرسمية" },
+      { href: "https://www.ummulqura.org.sa/", label: "تقويم أم القرى" },
+    ]}
+  >
+    <GulfWorkingDaysCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>طريقة احتساب أيام العمل</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li>تُحسب جميع الأيام بين التاريخين.</li>
+        <li>تُستبعد أيام الراحة الأسبوعية: الجمعة والسبت في السعودية، والسبت والأحد في الإمارات.</li>
+        <li>تُستبعد العطل الرسمية للقطاع الخاص إذا وافقت يوم عمل.</li>
+      </ol>
+      <p>إذا كنت تعمل ستة أيام في الأسبوع فحدّد خيار «السبت يوم عمل»، فلا يُستبعد عندئذ سوى الجمعة في السعودية أو الأحد في الإمارات.</p>
+      <p>وعند إضافة أيام عمل إلى تاريخ لا يُحتسب يوم البداية، بل يبدأ العدّ من يوم العمل التالي له.</p>
+
+      <h2>مثال: مهلة مدتها 10 أيام عمل</h2>
+      <p>مهلة مدتها 10 أيام عمل تبدأ يوم {d(exStart)} {Y} تنتهي في السعودية يوم <strong>{d(exSa)}</strong>، وفي الإمارات يوم <strong>{d(exAe)}</strong>. ويعود الفرق إلى اختلاف أيام الراحة الأسبوعية وعدد أيام إجازة عيد الأضحى التي توافق أيام عمل.</p>
+
+      <h2>أيام العمل في كل شهر من عام 2027</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الشهر</th><th class="py-2 text-end font-medium">أيام العمل في السعودية</th><th class="py-2 text-end font-medium">العطل في أيام العمل</th><th class="py-2 text-end font-medium">أيام العمل في الإمارات</th><th class="py-2 text-end font-medium">العطل في أيام العمل</th></tr></thead>
+          <tbody>{months.map((m) => (<tr class="border-t border-hair"><td class="py-2">{m.name}</td><td class="py-2 text-end tabular-nums">{m.sa.workingDays}</td><td class="py-2 text-end tabular-nums">{m.sa.holidays.length}</td><td class="py-2 text-end tabular-nums">{m.ae.workingDays}</td><td class="py-2 text-end tabular-nums">{m.ae.holidays.length}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>المجموع السنوي: {sa.workingDays} في السعودية و{ae.workingDays} في الإمارات، على أساس خمسة أيام عمل في الأسبوع.</p>
+
+      <h2>العطل الرسمية للقطاع الخاص في السعودية 2027</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">المناسبة</th><th class="py-2 text-end font-medium">البداية</th><th class="py-2 text-end font-medium">النهاية</th><th class="py-2 text-end font-medium">عدد الأيام</th></tr></thead>
+          <tbody>{saH.map((h) => (<tr class="border-t border-hair"><td class="py-2">{h.name.local}</td><td class="py-2 text-end tabular-nums">{d(h.from)}</td><td class="py-2 text-end tabular-nums">{d(h.to)}</td><td class="py-2 text-end tabular-nums">{h.n}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>إذا وافقت العطلة يوم الراحة الأسبوعية استحق العامل يومًا بديلًا عنها. ولا تضيف الحاسبة هذا اليوم؛ لأن موعده يختلف من منشأة إلى أخرى، فاطرحه من النتيجة إذا أعلنته جهة عملك.</p>
+
+      <h2>العطل الرسمية في الإمارات 2027</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">المناسبة</th><th class="py-2 text-end font-medium">البداية</th><th class="py-2 text-end font-medium">النهاية</th><th class="py-2 text-end font-medium">عدد الأيام</th></tr></thead>
+          <tbody>{aeH.map((h) => (<tr class="border-t border-hair"><td class="py-2">{h.name.local}</td><td class="py-2 text-end tabular-nums">{d(h.from)}</td><td class="py-2 text-end tabular-nums">{d(h.to)}</td><td class="py-2 text-end tabular-nums">{h.n}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>تسري القائمة نفسها على القطاعين العام والخاص. ويجوز لمجلس الوزراء نقل بعض العطل إلى بداية الأسبوع أو نهايته، باستثناء العيدين.</p>
+
+      <h2>متى تحتاج إلى أيام العمل لا الأيام التقويمية؟</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>مواعيد التسليم والدفع في العقود التي تنص على «أيام عمل».</li>
+        <li>مُدد إنجاز المعاملات لدى الجهات الحكومية والبنوك.</li>
+        <li>تخطيط المشاريع واحتساب أيام الحضور في الشهر.</li>
+        <li>احتساب الأجر اليومي إذا كان عقدك يقسم الراتب على أيام العمل الفعلية.</li>
+      </ul>
+      <p>أما المدد التي ترد في النظام أو العقد بلفظ «يومًا» من دون تحديد فتُحسب عادةً بالأيام التقويمية. ولمعرفة المدة بالأيام والأشهر استخدم <a class="text-link underline" href="/alfarq-bayna-tarikhayn/">حاسبة المدة بين تاريخين</a>، ولتفاصيل إجازة العيد راجع <a class="text-link underline" href="/maqalat/ijazat-aleid-1448/">مقال إجازة العيد 1448</a>.</p>
+
+      <h2>الأسئلة الشائعة</h2>
+      <details class="bt-faq"><summary>هل السبت يوم عمل في السعودية؟</summary><p>يتوقف ذلك على جهة العمل. ينص نظام العمل على يوم راحة أسبوعي واحد على الأقل، وهو الجمعة في الأصل، وتمنح منشآت كثيرة يومي الجمعة والسبت.</p></details>
+      <details class="bt-faq"><summary>ما أيام الراحة الأسبوعية في الإمارات؟</summary><p>يعمل معظم القطاع الخاص من الاثنين إلى الجمعة، وتكون الراحة يومي السبت والأحد. ويوجب القانون يوم راحة واحدًا على الأقل في الأسبوع.</p></details>
+      <details class="bt-faq"><summary>هل مواعيد عطل الأعياد مؤكدة؟</summary><p>لا، فهي مواعيد متوقعة وفق تقويم أم القرى، وقد تتقدم أو تتأخر يومًا واحدًا بحسب ترائي الهلال.</p></details>
+      <details class="bt-faq"><summary>هل تُحتسب أيام رمضان أيام عمل كاملة؟</summary><p>نعم، تُحتسب أيام عمل، لكن ساعات العمل فيها أقل. راجع <a class="text-link underline" href="/maqalat/saat-alamal-fi-ramadan-1448/">مقال ساعات العمل في رمضان 1448</a>.</p></details>
+      <details class="bt-faq"><summary>هل يُحتسب يوم البداية؟</summary><p>عند حساب المدة بين تاريخين تحتسب الحاسبة يوم البداية ويوم النهاية، ويمكنك إلغاء احتساب يوم البداية.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

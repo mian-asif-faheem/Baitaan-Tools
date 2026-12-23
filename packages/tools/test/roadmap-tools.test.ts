@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import { jornada, jornadaLimits, ptu } from "../src/mx";
+import { bancoDeHoras, cltYear, faltas, hText, hm, pjEquivalent, pjYear, simplesEffectiveRate, workedMinutes } from "../src/br";
+import { gulfHolidays, gulfHolidaysBetween, GULF_WEEKEND } from "../src/holidays/gulf";
+import { workingDays } from "../src/holidays";
+
+describe("MX jornada 2027", () => {
+  it("weekly limits by year and shift", () => {
+    expect([2026, 2027, 2028, 2029, 2030].map((y) => jornadaLimits(y).week)).toEqual([48, 46, 44, 42, 40]);
+    expect([2026, 2027, 2028, 2029, 2030].map((y) => jornadaLimits(y).doubleCap)).toEqual([9, 9, 10, 11, 12]);
+    expect([2026, 2027, 2028, 2029, 2030].map((y) => jornadaLimits(y, "mixta").week)).toEqual([45, 45, 44, 42, 40]);
+    expect([2026, 2027, 2028, 2029, 2030].map((y) => jornadaLimits(y, "nocturna").week)).toEqual([42, 42, 42, 42, 40]);
+  });
+  it("published example: 48 h in 2027 at 315.04 a day = 2 double hours, 157.52", () => {
+    const r = jornada({ dailySalary: 315.04, hoursWorked: 48, year: 2027 });
+    expect(r.doubleHours).toBe(2);
+    expect(r.overtimePay).toBeCloseTo(157.52, 2);
+    expect(jornada({ dailySalary: 315.04, hoursWorked: 48, year: 2026 }).overtimePay).toBe(0);
+  });
+  it("above the double cap is triple, and flags more than 4", () => {
+    const r = jornada({ dailySalary: 400, hoursWorked: 58, year: 2027 });
+    expect([r.doubleHours, r.tripleHours, r.overLegalMax]).toEqual([9, 3, false]);
+    expect(r.overtimePay).toBe(9 * 100 + 3 * 150);
+    expect(jornada({ dailySalary: 400, hoursWorked: 60, year: 2027 }).overLegalMax).toBe(true);
+  });
+  it("a shorter contract starts overtime earlier, a longer one doesn't delay it", () => {
+    expect(jornada({ dailySalary: 400, hoursWorked: 45, year: 2027, contractHours: 40 }).overtime).toBe(5);
+    expect(jornada({ dailySalary: 400, hoursWorked: 48, year: 2027, contractHours: 48 }).overtime).toBe(2);
+  });
+});
+
+describe("MX PTU", () => {
+  const base = { taxableIncome: 2_000_000, totalDays: 7300, totalWages: 2_880_000, daysWorked: 365, monthlySalary: 12_000 };
+  it("equal workers get an equal share", () => {
+    const r = ptu(base);
+    expect([r.fund, r.byDays, r.byWages, r.amount]).toEqual([200_000, 5000, 5000, 10_000]);
+    expect(r.exempt).toBe(1759.65);
+  });
+  it("caps at three months or the 3-year average, the better one", () => {
+    expect(ptu({ ...base, taxableIncome: 20_000_000 }).amount).toBe(36_000);
+    expect(ptu({ ...base, taxableIncome: 20_000_000, averageLast3: 50_000 }).amount).toBe(50_000);
+  });
+  it("rejects totals smaller than the worker", () => {
+    expect(() => ptu({ ...base, totalWages: 1000 })).toThrow();
+  });
+});
+
+describe("BR CLT vs PJ", () => {
+  it("Simples effective rates", () => {
+    expect(simplesEffectiveRate(120_000, "III")).toBeCloseTo(0.06);
+    expect(simplesEffectiveRate(240_000, "III")).toBeCloseTo((240_000 * 0.112 - 9360) / 240_000);
+    expect(simplesEffectiveRate(180_000, "V")).toBeCloseTo(0.155);
+    // The bands join without a jump.
+    for (const a of ["III", "V"] as const) for (const x of [180_000, 360_000, 720_000, 1_800_000]) {
+      expect(simplesEffectiveRate(x, a)).toBeCloseTo(simplesEffectiveRate(x + 0.01, a), 4);
+    }
+  });
+  it("Fator R decides the annex", () => {
+    expect(pjYear({ monthlyBilling: 10_000 }).annex).toBe("III");
+    expect(pjYear({ monthlyBilling: 10_000 }).proLabore).toBe(2800);
+    expect(pjYear({ monthlyBilling: 10_000, regime: "minimo" }).annex).toBe("V");
+    expect(pjYear({ monthlyBilling: 5_000, regime: "minimo" }).annex).toBe("III"); // 1,621 is over 28%
+  });
+  it("adds up by hand: R$ 10,000 with Fator R", () => {
+    const r = pjYear({ monthlyBilling: 10_000 });
+    expect(r.das).toBe(7200);
+    expect(r.inss).toBe(3696);
+    expect(r.ir).toBe(0);
+    expect(r.net).toBe(109_104);
+  });
+  it("withholds 10% of the whole profit only above R$ 50,000 a month", () => {
+    expect(pjYear({ monthlyBilling: 80_000 }).withholding).toBe(0);
+    const r = pjYear({ monthlyBilling: 100_000 });
+    const profit = r.revenue - r.das - r.proLabore * 12;
+    expect(profit / 12).toBeGreaterThan(50_000);
+    expect(r.withholding).toBeCloseTo(profit * 0.1, 1);
+  });
+  it("the equivalent invoice gives the same yearly net", () => {
+    const c = cltYear({ gross: 6000, benefits: 800 });
+    const m = pjEquivalent(c.net, { accountant: 300 })!;
+    expect(pjYear({ monthlyBilling: m, accountant: 300 }).net).toBeGreaterThanOrEqual(c.net);
+    expect(pjYear({ monthlyBilling: m - 2, accountant: 300 }).net).toBeLessThan(c.net);
+  });
+});
+
+describe("BR faltas", () => {
+  it("one absence costs the day and the DSR", () => {
+    const r = faltas({ monthlySalary: 3000, absences: 1, weeks: 1 });
+    expect([r.absenceCut, r.dsrCut, r.total]).toEqual([100, 100, 200]);
+  });
+  it("two in one week lose one DSR; in two weeks, two", () => {
+    expect(faltas({ monthlySalary: 3000, absences: 2, weeks: 1 }).total).toBe(300);
+    expect(faltas({ monthlySalary: 3000, absences: 2, weeks: 2 }).total).toBe(400);
+    expect(faltas({ monthlySalary: 3000, absences: 1, weeks: 1, holidays: 1 }).total).toBe(300);
+  });
+  it("never takes more than the salary; affects holidays and 13th", () => {
+    expect(faltas({ monthlySalary: 3000, absences: 30, weeks: 5, holidays: 2 }).total).toBe(3000);
+    expect(faltas({ monthlySalary: 3000, absences: 2, weeks: 1, previousAbsences: 4 }).feriasDays).toBe(24);
+    expect(faltas({ monthlySalary: 3000, absences: 15, weeks: 3 }).losesThirteenth).toBe(false);
+    expect(faltas({ monthlySalary: 3000, absences: 16, weeks: 4 }).losesThirteenth).toBe(true);
+  });
+});
+
+describe("BR banco de horas", () => {
+  it("parses and formats", () => {
+    expect([hm("08:30"), hm(""), hText(510), hText(-45)]).toEqual([510, null, "8h30", "−0h45"]);
+    expect(workedMinutes({ start: "22:00", end: "06:00", pause: 60 })).toBe(420);
+  });
+  it("credits, debits and pays out", () => {
+    const d = (start: string, end: string, expected = true) => ({ start, end, pause: 60, expected });
+    const r = bancoDeHoras({ days: [d("08:00", "18:30"), d("08:00", "17:00"), d("", ""), d("09:00", "13:00", false)], target: 480, previous: 600, monthlySalary: 2200 });
+    expect(r.rows.map((x) => x.diff)).toEqual([90, 0, -480, 180]);
+    expect(r.balance).toBe(600 - 210);
+    expect(r.payout).toBe(97.5); // 6.5 h × 10 × 1.5
+  });
+});
+
+describe("Gulf working days", () => {
+  it("Saudi private sector 2027: 10 days off, 4 occasions", () => {
+    const h = gulfHolidays("sa", 2027);
+    expect(h.length).toBe(10);
+    expect(h.map((x) => x.date)).toContain("2027-03-09");
+    expect(h[h.length - 1].date).toBe("2027-09-23");
+  });
+  it("UAE 2027 lists every occasion once", () => {
+    const h = gulfHolidays("ae", 2027);
+    expect(new Set(h.map((x) => x.date)).size).toBe(h.length);
+    expect(new Set(h.map((x) => x.name.en)).size).toBe(7);
+  });
+  it("a plain week has five working days in both countries", () => {
+    for (const c of ["sa", "ae"] as const)
+      expect(workingDays("2027-01-10", "2027-01-16", { weekend: GULF_WEEKEND[c].two, holidays: gulfHolidaysBetween(c, "2027-01-10", "2027-01-16") }).workingDays).toBe(5);
+  });
+});

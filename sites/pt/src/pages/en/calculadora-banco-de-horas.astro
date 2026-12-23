@@ -1,0 +1,85 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import BancoHorasCalc from "../../components/BancoHorasCalc.tsx";
+import { bancoDeHoras, hText } from "@bt/tools/br";
+
+const brl = new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" });
+const day = (start: string, end: string) => ({ start, end, pause: 60, expected: true });
+const days = [day("08:00", "18:30"), day("08:00", "17:00"), day("08:00", "16:00"), day("08:00", "19:00"), day("08:00", "17:00")];
+const ex = bancoDeHoras({ days, target: 480, previous: 240, monthlySalary: 3000 });
+const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) => (s / 220) * 1.5 * h) }));
+---
+<Layout
+  bleed
+  lang="en"
+  title="Brazil hour bank and hours worked calculator | Baitaan"
+  description="Add up your hours worked in the week, with breaks and night shifts, and see your hour bank (banco de horas) balance and what it is worth in money. Free, no sign-up."
+>
+  <ToolPage
+    heading="Hour bank calculator for Brazil"
+    lead={`Enter when you started, when you finished and your break for each day. The calculator adds up the hours worked, compares them with your normal hours and shows your hour bank balance, for or against you.`}
+    updated="Updated: December 2026"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, articles 58, 59, 66 and 71" },
+    ]}
+  >
+    <BancoHorasCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How the balance is worked out</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Hours in the day:</strong> finish minus start, minus the break. If you finish earlier than you started, the calculator takes it that the shift passed midnight.</li>
+        <li><strong>Difference:</strong> the day's hours minus your normal hours. Eight and a half hours on an 8-hour day is +0h30.</li>
+        <li><strong>A day off from the bank:</strong> leave the times empty and the “Working day” box ticked. The whole day comes out of the balance.</li>
+        <li><strong>Balance:</strong> the week's differences added up, plus the previous balance.</li>
+      </ol>
+
+      <h2>Example week</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Day</th><th class="py-2 text-end font-medium">In</th><th class="py-2 text-end font-medium">Out</th><th class="py-2 text-end font-medium">Worked</th><th class="py-2 text-end font-medium">Balance</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Monday</td><td class="py-2 text-end tabular-nums">{days[0].start}</td><td class="py-2 text-end tabular-nums">{days[0].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[0].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[0].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Tuesday</td><td class="py-2 text-end tabular-nums">{days[1].start}</td><td class="py-2 text-end tabular-nums">{days[1].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[1].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[1].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Wednesday</td><td class="py-2 text-end tabular-nums">{days[2].start}</td><td class="py-2 text-end tabular-nums">{days[2].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[2].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[2].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Thursday</td><td class="py-2 text-end tabular-nums">{days[3].start}</td><td class="py-2 text-end tabular-nums">{days[3].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[3].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[3].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Friday</td><td class="py-2 text-end tabular-nums">{days[4].start}</td><td class="py-2 text-end tabular-nums">{days[4].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[4].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[4].diff)}</td></tr></tbody>
+        </table>
+      </div>
+      <p>With an hour for lunch and an 8-hour day, the week ends at {hText(ex.week)}. Adding 4 hours already in the bank, the balance is <strong>{hText(ex.balance)}</strong>. If the contract ended today, those hours would be worth {brl.format(ex.payout)} on a salary of R$ 3,000.</p>
+
+      <h2>What the balance is worth</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Balance</th><th class="py-2 text-end font-medium">Salary of R$ 1,621</th><th class="py-2 text-end font-medium">Salary of R$ 3,000</th><th class="py-2 text-end font-medium">Salary of R$ 5,000</th></tr></thead>
+          <tbody>{value.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.h} h</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[0])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[1])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[2])}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>Salary ÷ 220 × 1.5, the minimum 50% premium. A collective agreement can set more. For hours paid in the month, with night work and the DSR, use the <a class="text-link underline" href="/en/calculadora-horas-extras/">overtime calculator</a>.</p>
+
+      <h2>How long you have to use the hours</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Type of agreement</th><th class="py-2 text-start font-medium">Time to offset</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Individual agreement, written or not</td><td class="py-2">Within the same month</td></tr><tr class="border-t border-hair"><td class="py-2">Written individual agreement</td><td class="py-2">Up to 6 months</td></tr><tr class="border-t border-hair"><td class="py-2">Collective agreement</td><td class="py-2">Up to 1 year</td></tr></tbody>
+        </table>
+      </div>
+      <p>After that, hours not offset must be paid as overtime. If the contract ends first, a balance in the worker's favour goes into the <a class="text-link underline" href="/en/calculadora-rescisao/">termination pay</a>, based on the salary on the leaving date.</p>
+
+      <h2>Limits that apply even with an hour bank</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>At most 10 hours of work a day.</li>
+        <li>A break of at least 1 hour on days over 6 hours, and 15 minutes between 4 and 6 hours. A collective agreement can cut the hour to 30 minutes.</li>
+        <li>At least 11 hours of rest between one working day and the next.</li>
+        <li>Small variations of up to 5 minutes each time you clock in or out, and 10 a day, don't count.</li>
+      </ul>
+
+      <h2>An 8:00 or an 8:48 day?</h2>
+      <p>On a 44-hour week, someone who works Monday to Friday does 8 hours and 48 minutes a day so as not to work on Saturday. On 40 hours a week it is 8 hours. If you work Saturdays, it is 8 hours from Monday to Friday and 4 on Saturday: in that case add up Saturday separately.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>Can the employer deduct negative hours?</summary><p>It depends on the agreement. Hours you owe for absences or lateness can be deducted; hours missing because the company sent you home are more disputed. Check the hour bank agreement.</p></details>
+      <details class="bt-faq"><summary>Can I see my balance at any time?</summary><p>The employer must keep the record and let you follow the balance. Without that, a labour court can rule the hour bank invalid and order the overtime to be paid.</p></details>
+      <details class="bt-faq"><summary>Does Sunday overtime go into the bank?</summary><p>Only if the agreement says so, and many agreements count those hours double. The calculator adds them one for one.</p></details>
+      <details class="bt-faq"><summary>Are my times saved?</summary><p>No. Everything is worked out on your device and is gone when you close the page. Write down the final balance to use as the previous balance next week.</p></details>
+      <details class="bt-faq"><summary>What if I missed the whole day?</summary><p>If the bank covers it, leave the day empty with the box ticked. If it comes out of your pay, see the <a class="text-link underline" href="/en/calculadora-desconto-faltas/">absence deduction calculator</a>.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

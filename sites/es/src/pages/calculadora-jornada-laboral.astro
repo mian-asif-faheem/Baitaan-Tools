@@ -1,0 +1,89 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import JornadaCalc from "../components/JornadaCalc.tsx";
+import BarChart from "@bt/ui/BarChart.astro";
+import { JORNADA_YEARS, jornada, jornadaLimits } from "@bt/tools/mx";
+
+const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+const years = JORNADA_YEARS.map((y) => ({ y, d: jornadaLimits(y), m: jornadaLimits(y, "mixta"), n: jornadaLimits(y, "nocturna") }));
+const D = 400; // $12,000 a month ÷ 30
+const ex = jornada({ dailySalary: D, hoursWorked: 48, year: 2027 });
+const ex58 = jornada({ dailySalary: D, hoursWorked: 58, year: 2027 });
+const by48 = JORNADA_YEARS.map((y) => ({ y, r: jornada({ dailySalary: D, hoursWorked: 48, year: y }) }));
+const MIN27 = 348.12; // CONASAMI, DOF 21 Dec 2026, general zone
+const wages = [MIN27, 400, 500, 700, 1000].map((d) => ({ d, r: jornada({ dailySalary: d, hoursWorked: 48, year: 2027 }), one: jornada({ dailySalary: d, hoursWorked: 47, year: 2027 }), tri: jornada({ dailySalary: d, hoursWorked: 56, year: 2027 }) }));
+---
+<Layout
+  bleed
+  title="Calculadora de horas extra y jornada laboral 2027 (46 horas) | Baitaan"
+  description="Calcula cuánto te deben de horas extra con la jornada de 46 horas de 2027: horas al doble y al triple, por turno, y cómo cambia cada año hasta las 40 horas en 2030."
+>
+  <ToolPage
+    heading="Calculadora de jornada laboral y horas extra 2027"
+    lead={`Desde el 1 de enero de 2027, la semana laboral máxima en México baja de 48 a 46 horas. Lo que trabajes de más es tiempo extra: si sigues con 48 horas y ganas $12,000 al mes, son 2 horas al doble, ${mxn.format(ex.overtimePay)} más por semana.`}
+    updated="Actualizado: diciembre de 2026 · Reglas de 2026 a 2030"
+    sources={[
+      { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Ley Federal del Trabajo, artículos 58 a 69" },
+      { href: "https://www.dof.gob.mx/", label: "Diario Oficial de la Federación: reforma del 1 de mayo de 2026 (jornada de 40 horas)" },
+      { href: "https://www.gob.mx/conasami", label: "CONASAMI: salarios mínimos de 2027 (DOF del 21 de diciembre de 2026)" },
+    ]}
+  >
+    <JornadaCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>Cuántas horas es la jornada máxima cada año</h2>
+      <p>La reforma a la Ley Federal del Trabajo baja la semana dos horas por año, siempre el 1 de enero. El turno nocturno ya tenía 42 horas y el mixto 45, así que esos turnos cambian más tarde.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Año</th><th class="py-2 text-end font-medium">Diurna</th><th class="py-2 text-end font-medium">Mixta</th><th class="py-2 text-end font-medium">Nocturna</th><th class="py-2 text-end font-medium">Tope de horas al doble</th></tr></thead>
+          <tbody>{years.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y}</td><td class="py-2 text-end tabular-nums">{r.d.week} h</td><td class="py-2 text-end tabular-nums">{r.m.week} h</td><td class="py-2 text-end tabular-nums">{r.n.week} h</td><td class="py-2 text-end tabular-nums">{r.d.doubleCap} h</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>El máximo por día no cambia: 8 horas en el turno diurno, 7.5 en el mixto y 7 en el nocturno. Es diurno el trabajo entre las 6:00 y las 20:00, y nocturno entre las 20:00 y las 6:00. Es mixto si toma parte de los dos, con menos de 3 horas y media de noche; con más, cuenta como nocturno.</p>
+
+      <h2>Cómo se pagan las horas extra</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Valor de tu hora:</strong> salario diario entre las horas de tu turno. Con $12,000 al mes son $400 al día y {mxn.format(ex.hourly)} por hora en turno diurno.</li>
+        <li><strong>Al doble:</strong> las primeras 9 horas extra de la semana en 2027. No pueden pasar de 4 en un día ni de 4 días a la semana.</li>
+        <li><strong>Al triple:</strong> las que pasen de ese tope. La ley no permite pedir más de 4 a la semana.</li>
+        <li><strong>Límite del día:</strong> la jornada y el tiempo extra juntos no pueden pasar de 12 horas.</li>
+      </ol>
+      <p>El pago de las horas extra se suma a tu salario normal. La reforma también prohíbe bajar sueldos o prestaciones por la reducción de la jornada.</p>
+
+      <h2>Ejemplo: 48 horas a la semana en 2027</h2>
+      <p>Una persona gana $12,000 al mes y su empresa mantiene el horario de lunes a sábado, 8 horas diarias. En 2026 eso era una semana normal. En 2027, las horas 47 y 48 son extra: 2 × {mxn.format(ex.hourly)} × 2 = <strong>{mxn.format(ex.overtimePay)}</strong> por semana.</p>
+      <p>Si trabaja 58 horas, hay {ex58.overtime} horas extra: {ex58.doubleHours} al doble ({mxn.format(ex58.doublePay)}) y {ex58.tripleHours} al triple ({mxn.format(ex58.triplePay)}). En total, <strong>{mxn.format(ex58.overtimePay)}</strong> además de su salario.</p>
+
+      <h2>Qué pasa si tu horario se queda en 48 horas</h2>
+      <BarChart caption="Pago extra por semana con 48 horas de trabajo y $12,000 al mes, según el año." bars={by48.map((b) => ({ label: String(b.y), values: [b.r.overtimePay], display: [`${mxn.format(b.r.overtimePay)} (${b.r.overtime} h)`] }))} />
+      <p>Un horario fijo de 48 horas no se arregla pagando siempre el tiempo extra: el artículo 66 solo permite alargar la jornada por circunstancias extraordinarias, y nadie está obligado a trabajar más de lo que la ley permite.</p>
+
+      <h2>Valor de las horas extra según tu salario</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salario diario</th><th class="py-2 text-end font-medium">Hora normal</th><th class="py-2 text-end font-medium">Hora al doble</th><th class="py-2 text-end font-medium">2 horas al doble</th><th class="py-2 text-end font-medium">10 horas extra</th></tr></thead>
+          <tbody>{wages.map((w) => (<tr class="border-t border-hair"><td class="py-2">{mxn.format(w.d)}</td><td class="py-2 text-end tabular-nums">{mxn.format(w.r.hourly)}</td><td class="py-2 text-end tabular-nums">{mxn.format(w.one.overtimePay)}</td><td class="py-2 text-end tabular-nums">{mxn.format(w.r.overtimePay)}</td><td class="py-2 text-end tabular-nums">{mxn.format(w.tri.overtimePay)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>La primera fila es el salario mínimo general de 2027. La última columna suma 9 horas al doble y una al triple, en turno diurno.</p>
+
+      <h2>Lo que conviene revisar en tu recibo</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>Que las horas extra aparezcan separadas, con cuántas son al doble y cuántas al triple.</li>
+        <li>Que tu salario diario no haya bajado al reducirse la jornada.</li>
+        <li>Que tus horas registradas coincidan con las trabajadas. Guarda tu propio registro de entradas y salidas.</li>
+        <li>El domingo trabajado lleva además una prima de al menos 25% si es parte de tu jornada, y un día festivo se paga aparte: revisa los <a class="text-link underline" href="/calculadora-dias-habiles/">días festivos de 2027</a>.</li>
+      </ul>
+      <p>La mitad del pago de las horas extra que permite la ley está exenta de ISR, hasta 5 UMA por semana ($586.55 con la UMA de 2026). Si ganas el salario mínimo, está exento completo. Para ver el impuesto de tu sueldo usa la <a class="text-link underline" href="/calculadora-isr/">calculadora de ISR</a>, y si dejas el trabajo y te deben tiempo extra, súmalo a tu <a class="text-link underline" href="/calculadora-finiquito/">finiquito</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <details class="bt-faq"><summary>¿Cuándo empieza la jornada de 46 horas?</summary><p>El 1 de enero de 2027. Después baja a 44 horas en 2028, 42 en 2029 y 40 en 2030.</p></details>
+      <details class="bt-faq"><summary>¿Me pueden bajar el sueldo por trabajar menos horas?</summary><p>No. La reforma dice que la reducción de la jornada no puede disminuir el salario ni las prestaciones.</p></details>
+      <details class="bt-faq"><summary>¿La reforma da dos días de descanso a la semana?</summary><p>No los hace obligatorios. La ley sigue pidiendo al menos un día de descanso con goce de salario por cada seis de trabajo. Empresa y trabajadores pueden acordar repartir las horas en cinco días.</p></details>
+      <details class="bt-faq"><summary>¿Puedo negarme a trabajar horas extra?</summary><p>Nadie está obligado a trabajar más tiempo del que permite la ley. Dentro del límite, el tiempo extra solo procede por circunstancias extraordinarias de la empresa.</p></details>
+      <details class="bt-faq"><summary>¿Un menor de 18 años puede hacer horas extra?</summary><p>No, está prohibido.</p></details>
+      <details class="bt-faq"><summary>Mi contrato es de 40 horas. ¿Desde cuándo cuentan las horas extra?</summary><p>Desde la hora 41, si tu contrato fija una jornada menor que la de la ley. Escribe tus horas de contrato en la calculadora.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

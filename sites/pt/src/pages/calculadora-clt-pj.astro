@@ -1,0 +1,95 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import CltPjCalc from "../components/CltPjCalc.tsx";
+import BarChart from "@bt/ui/BarChart.astro";
+import { cltYear, pjEquivalent, pjYear, simplesEffectiveRate } from "@bt/tools/br";
+
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const brl0 = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const pct = (n: number) => n.toLocaleString("pt-BR", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const c = cltYear({ gross: 6000, benefits: 800 });
+const opts = { accountant: 300 };
+const eq = pjEquivalent(c.net, opts)!;
+const pj9 = pjYear({ ...opts, monthlyBilling: 9000 });
+const pj9V = pjYear({ ...opts, monthlyBilling: 9000, regime: "minimo" });
+const table = [3000, 5000, 8000, 12000, 20000].map((g) => {
+  const t = cltYear({ gross: g, benefits: 800 }).net;
+  return { g, t, r: pjEquivalent(t, opts)!, v: pjEquivalent(t, { ...opts, regime: "minimo" })!, m11: pjEquivalent(t, { ...opts, months: 11 })! };
+});
+const rates = [10_000, 15_000, 20_000, 30_000, 50_000].map((b) => ({ b, iii: simplesEffectiveRate(b * 12, "III"), v: simplesEffectiveRate(b * 12, "V") }));
+---
+<Layout
+  bleed
+  title="CLT ou PJ? Calculadora 2026: quanto cobrar para compensar | Baitaan"
+  description="Compare CLT e PJ em 2026: some férias, 13º, FGTS e benefícios, desconte DAS, INSS e contador e veja a nota mensal que empata com o seu salário CLT."
+>
+  <ToolPage
+    heading="Calculadora CLT vs PJ 2026"
+    lead={`Para empatar com um salário CLT de R$ 6.000 e R$ 800 em benefícios, um PJ no Simples precisa faturar cerca de ${brl0.format(eq)} por mês em 2026. O salário CLT inclui férias, 13º e FGTS, que o PJ tem de colocar no preço.`}
+    updated="Atualizado: dezembro de 2026 · Tabelas de 2026"
+    sourcesHeading="Fontes"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm", label: "Lei Complementar 123/2006 (Simples Nacional), Anexos III e V e art. 18, § 5º-J" },
+      { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, arts. 2º, 3º, 129 e 442-B" },
+      { href: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm", label: "Lei 15.270/2025 (isenção do IR até R$ 5 mil e retenção sobre lucros)" },
+    ]}
+  >
+    <CltPjCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>Como a comparação é feita</h2>
+      <p>Comparar o salário bruto com o valor da nota engana, porque os dois pagam coisas diferentes. A calculadora soma o que sobra em um ano de cada lado.</p>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>CLT:</strong> 11 salários líquidos, férias com 1/3, 13º, FGTS e benefícios.</li>
+        <li><strong>PJ:</strong> tudo o que você faturou, menos o DAS, o INSS e o IRRF do pró-labore e o contador.</li>
+        <li><strong>O ponto de empate:</strong> a nota mensal em que os dois lados dão o mesmo valor no ano.</li>
+      </ul>
+
+      <h2>Exemplo: R$ 6.000 na CLT ou R$ 9.000 como PJ</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">No ano</th><th class="py-2 text-end font-medium">CLT, R$ 6.000</th><th class="py-2 text-end font-medium">PJ, R$ 9.000</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Recebido</td><td class="py-2 text-end tabular-nums">{brl.format(c.salaries)} (11 salários líquidos)</td><td class="py-2 text-end tabular-nums">{brl.format(pj9.revenue)}</td></tr><tr class="border-t border-hair"><td class="py-2">Férias com 1/3, líquidas</td><td class="py-2 text-end tabular-nums">{brl.format(c.holiday)}</td><td class="py-2 text-end tabular-nums">Não tem</td></tr><tr class="border-t border-hair"><td class="py-2">13º líquido</td><td class="py-2 text-end tabular-nums">{brl.format(c.thirteenth)}</td><td class="py-2 text-end tabular-nums">Não tem</td></tr><tr class="border-t border-hair"><td class="py-2">FGTS</td><td class="py-2 text-end tabular-nums">{brl.format(c.fgts)}</td><td class="py-2 text-end tabular-nums">Não tem</td></tr><tr class="border-t border-hair"><td class="py-2">Benefícios</td><td class="py-2 text-end tabular-nums">{brl.format(c.perks)}</td><td class="py-2 text-end tabular-nums">Por sua conta</td></tr><tr class="border-t border-hair"><td class="py-2">Impostos e contador</td><td class="py-2 text-end tabular-nums">Já descontados</td><td class="py-2 text-end tabular-nums">{brl.format(pj9.das + pj9.inss + pj9.ir + pj9.accounting)}</td></tr><tr class="border-t border-hair"><td class="py-2"><strong>Total</strong></td><td class="py-2 text-end tabular-nums"><strong>{brl.format(c.net)}</strong></td><td class="py-2 text-end tabular-nums"><strong>{brl.format(pj9.net)}</strong></td></tr></tbody>
+        </table>
+      </div>
+      <p>Aqui o PJ usa o Fator R, com pró-labore de {brl.format(pj9.proLabore)}, e trabalha os 12 meses. Se ficasse no Anexo V, sobrariam {brl.format(pj9V.net)}.</p>
+
+      <h2>Quanto cobrar como PJ para cada salário CLT</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário CLT</th><th class="py-2 text-end font-medium">Nota com Fator R</th><th class="py-2 text-end font-medium">Nota no Anexo V</th><th class="py-2 text-end font-medium">Com 1 mês de folga</th></tr></thead>
+          <tbody>{table.map((r) => (<tr class="border-t border-hair"><td class="py-2">{brl0.format(r.g)}</td><td class="py-2 text-end tabular-nums">{brl0.format(r.r)}</td><td class="py-2 text-end tabular-nums">{brl0.format(r.v)}</td><td class="py-2 text-end tabular-nums">{brl0.format(r.m11)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>Com R$ 800 de benefícios, FGTS incluído e R$ 300 de contador. A última coluna usa o Fator R e fatura 11 meses, como quem tira férias sem receber. Em notas baixas as duas opções dão o mesmo valor, porque o pró-labore mínimo já passa de 28% do faturamento.</p>
+      <BarChart caption="Valor mensal: salário CLT e nota PJ equivalente com Fator R." legend={["CLT", "PJ"]} bars={table.map((r) => ({ label: brl0.format(r.g), values: [r.g, r.r], display: [brl0.format(r.g), brl0.format(r.r)] }))} />
+
+      <h2>Fator R: Anexo III ou Anexo V</h2>
+      <p>Muitas atividades intelectuais, como programação, design, consultoria e engenharia, dependem do Fator R. Ele divide a folha dos últimos 12 meses, com o pró-labore, pelo faturamento do mesmo período. Com 28% ou mais, a empresa paga pelo Anexo III; abaixo disso, pelo Anexo V.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Faturamento mensal</th><th class="py-2 text-end font-medium">Alíquota efetiva, Anexo III</th><th class="py-2 text-end font-medium">Alíquota efetiva, Anexo V</th></tr></thead>
+          <tbody>{rates.map((r) => (<tr class="border-t border-hair"><td class="py-2">{brl0.format(r.b)}</td><td class="py-2 text-end tabular-nums">{pct(r.iii)}</td><td class="py-2 text-end tabular-nums">{pct(r.v)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>Um pró-labore maior aumenta o INSS e pode gerar IRRF. A calculadora já desconta os dois, então você vê se vale a pena. Se preferir testar o pró-labore mínimo, escolha a segunda opção.</p>
+
+      <h2>O que o dinheiro não mostra</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Demissão:</strong> só a CLT dá aviso prévio, multa de 40% do FGTS e seguro-desemprego. Veja quanto seria na <a class="text-link underline" href="/calculadora-rescisao/">calculadora de rescisão</a>.</li>
+        <li><strong>Doença e aposentadoria:</strong> o PJ contribui sobre o pró-labore. Com pró-labore mínimo, os benefícios do INSS também ficam no mínimo.</li>
+        <li><strong>Meses sem contrato:</strong> o PJ precisa de reserva. Teste com 10 ou 11 meses faturados.</li>
+        <li><strong>Autonomia:</strong> como PJ você pode atender vários clientes e organizar o próprio horário.</li>
+      </ul>
+      <p>Se a empresa pede horário fixo, subordinação, exclusividade e que só você faça o trabalho, a relação pode ser de emprego, mesmo com contrato PJ. Nesse caso, procure um advogado trabalhista ou o sindicato.</p>
+
+      <h2>Perguntas frequentes</h2>
+      <details class="bt-faq"><summary>Quanto um PJ deve cobrar a mais que na CLT?</summary><p>Depende do salário e do imposto. Na tabela acima, com Fator R, a nota fica entre {brl0.format(table[0].r)} para um salário de R$ 3.000 e {brl0.format(table[4].r)} para um de R$ 20.000.</p></details>
+      <details class="bt-faq"><summary>O FGTS deve entrar na conta?</summary><p>Ele é dinheiro seu, mas fica preso até uma demissão, compra de imóvel ou aposentadoria. Desmarque a caixa para comparar só o que cai na conta.</p></details>
+      <details class="bt-faq"><summary>PJ paga imposto sobre o lucro?</summary><p>O lucro distribuído ao sócio é isento de IR até R$ 50 mil por mês da mesma empresa. Acima disso, há retenção de 10% sobre o valor todo desde 2026, e a Receita Federal aplica a regra também ao Simples. A calculadora inclui essa retenção.</p></details>
+      <details class="bt-faq"><summary>Posso ser MEI em vez de abrir uma ME?</summary><p>Só se a sua atividade estiver na lista do MEI, que deixa de fora a maioria das profissões intelectuais, e dentro do limite de faturamento. Confira a lista no Portal do Empreendedor.</p></details>
+      <details class="bt-faq"><summary>O CLT que ganha até R$ 5.000 paga IR em 2026?</summary><p>Não. Com a Lei 15.270/2025 o desconto é zero até R$ 5.000 por mês e parcial até R$ 7.350. Veja na <a class="text-link underline" href="/calculadora-salario-liquido/">calculadora de salário líquido</a>.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

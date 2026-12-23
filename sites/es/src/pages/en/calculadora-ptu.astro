@@ -1,0 +1,95 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import PtuCalc from "../../components/PtuCalc.tsx";
+import { ptu } from "@bt/tools/mx";
+
+const mxn = new Intl.NumberFormat("en-US", { style: "currency", currency: "MXN" });
+const base = { taxableIncome: 2_000_000, totalDays: 7300, totalWages: 2_880_000 };
+const ex = ptu({ ...base, daysWorked: 365, monthlySalary: 12000 });
+const half = ptu({ ...base, daysWorked: 180, monthlySalary: 12000 });
+const high = ptu({ ...base, daysWorked: 365, monthlySalary: 25000 });
+const capEx = ptu({ taxableIncome: 12_000_000, totalDays: 7300, totalWages: 2_880_000, daysWorked: 365, monthlySalary: 12000 });
+const capAvg = ptu({ taxableIncome: 12_000_000, totalDays: 7300, totalWages: 2_880_000, daysWorked: 365, monthlySalary: 12000, averageLast3: 42000 });
+const profits = [500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000].map((p) => ({ p, r: ptu({ ...base, taxableIncome: p, daysWorked: 365, monthlySalary: 12000 }) }));
+---
+<Layout
+  bleed
+  lang="en"
+  title="Mexico PTU calculator 2027: your profit-sharing payment | Baitaan"
+  description="Work out your PTU (profit sharing) in Mexico: your part by days and by salary, the cap of 3 months or the 3-year average, and what is free of income tax. With 2027 dates."
+>
+  <ToolPage
+    heading="Mexico PTU calculator 2027 (profit sharing)"
+    lead={`Your employer shares 10% of its taxable income with its workers: half by days worked and half by salary. With MXN 2 million of taxable income and 20 people on the same wage, each one gets ${mxn.format(ex.amount)}.`}
+    updated="Updated: December 2026 · Profits of 2026, paid in 2027"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Federal Labour Law (LFT), articles 117 to 131" },
+      { href: "https://www.gob.mx/profedet", label: "PROFEDET: free advice on profit sharing" },
+      { href: "https://www.inegi.org.mx/temas/uma/", label: "INEGI: value of the UMA" },
+    ]}
+  >
+    <PtuCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How the share is worked out</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>The fund:</strong> 10% of the company's taxable income in its annual return.</li>
+        <li><strong>First half, by days:</strong> divided by all the days the staff worked, times yours.</li>
+        <li><strong>Second half, by salary:</strong> divided by all the wages paid, times what you earned.</li>
+        <li><strong>The cap:</strong> your part can't pass 3 months of your salary or the average you received in the last 3 years, whichever is better for you.</li>
+      </ol>
+      <p>The salary that counts is the daily cash wage, without overtime, bonuses or other benefits. If your pay varies, the year's average is used.</p>
+
+      <h2>Example: 20 workers, MXN 2 million of taxable income</h2>
+      <p>The fund is {mxn.format(ex.fund)}. Together they worked 7,300 days and earned MXN 2,880,000. Someone on 12,000 a month who worked all year gets {mxn.format(ex.byDays)} for days and {mxn.format(ex.byWages)} for salary: <strong>{mxn.format(ex.amount)}</strong>.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Case</th><th class="py-2 text-end font-medium">By days</th><th class="py-2 text-end font-medium">By salary</th><th class="py-2 text-end font-medium">Total</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">All year, 12,000 a month</td><td class="py-2 text-end tabular-nums">{mxn.format(ex.byDays)}</td><td class="py-2 text-end tabular-nums">{mxn.format(ex.byWages)}</td><td class="py-2 text-end tabular-nums">{mxn.format(ex.amount)}</td></tr><tr class="border-t border-hair"><td class="py-2">180 days, 12,000 a month</td><td class="py-2 text-end tabular-nums">{mxn.format(half.byDays)}</td><td class="py-2 text-end tabular-nums">{mxn.format(half.byWages)}</td><td class="py-2 text-end tabular-nums">{mxn.format(half.amount)}</td></tr><tr class="border-t border-hair"><td class="py-2">All year, 25,000 a month</td><td class="py-2 text-end tabular-nums">{mxn.format(high.byDays)}</td><td class="py-2 text-end tabular-nums">{mxn.format(high.byWages)}</td><td class="py-2 text-end tabular-nums">{mxn.format(high.amount)}</td></tr></tbody>
+        </table>
+      </div>
+      <p>The part by days is the same for everyone who worked the same time. That is why someone who earns twice as much doesn't get twice as much.</p>
+
+      <h2>How it changes with the company's profit</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Taxable income</th><th class="py-2 text-end font-medium">10% to share</th><th class="py-2 text-end font-medium">Your part (12,000 a month)</th></tr></thead>
+          <tbody>{profits.map((x) => (<tr class="border-t border-hair"><td class="py-2">{mxn.format(x.p)}</td><td class="py-2 text-end tabular-nums">{mxn.format(x.r.fund)}</td><td class="py-2 text-end tabular-nums">{mxn.format(x.r.amount)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>The same company of 20 people on the same wage.</p>
+
+      <h2>How the cap works</h2>
+      <p>If the same company had 12 million of taxable income, each person's part would be {mxn.format(capEx.uncapped)}. Three months' salary is {mxn.format(capEx.threeMonths)}, so <strong>{mxn.format(capEx.amount)}</strong> is paid. If they received 42,000 on average in the last three years, that cap is better and <strong>{mxn.format(capAvg.amount)}</strong> is paid.</p>
+
+      <h2>When it is paid in 2027</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Companies:</strong> by 30 May 2027.</li>
+        <li><strong>Employers who are individuals:</strong> by 29 June 2027.</li>
+        <li>You have one year to claim it, counted from the day after the deadline.</li>
+      </ul>
+      <p>The law gives 60 days from the date the annual tax is due, which is 31 March for companies and 30 April for individuals.</p>
+
+      <h2>Who gets it and who doesn't</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>Permanent workers get it, even if they have left, and so do temporary workers with at least 60 days in the year.</li>
+        <li>Workers in positions of trust take part, but their salary counts only up to that of the best-paid union or permanent worker, plus 20%.</li>
+        <li>Directors, administrators and general managers don't, nor do domestic workers.</li>
+        <li>New companies don't share profits in their first year of operation.</li>
+      </ul>
+      <p>Days off for a work injury and maternity leave count as days worked.</p>
+
+      <h2>Tax on profit sharing</h2>
+      <p>The first 15 days of UMA are exempt: {mxn.format(ex.exemptLimit)} with the 2026 UMA. The value changes on 1 February 2027. Anything above it is added to your income and the company withholds ISR; the <a class="text-link underline" href="/en/calculadora-isr/">ISR calculator</a> shows how the table works.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>How do I find out what my company earned?</summary><p>The company must give its workers a copy of its annual return within 10 days of filing it. The workers' representatives can review it and object before the tax authority.</p></details>
+      <details class="bt-faq"><summary>Do I get a share if I resigned?</summary><p>Yes, for the days you worked in the year. If you were a temporary worker you need at least 60 days. The company must pay you even after you leave; it is separate from the <a class="text-link underline" href="/en/calculadora-finiquito/">finiquito</a>.</p></details>
+      <details class="bt-faq"><summary>What if my company says it made no profit?</summary><p>If the annual return shows no taxable income, there is nothing to share that year. Ask to see it. PROFEDET gives free advice.</p></details>
+      <details class="bt-faq"><summary>Is it the same as the aguinaldo?</summary><p>No. The <a class="text-link underline" href="/en/calculadora-aguinaldo/">aguinaldo</a> is always paid, in December, and is at least 15 days' wages. PTU depends on the company making a profit.</p></details>
+      <details class="bt-faq"><summary>Do my holidays count as days worked?</summary><p>Yes. Paid holidays, rest days and public holidays count. Absences and unpaid leave don't.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

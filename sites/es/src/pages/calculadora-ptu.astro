@@ -1,0 +1,93 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import PtuCalc from "../components/PtuCalc.tsx";
+import { ptu } from "@bt/tools/mx";
+
+const mxn = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+const base = { taxableIncome: 2_000_000, totalDays: 7300, totalWages: 2_880_000 };
+const ex = ptu({ ...base, daysWorked: 365, monthlySalary: 12000 });
+const half = ptu({ ...base, daysWorked: 180, monthlySalary: 12000 });
+const high = ptu({ ...base, daysWorked: 365, monthlySalary: 25000 });
+const capEx = ptu({ taxableIncome: 12_000_000, totalDays: 7300, totalWages: 2_880_000, daysWorked: 365, monthlySalary: 12000 });
+const capAvg = ptu({ taxableIncome: 12_000_000, totalDays: 7300, totalWages: 2_880_000, daysWorked: 365, monthlySalary: 12000, averageLast3: 42000 });
+const profits = [500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000].map((p) => ({ p, r: ptu({ ...base, taxableIncome: p, daysWorked: 365, monthlySalary: 12000 }) }));
+---
+<Layout
+  bleed
+  title="Calculadora de PTU 2027: cuánto te toca de utilidades | Baitaan"
+  description="Calcula tu reparto de utilidades (PTU): tu parte por días y por salario, el tope de 3 meses o el promedio de 3 años, y lo que está exento de ISR. Con fechas de pago 2027."
+>
+  <ToolPage
+    heading="Calculadora de PTU 2027 (reparto de utilidades)"
+    lead={`Tu empresa reparte el 10% de su renta gravable entre sus trabajadores: la mitad según los días trabajados y la mitad según el salario. Con $2 millones de renta gravable y 20 personas que ganan lo mismo, a cada una le tocan ${mxn.format(ex.amount)}.`}
+    updated="Actualizado: diciembre de 2026 · Utilidades de 2026, que se pagan en 2027"
+    sources={[
+      { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Ley Federal del Trabajo, artículos 117 a 131" },
+      { href: "https://www.gob.mx/profedet", label: "PROFEDET: asesoría gratuita sobre el reparto de utilidades" },
+      { href: "https://www.inegi.org.mx/temas/uma/", label: "INEGI: valor de la UMA" },
+    ]}
+  >
+    <PtuCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>Cómo se calcula el reparto</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>El fondo:</strong> 10% de la renta gravable de la empresa en su declaración anual.</li>
+        <li><strong>Primera mitad, por días:</strong> se divide entre todos los días trabajados por el personal y se multiplica por los tuyos.</li>
+        <li><strong>Segunda mitad, por salario:</strong> se divide entre todos los salarios pagados y se multiplica por lo que ganaste.</li>
+        <li><strong>El tope:</strong> tu parte no puede pasar de 3 meses de tu salario o del promedio de lo que recibiste en los últimos 3 años. Se aplica lo que más te convenga.</li>
+      </ol>
+      <p>El salario que cuenta es la cuota diaria en efectivo, sin horas extra, gratificaciones ni otras prestaciones. Si tu salario es variable, se usa el promedio del año.</p>
+
+      <h2>Ejemplo: 20 trabajadores, $2 millones de renta gravable</h2>
+      <p>El fondo es de {mxn.format(ex.fund)}. Entre todos trabajaron 7,300 días y ganaron $2,880,000. Una persona con $12,000 al mes que trabajó todo el año recibe {mxn.format(ex.byDays)} por días y {mxn.format(ex.byWages)} por salario: <strong>{mxn.format(ex.amount)}</strong>.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Caso</th><th class="py-2 text-end font-medium">Por días</th><th class="py-2 text-end font-medium">Por salario</th><th class="py-2 text-end font-medium">Total</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Todo el año, $12,000 al mes</td><td class="py-2 text-end tabular-nums">{mxn.format(ex.byDays)}</td><td class="py-2 text-end tabular-nums">{mxn.format(ex.byWages)}</td><td class="py-2 text-end tabular-nums">{mxn.format(ex.amount)}</td></tr><tr class="border-t border-hair"><td class="py-2">180 días, $12,000 al mes</td><td class="py-2 text-end tabular-nums">{mxn.format(half.byDays)}</td><td class="py-2 text-end tabular-nums">{mxn.format(half.byWages)}</td><td class="py-2 text-end tabular-nums">{mxn.format(half.amount)}</td></tr><tr class="border-t border-hair"><td class="py-2">Todo el año, $25,000 al mes</td><td class="py-2 text-end tabular-nums">{mxn.format(high.byDays)}</td><td class="py-2 text-end tabular-nums">{mxn.format(high.byWages)}</td><td class="py-2 text-end tabular-nums">{mxn.format(high.amount)}</td></tr></tbody>
+        </table>
+      </div>
+      <p>La parte por días es igual para todos los que trabajaron el mismo tiempo. Por eso quien gana el doble no recibe el doble.</p>
+
+      <h2>Cuánto cambia según la utilidad de la empresa</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Renta gravable</th><th class="py-2 text-end font-medium">10% por repartir</th><th class="py-2 text-end font-medium">Tu parte ($12,000 al mes)</th></tr></thead>
+          <tbody>{profits.map((x) => (<tr class="border-t border-hair"><td class="py-2">{mxn.format(x.p)}</td><td class="py-2 text-end tabular-nums">{mxn.format(x.r.fund)}</td><td class="py-2 text-end tabular-nums">{mxn.format(x.r.amount)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>Misma empresa de 20 personas con el mismo salario.</p>
+
+      <h2>Cómo funciona el tope</h2>
+      <p>Si la misma empresa tuviera $12 millones de renta gravable, a cada persona le tocarían {mxn.format(capEx.uncapped)}. Tres meses de salario son {mxn.format(capEx.threeMonths)}, así que se pagan <strong>{mxn.format(capEx.amount)}</strong>. Pero si en los últimos tres años recibió $42,000 en promedio, ese tope es mejor y se pagan <strong>{mxn.format(capAvg.amount)}</strong>.</p>
+
+      <h2>Cuándo se paga en 2027</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Empresas (personas morales):</strong> a más tardar el 30 de mayo de 2027.</li>
+        <li><strong>Patrones personas físicas:</strong> a más tardar el 29 de junio de 2027.</li>
+        <li>Tienes un año para reclamarlo, contado desde el día siguiente a la fecha límite.</li>
+      </ul>
+      <p>La ley da 60 días a partir de la fecha en que debe pagarse el impuesto anual, que vence el 31 de marzo para las empresas y el 30 de abril para las personas físicas.</p>
+
+      <h2>Quién recibe y quién no</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>Reciben los trabajadores de planta, aunque ya no estén en la empresa, y los eventuales que trabajaron al menos 60 días en el año.</li>
+        <li>Los trabajadores de confianza participan, pero su salario se cuenta hasta un máximo: el del trabajador sindicalizado o de planta que más gana, más 20%.</li>
+        <li>No reciben los directores, administradores y gerentes generales, ni las personas trabajadoras del hogar.</li>
+        <li>Las empresas nuevas no reparten durante su primer año de funcionamiento.</li>
+      </ul>
+      <p>Los días de incapacidad por riesgo de trabajo y las licencias de maternidad cuentan como trabajados.</p>
+
+      <h2>Impuesto sobre las utilidades</h2>
+      <p>Están exentos los primeros 15 días de UMA: {mxn.format(ex.exemptLimit)} con la UMA de 2026. El valor cambia el 1 de febrero de 2027. Lo que pase de ahí se suma a tus ingresos y la empresa retiene ISR; puedes ver cómo funciona la tarifa en la <a class="text-link underline" href="/calculadora-isr/">calculadora de ISR</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <details class="bt-faq"><summary>¿Cómo sé cuánto ganó mi empresa?</summary><p>La empresa debe entregar a los trabajadores una copia de su declaración anual dentro de los 10 días siguientes a presentarla. Los representantes de los trabajadores pueden revisarla y presentar objeciones ante la autoridad fiscal.</p></details>
+      <details class="bt-faq"><summary>¿Me tocan utilidades si renuncié?</summary><p>Sí, por los días que trabajaste en el año. Si fuiste trabajador eventual, necesitas al menos 60 días. La empresa debe pagarte aunque ya no estés; es distinto del <a class="text-link underline" href="/calculadora-finiquito/">finiquito</a>.</p></details>
+      <details class="bt-faq"><summary>¿Y si mi empresa dice que no tuvo utilidades?</summary><p>Si la declaración anual no muestra renta gravable, no hay reparto ese año. Pide verla. La PROFEDET da asesoría gratuita.</p></details>
+      <details class="bt-faq"><summary>¿Las utilidades son lo mismo que el aguinaldo?</summary><p>No. El <a class="text-link underline" href="/calculadora-aguinaldo/">aguinaldo</a> se paga siempre, en diciembre, y es de al menos 15 días de salario. La PTU depende de que la empresa haya tenido ganancias.</p></details>
+      <details class="bt-faq"><summary>¿Cuentan mis vacaciones como días trabajados?</summary><p>Sí. Las vacaciones, los descansos y los días festivos con goce de salario cuentan. Las faltas y los permisos sin goce, no.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

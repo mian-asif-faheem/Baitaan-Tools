@@ -1,0 +1,98 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import FaltasCalc from "../components/FaltasCalc.tsx";
+import { faltas } from "@bt/tools/br";
+
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const S = 3000;
+const f1 = faltas({ monthlySalary: S, absences: 1, weeks: 1 });
+const f2 = faltas({ monthlySalary: S, absences: 2, weeks: 1 });
+const f22 = faltas({ monthlySalary: S, absences: 2, weeks: 2 });
+const fh = faltas({ monthlySalary: S, absences: 1, weeks: 1, holidays: 1 });
+const late = faltas({ monthlySalary: S, absences: 0, weeks: 0, lateHours: 2 });
+const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthlySalary: s, absences: 1, weeks: 1 }), b: faltas({ monthlySalary: s, absences: 2, weeks: 1 }), c: faltas({ monthlySalary: s, absences: 3, weeks: 3 }) }));
+---
+<Layout
+  bleed
+  title="Calculadora de desconto de faltas e DSR 2026 | Baitaan"
+  description="Calcule quanto uma falta injustificada desconta do salário: o dia, o descanso semanal (DSR), feriados e atrasos, e o efeito nas férias e no 13º salário."
+>
+  <ToolPage
+    heading="Calculadora de desconto de faltas"
+    lead={`Uma falta sem justificativa desconta o dia (salário ÷ 30) e o descanso remunerado daquela semana. Com salário de R$ 3.000, faltar um dia custa ${brl.format(f1.total)} no bruto.`}
+    updated="Atualizado: dezembro de 2026"
+    sourcesHeading="Fontes"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Lei 605/1949 (descanso semanal remunerado), arts. 6º e 7º" },
+      { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, arts. 58, 130, 131 e 473" },
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/l4090.htm", label: "Lei 4.090/1962 (13º salário), art. 1º" },
+    ]}
+  >
+    <FaltasCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>Como a falta é descontada</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>O dia:</strong> salário mensal ÷ 30. Com R$ 3.000, são {brl.format(f1.daily)}.</li>
+        <li><strong>O descanso da semana (DSR):</strong> quem falta sem justificativa perde também o descanso remunerado daquela semana: mais {brl.format(f1.dsrCut)}.</li>
+        <li><strong>Feriado na mesma semana:</strong> o pagamento do feriado também se perde.</li>
+        <li><strong>Atrasos:</strong> cada hora vale o salário ÷ 220 na jornada de 44 horas semanais.</li>
+      </ol>
+      <p>Perde-se um descanso por semana, não por falta. Duas faltas na mesma semana custam menos do que duas em semanas diferentes.</p>
+
+      <h2>Exemplos com salário de R$ 3.000</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Situação</th><th class="py-2 text-end font-medium">Dias de falta</th><th class="py-2 text-end font-medium">DSR e feriado</th><th class="py-2 text-end font-medium">Desconto</th><th class="py-2 text-end font-medium">A menos no líquido</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">1 falta</td><td class="py-2 text-end tabular-nums">{brl.format(f1.absenceCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f1.dsrCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f1.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(f1.netLoss)}</td></tr><tr class="border-t border-hair"><td class="py-2">2 faltas na mesma semana</td><td class="py-2 text-end tabular-nums">{brl.format(f2.absenceCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f2.dsrCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f2.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(f2.netLoss)}</td></tr><tr class="border-t border-hair"><td class="py-2">2 faltas em semanas diferentes</td><td class="py-2 text-end tabular-nums">{brl.format(f22.absenceCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f22.dsrCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(f22.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(f22.netLoss)}</td></tr><tr class="border-t border-hair"><td class="py-2">1 falta em semana com feriado</td><td class="py-2 text-end tabular-nums">{brl.format(fh.absenceCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(fh.dsrCut + fh.holidayCut)}</td><td class="py-2 text-end tabular-nums">{brl.format(fh.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(fh.netLoss)}</td></tr><tr class="border-t border-hair"><td class="py-2">2 horas de atraso no mês</td><td class="py-2 text-end tabular-nums">—</td><td class="py-2 text-end tabular-nums">—</td><td class="py-2 text-end tabular-nums">{brl.format(late.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(late.netLoss)}</td></tr></tbody>
+        </table>
+      </div>
+      <p>O líquido cai um pouco menos que o bruto, porque o INSS e o IRRF são calculados sobre o salário já com o desconto.</p>
+
+      <h2>Desconto por salário</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário</th><th class="py-2 text-end font-medium">1 falta</th><th class="py-2 text-end font-medium">2 faltas na semana</th><th class="py-2 text-end font-medium">3 faltas em 3 semanas</th></tr></thead>
+          <tbody>{table.map((r) => (<tr class="border-t border-hair"><td class="py-2">{brl.format(r.s)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.a.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.b.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.c.total)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>A primeira linha é o salário mínimo de 2026.</p>
+
+      <h2>O efeito nas férias</h2>
+      <p>As faltas sem justificativa dos 12 meses do período aquisitivo reduzem os dias de férias, segundo o artigo 130 da CLT:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Faltas no período</th><th class="py-2 text-end font-medium">Dias de férias</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Até 5</td><td class="py-2 text-end tabular-nums">30</td></tr><tr class="border-t border-hair"><td class="py-2">De 6 a 14</td><td class="py-2 text-end tabular-nums">24</td></tr><tr class="border-t border-hair"><td class="py-2">De 15 a 23</td><td class="py-2 text-end tabular-nums">18</td></tr><tr class="border-t border-hair"><td class="py-2">De 24 a 32</td><td class="py-2 text-end tabular-nums">12</td></tr><tr class="border-t border-hair"><td class="py-2">Mais de 32</td><td class="py-2 text-end tabular-nums">Nenhum</td></tr></tbody>
+        </table>
+      </div>
+      <p>A empresa não pode descontar as faltas dos dias de férias uma a uma; só pode aplicar essa tabela. Para ver o valor, use a <a class="text-link underline" href="/calculadora-ferias/">calculadora de férias</a>.</p>
+
+      <h2>O efeito no 13º salário</h2>
+      <p>Um mês só conta para o 13º se você trabalhou pelo menos 15 dias nele. Com 16 faltas ou mais sem justificativa em um mês de 30 dias, você perde 1/12 do <a class="text-link underline" href="/calculadora-13-salario/">13º salário</a>.</p>
+
+      <h2>Faltas que não podem ser descontadas</h2>
+      <p>O artigo 473 da CLT e outras leis protegem o salário em casos como estes. Entregue sempre o comprovante:</p>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>Doença, com atestado médico.</li>
+        <li>Morte de cônjuge, pais, avós, filhos, netos, irmãos ou dependente: até 2 dias seguidos.</li>
+        <li>Casamento: até 3 dias seguidos.</li>
+        <li>Licença-paternidade: 5 dias em 2026, com ampliação gradual a partir de janeiro de 2027 (Lei 15.371/2026).</li>
+        <li>Doação de sangue: 1 dia a cada 12 meses.</li>
+        <li>Vestibular, convocação da Justiça e serviço militar.</li>
+        <li>Exames preventivos de câncer: até 3 dias a cada 12 meses.</li>
+        <li>Levar filho de até 6 anos ao médico: 1 dia por ano.</li>
+      </ul>
+      <p>O acordo coletivo pode aumentar esses prazos.</p>
+
+      <h2>Perguntas frequentes</h2>
+      <details class="bt-faq"><summary>A empresa pode descontar o DSR de quem é mensalista?</summary><p>Muitas empresas descontam, com base no artigo 6º da Lei 605/1949. Há quem defenda que o mensalista já tem o descanso incluído no salário. Veja o que diz o acordo coletivo da sua categoria.</p></details>
+      <details class="bt-faq"><summary>Falta de meio período desconta o DSR?</summary><p>A lei exige cumprir todo o horário da semana, então atrasos e saídas antecipadas sem justificativa podem levar à perda do descanso. Muitas empresas descontam só as horas.</p></details>
+      <details class="bt-faq"><summary>Quantos minutos de atraso são tolerados?</summary><p>Variações de até 5 minutos em cada marcação, com o máximo de 10 minutos por dia, não são descontadas nem pagas como extra (artigo 58 da CLT).</p></details>
+      <details class="bt-faq"><summary>Faltar muito dá justa causa?</summary><p>Faltas repetidas podem levar a advertência, suspensão e justa causa por desídia. Trinta dias seguidos sem aparecer costumam ser tratados como abandono de emprego.</p></details>
+      <details class="bt-faq"><summary>A falta pode ser compensada em vez de descontada?</summary><p>Sim, se houver acordo de compensação ou banco de horas. Veja a <a class="text-link underline" href="/calculadora-banco-de-horas/">calculadora de banco de horas</a>.</p></details>
+      <details class="bt-faq"><summary>E se eu entrei ou saí da empresa no meio do mês?</summary><p>Aí o salário é proporcional aos dias de contrato. Use a <a class="text-link underline" href="/calculadora-salario-proporcional/">calculadora de salário proporcional</a>.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

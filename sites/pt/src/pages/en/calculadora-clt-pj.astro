@@ -1,0 +1,96 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import CltPjCalc from "../../components/CltPjCalc.tsx";
+import BarChart from "@bt/ui/BarChart.astro";
+import { cltYear, pjEquivalent, pjYear, simplesEffectiveRate } from "@bt/tools/br";
+
+const brl = new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" });
+const brl0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const pct = (n: number) => n.toLocaleString("en-US", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const c = cltYear({ gross: 6000, benefits: 800 });
+const opts = { accountant: 300 };
+const eq = pjEquivalent(c.net, opts)!;
+const pj9 = pjYear({ ...opts, monthlyBilling: 9000 });
+const pj9V = pjYear({ ...opts, monthlyBilling: 9000, regime: "minimo" });
+const table = [3000, 5000, 8000, 12000, 20000].map((g) => {
+  const t = cltYear({ gross: g, benefits: 800 }).net;
+  return { g, t, r: pjEquivalent(t, opts)!, v: pjEquivalent(t, { ...opts, regime: "minimo" })!, m11: pjEquivalent(t, { ...opts, months: 11 })! };
+});
+const rates = [10_000, 15_000, 20_000, 30_000, 50_000].map((b) => ({ b, iii: simplesEffectiveRate(b * 12, "III"), v: simplesEffectiveRate(b * 12, "V") }));
+---
+<Layout
+  bleed
+  lang="en"
+  title="CLT vs PJ calculator, Brazil 2026: what to invoice | Baitaan"
+  description="Compare a CLT job with working as a PJ in Brazil in 2026: holidays, 13th salary, FGTS and benefits against DAS, INSS and the accountant, and the invoice that breaks even."
+>
+  <ToolPage
+    heading="CLT vs PJ calculator for Brazil 2026"
+    lead={`To match a CLT salary of R$ 6,000 with R$ 800 in benefits, a PJ in the Simples needs to invoice about ${brl0.format(eq)} a month in 2026. A CLT salary comes with holidays, a 13th salary and FGTS, which a PJ has to put in the price.`}
+    updated="Updated: December 2026 · 2026 tables"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm", label: "Complementary Law 123/2006 (Simples Nacional), Annexes III and V and article 18, § 5-J" },
+      { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, articles 2, 3, 129 and 442-B" },
+      { href: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm", label: "Law 15.270/2025 (income tax exemption up to R$ 5,000 and withholding on profits)" },
+    ]}
+  >
+    <CltPjCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>How the comparison works</h2>
+      <p>Setting a gross salary against an invoice is misleading, because the two pay for different things. The calculator adds up what is left after a year on each side.</p>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>CLT (employee):</strong> 11 net salaries, holiday pay with the 1/3 bonus, the 13th salary, FGTS and benefits.</li>
+        <li><strong>PJ (your own company):</strong> everything you invoiced, minus the DAS, the INSS and income tax on your pró-labore (the partner's salary) and the accountant.</li>
+        <li><strong>Break-even:</strong> the monthly invoice at which both sides give the same amount for the year.</li>
+      </ul>
+
+      <h2>Example: R$ 6,000 as CLT or R$ 9,000 as a PJ</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">For the year</th><th class="py-2 text-end font-medium">CLT, R$ 6,000</th><th class="py-2 text-end font-medium">PJ, R$ 9,000</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Received</td><td class="py-2 text-end tabular-nums">{brl.format(c.salaries)} (11 net salaries)</td><td class="py-2 text-end tabular-nums">{brl.format(pj9.revenue)}</td></tr><tr class="border-t border-hair"><td class="py-2">Holiday pay with the 1/3, net</td><td class="py-2 text-end tabular-nums">{brl.format(c.holiday)}</td><td class="py-2 text-end tabular-nums">None</td></tr><tr class="border-t border-hair"><td class="py-2">13th salary, net</td><td class="py-2 text-end tabular-nums">{brl.format(c.thirteenth)}</td><td class="py-2 text-end tabular-nums">None</td></tr><tr class="border-t border-hair"><td class="py-2">FGTS</td><td class="py-2 text-end tabular-nums">{brl.format(c.fgts)}</td><td class="py-2 text-end tabular-nums">None</td></tr><tr class="border-t border-hair"><td class="py-2">Benefits</td><td class="py-2 text-end tabular-nums">{brl.format(c.perks)}</td><td class="py-2 text-end tabular-nums">You pay</td></tr><tr class="border-t border-hair"><td class="py-2">Taxes and accountant</td><td class="py-2 text-end tabular-nums">Already taken off</td><td class="py-2 text-end tabular-nums">{brl.format(pj9.das + pj9.inss + pj9.ir + pj9.accounting)}</td></tr><tr class="border-t border-hair"><td class="py-2"><strong>Total</strong></td><td class="py-2 text-end tabular-nums"><strong>{brl.format(c.net)}</strong></td><td class="py-2 text-end tabular-nums"><strong>{brl.format(pj9.net)}</strong></td></tr></tbody>
+        </table>
+      </div>
+      <p>Here the PJ uses the Fator R, with a pró-labore of {brl.format(pj9.proLabore)}, and works all 12 months. Under Annex V, {brl.format(pj9V.net)} would be left.</p>
+
+      <h2>What to invoice for each CLT salary</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">CLT salary</th><th class="py-2 text-end font-medium">Invoice with Fator R</th><th class="py-2 text-end font-medium">Invoice in Annex V</th><th class="py-2 text-end font-medium">With 1 month off</th></tr></thead>
+          <tbody>{table.map((r) => (<tr class="border-t border-hair"><td class="py-2">{brl0.format(r.g)}</td><td class="py-2 text-end tabular-nums">{brl0.format(r.r)}</td><td class="py-2 text-end tabular-nums">{brl0.format(r.v)}</td><td class="py-2 text-end tabular-nums">{brl0.format(r.m11)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>With R$ 800 of benefits, FGTS counted and R$ 300 for the accountant. The last column uses the Fator R and invoices 11 months, like someone who takes unpaid holidays. On small invoices both options give the same figure, because the minimum pró-labore is already over 28% of revenue.</p>
+      <BarChart caption="Monthly amount: CLT salary and the equivalent PJ invoice with the Fator R." legend={["CLT", "PJ"]} bars={table.map((r) => ({ label: brl0.format(r.g), values: [r.g, r.r], display: [brl0.format(r.g), brl0.format(r.r)] }))} />
+
+      <h2>Fator R: Annex III or Annex V</h2>
+      <p>Many knowledge jobs, such as programming, design, consulting and engineering, depend on the Fator R. It divides the payroll of the last 12 months, pró-labore included, by the revenue of the same period. At 28% or more the company is taxed under Annex III; below that, under Annex V.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Monthly revenue</th><th class="py-2 text-end font-medium">Effective rate, Annex III</th><th class="py-2 text-end font-medium">Effective rate, Annex V</th></tr></thead>
+          <tbody>{rates.map((r) => (<tr class="border-t border-hair"><td class="py-2">{brl0.format(r.b)}</td><td class="py-2 text-end tabular-nums">{pct(r.iii)}</td><td class="py-2 text-end tabular-nums">{pct(r.v)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>A higher pró-labore means more INSS and may bring income tax. The calculator takes both off, so you can see whether it pays. To try the minimum pró-labore, pick the second option.</p>
+
+      <h2>What the money doesn't show</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li><strong>Dismissal:</strong> only CLT gives notice pay, the 40% FGTS fine and unemployment insurance. See what it would be in the <a class="text-link underline" href="/en/calculadora-rescisao/">termination pay calculator</a>.</li>
+        <li><strong>Illness and retirement:</strong> a PJ contributes on the pró-labore. With the minimum pró-labore, INSS benefits are at the minimum too.</li>
+        <li><strong>Months without a contract:</strong> a PJ needs savings. Try 10 or 11 months invoiced.</li>
+        <li><strong>Freedom:</strong> as a PJ you can serve several clients and set your own hours.</li>
+      </ul>
+      <p>If the company wants fixed hours, obedience to a boss, exclusivity and only you doing the work, it may legally be a job, even with a PJ contract. In that case, talk to an employment lawyer or the union.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>How much more should a PJ charge than a CLT salary?</summary><p>It depends on the salary and the tax. In the table above, with the Fator R, the invoice goes from {brl0.format(table[0].r)} for a salary of R$ 3,000 to {brl0.format(table[4].r)} for one of R$ 20,000.</p></details>
+      <details class="bt-faq"><summary>Should FGTS be counted?</summary><p>It is your money, but it is locked until a dismissal, buying a home or retirement. Untick the box to compare only what reaches your account.</p></details>
+      <details class="bt-faq"><summary>Does a PJ pay tax on profits?</summary><p>Profit paid to the partner is free of income tax up to R$ 50,000 a month from the same company. Above that, 10% has been withheld on the whole amount since 2026, and Receita Federal applies the rule to the Simples too. The calculator includes it.</p></details>
+      <details class="bt-faq"><summary>Can I be an MEI instead of opening a company?</summary><p>Only if your activity is on the MEI list, which leaves out most knowledge professions, and within the revenue limit. Check the list on the Portal do Empreendedor.</p></details>
+      <details class="bt-faq"><summary>Do CLT employees on up to R$ 5,000 pay income tax in 2026?</summary><p>No. Under Law 15.270/2025 nothing is withheld up to R$ 5,000 a month, with a partial reduction up to R$ 7,350. See the <a class="text-link underline" href="/en/calculadora-salario-liquido/">net salary calculator</a>.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

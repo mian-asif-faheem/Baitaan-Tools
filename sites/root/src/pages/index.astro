@@ -106,6 +106,8 @@ const allTools = [
     ["/calculadora-aguinaldo/", "Aguinaldo", "At least 15 days’ pay, or the proportional part."],
     ["/calculadora-vacaciones/", "Vacaciones y prima vacacional", "Holiday days under article 76 and the 25% bonus."],
     ["/calculadora-isr/", "Calculadora ISR", "Income tax on wages from the 2026 SAT table."],
+    ["/calculadora-jornada-laboral/", "Jornada laboral y horas extra", "Overtime under the 46-hour week of 2027."],
+    ["/calculadora-ptu/", "PTU", "Your profit-sharing payment, with the legal cap."],
     ["/calculadora-dias-habiles/", "Días hábiles", "Working days between dates, without Mexico's holidays."],
     ["/foto-tamano-infantil/", "Foto tamaño infantil", "Passport, ID and child-size photos, ready to print."],
     ["/comprimir-pdf/", "Comprimir PDF", "Shrink a PDF to 1 MB or 2 MB, without uploading it."],
@@ -118,6 +120,9 @@ const allTools = [
     ["/calculadora-horas-extras/", "Horas extras e adicional noturno", "Overtime at 50% or 100%, night work and the DSR."],
     ["/calculadora-salario-proporcional/", "Salário proporcional", "Pay for part of a month, and absence deductions."],
     ["/calculadora-fgts/", "FGTS", "Balance, the 40% fine and what you can withdraw."],
+    ["/calculadora-clt-pj/", "CLT vs PJ", "The invoice that matches an employee’s salary."],
+    ["/calculadora-desconto-faltas/", "Desconto de faltas", "What an absence takes off your pay."],
+    ["/calculadora-banco-de-horas/", "Banco de horas", "Hours worked in the week and your hour bank balance."],
     ["/calculadora-dias-uteis/", "Dias úteis", "Working days between dates, without Brazil's holidays."],
     ["/foto-3x4/", "Foto 3x4", "3x4 photos on a 10x15 sheet, ready to print."],
     ["/comprimir-pdf/", "Comprimir PDF", "Shrink a PDF to 1 MB or 2 MB in your browser."],
@@ -134,6 +139,7 @@ const allTools = [
     ["/nihayat-alkhidma-uae/", "UAE end-of-service benefit", "Federal Decree-Law No. 33 of 2021."],
     ["/hasibat-altaminat/", "GOSI calculator", "Saudi social insurance deducted from pay."],
     ["/rateb-alijaza-uae/", "UAE leave salary", "Annual leave pay and the unused-leave payout."],
+    ["/hasibat-ayyam-alamal/", "Gulf working days", "Working days in Saudi Arabia and the UAE, without holidays."],
     ["/hasibat-addariba/", "VAT calculator", "15% Saudi Arabia, 5% UAE and Oman, 10% Bahrain."],
     ["/hasibat-azzakat/", "Zakat calculator", "The nisab and 2.5% of what you own."],
     ["/maqas-assura/", "Photo size for printing", "Passport and ID photos sized for printing."],
@@ -146,6 +152,7 @@ const toolCount = allTools.reduce((n, g) => n + g.tools.length, 0);
 const nTools = (s: (typeof allTools)[number]["site"]) => allTools.find((g) => g.site === s)!.tools.length;
 
 const news = [
+  { date: "Dec 2026", title: "Six more tools for 2027", text: "Mexico’s 46-hour week and PTU, Brazil’s CLT vs PJ, absences and hour bank, and working days in Saudi Arabia and the UAE.", href: "#all-tools", link: "See all tools" },
   { date: "Dec 2026", title: "Arabic articles section", text: "Eight practical guides on end-of-service, zakat, Ramadan and the Hijri calendar, each with worked examples and official sources.", href: "https://ar.baitaandessigns.com/maqalat/", link: "Read the articles" },
   { date: "Dec 2026", title: "Six new tools", text: "Mexico ISR and working days, Brazil FGTS and working days, Saudi GOSI and UAE leave salary.", href: "#all-tools", link: "See all tools" },
   { date: "Dec 2026", title: "Guides for 2027", text: "Ramadan working hours, the Eid holidays and every public holiday in 2027 in Mexico, Brazil, Saudi Arabia and the UAE.", href: "/guides/", link: "All guides" },

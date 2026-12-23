@@ -52,3 +52,6 @@ export { horasExtras, NIGHT_HOUR_FACTOR } from "./horas";
 export { rescisao, avisoPrevioDays, type TipoRescisao } from "./rescisao";
 export { salarioProporcional } from "./proporcional";
 export * from "./fgts";
+export * from "./pj";
+export * from "./faltas";
+export * from "./banco";

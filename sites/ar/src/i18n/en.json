@@ -350,5 +350,26 @@
     "dailyBasic": "Daily basic wage (÷ 30)",
     "none": "No annual leave is earned before 6 months of service.",
     "disclaimer": "Estimate under article 29 of Federal Decree-Law No. 33 of 2021 and article 19 of its Executive Regulations. Your contract may give you more."
+  },
+  "work": {
+    "country": "Country",
+    "sa": "Saudi Arabia",
+    "ae": "UAE",
+    "mode": "What do you want to work out?",
+    "modeCount": "Days between dates",
+    "modeAdd": "Add working days",
+    "start": "Start date",
+    "end": "End date",
+    "days": "Working days to add",
+    "daysHint": "Use a negative number to count backwards.",
+    "saturdays": "Saturday is a working day",
+    "includeStart": "Count the start date",
+    "resultCount": "Working days",
+    "resultAdd": "Resulting date",
+    "calendar": "Calendar days",
+    "weekends": "Weekly rest days",
+    "holidays": "Holidays on working days",
+    "none": "No public holidays on working days in these dates.",
+    "note": "Counts the private-sector holidays by the Umm al-Qura calendar; the Eid dates are confirmed by moon sighting. Compensation days and your employer's own holidays are not included."
   }
 }

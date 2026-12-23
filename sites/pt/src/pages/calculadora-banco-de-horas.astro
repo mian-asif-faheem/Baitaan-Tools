@@ -1,0 +1,84 @@
+---
+import Layout from "../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import BancoHorasCalc from "../components/BancoHorasCalc.tsx";
+import { bancoDeHoras, hText } from "@bt/tools/br";
+
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const day = (start: string, end: string) => ({ start, end, pause: 60, expected: true });
+const days = [day("08:00", "18:30"), day("08:00", "17:00"), day("08:00", "16:00"), day("08:00", "19:00"), day("08:00", "17:00")];
+const ex = bancoDeHoras({ days, target: 480, previous: 240, monthlySalary: 3000 });
+const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) => (s / 220) * 1.5 * h) }));
+---
+<Layout
+  bleed
+  title="Calculadora de banco de horas e horas trabalhadas | Baitaan"
+  description="Some suas horas trabalhadas na semana, com intervalo e turno da noite, e veja o saldo do banco de horas e quanto ele vale em dinheiro. Grátis e sem cadastro."
+>
+  <ToolPage
+    heading="Calculadora de banco de horas"
+    lead={`Digite a entrada, a saída e o intervalo de cada dia. A calculadora soma as horas trabalhadas, compara com a sua jornada e mostra o saldo do banco de horas, a seu favor ou não.`}
+    updated="Atualizado: dezembro de 2026"
+    sourcesHeading="Fontes"
+    sources={[
+      { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, arts. 58, 59, 66 e 71" },
+    ]}
+  >
+    <BancoHorasCalc client:load />
+
+    <Fragment slot="guide">
+      <h2>Como o saldo é calculado</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Horas do dia:</strong> saída menos entrada, menos o intervalo. Se a saída é mais cedo que a entrada, a calculadora entende que o turno passou da meia-noite.</li>
+        <li><strong>Diferença:</strong> horas do dia menos a sua jornada. Oito horas e meia em uma jornada de 8 horas dão +0h30.</li>
+        <li><strong>Folga compensada:</strong> deixe os horários em branco e a caixa “Dia de jornada” marcada. O dia inteiro sai do saldo.</li>
+        <li><strong>Saldo:</strong> a soma das diferenças da semana mais o saldo anterior.</li>
+      </ol>
+
+      <h2>Exemplo de uma semana</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Dia</th><th class="py-2 text-end font-medium">Entrada</th><th class="py-2 text-end font-medium">Saída</th><th class="py-2 text-end font-medium">Trabalhado</th><th class="py-2 text-end font-medium">Saldo</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Segunda</td><td class="py-2 text-end tabular-nums">{days[0].start}</td><td class="py-2 text-end tabular-nums">{days[0].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[0].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[0].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Terça</td><td class="py-2 text-end tabular-nums">{days[1].start}</td><td class="py-2 text-end tabular-nums">{days[1].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[1].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[1].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Quarta</td><td class="py-2 text-end tabular-nums">{days[2].start}</td><td class="py-2 text-end tabular-nums">{days[2].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[2].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[2].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Quinta</td><td class="py-2 text-end tabular-nums">{days[3].start}</td><td class="py-2 text-end tabular-nums">{days[3].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[3].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[3].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Sexta</td><td class="py-2 text-end tabular-nums">{days[4].start}</td><td class="py-2 text-end tabular-nums">{days[4].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[4].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[4].diff)}</td></tr></tbody>
+        </table>
+      </div>
+      <p>Com uma hora de almoço e jornada de 8 horas, a semana fecha em {hText(ex.week)}. Somando 4 horas que já estavam no banco, o saldo é de <strong>{hText(ex.balance)}</strong>. Se o contrato terminasse hoje, essas horas valeriam {brl.format(ex.payout)} para um salário de R$ 3.000.</p>
+
+      <h2>Quanto vale o saldo em dinheiro</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Saldo</th><th class="py-2 text-end font-medium">Salário de R$ 1.621</th><th class="py-2 text-end font-medium">Salário de R$ 3.000</th><th class="py-2 text-end font-medium">Salário de R$ 5.000</th></tr></thead>
+          <tbody>{value.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.h} h</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[0])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[1])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[2])}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>Salário ÷ 220 × 1,5, o adicional mínimo de 50%. O acordo coletivo pode prever mais. Para horas pagas no mês, com adicional noturno e DSR, use a <a class="text-link underline" href="/calculadora-horas-extras/">calculadora de horas extras</a>.</p>
+
+      <h2>Prazo para compensar</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Tipo de acordo</th><th class="py-2 text-start font-medium">Prazo para compensar</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Acordo individual, escrito ou não</td><td class="py-2">No mesmo mês</td></tr><tr class="border-t border-hair"><td class="py-2">Acordo individual escrito</td><td class="py-2">Até 6 meses</td></tr><tr class="border-t border-hair"><td class="py-2">Acordo ou convenção coletiva</td><td class="py-2">Até 1 ano</td></tr></tbody>
+        </table>
+      </div>
+      <p>Passado o prazo, o que não foi compensado deve ser pago como hora extra. Se o contrato terminar antes, o saldo a favor do trabalhador entra na <a class="text-link underline" href="/calculadora-rescisao/">rescisão</a>, calculado sobre o salário da data da saída.</p>
+
+      <h2>Limites que valem mesmo com banco de horas</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>No máximo 10 horas de trabalho por dia.</li>
+        <li>Intervalo de pelo menos 1 hora em jornadas acima de 6 horas, e de 15 minutos entre 4 e 6 horas. Um acordo coletivo pode reduzir a 1 hora para 30 minutos.</li>
+        <li>Pelo menos 11 horas de descanso entre um dia de trabalho e o outro.</li>
+        <li>Pequenas variações de até 5 minutos por marcação, e 10 por dia, não contam.</li>
+      </ul>
+
+      <h2>Jornada de 8:00 ou de 8:48?</h2>
+      <p>Na semana de 44 horas, quem trabalha de segunda a sexta faz 8 horas e 48 minutos por dia para não trabalhar no sábado. Com 40 horas semanais, são 8 horas. Na escala com sábado, são 8 horas de segunda a sexta e 4 no sábado: nesse caso, some o sábado à parte.</p>
+
+      <h2>Perguntas frequentes</h2>
+      <details class="bt-faq"><summary>A empresa pode descontar horas negativas?</summary><p>Depende do acordo. Horas que você deve por faltas ou atrasos podem ser descontadas; horas que faltaram porque a empresa dispensou você são mais discutidas. Veja o que diz o acordo do banco de horas.</p></details>
+      <details class="bt-faq"><summary>Posso ver o meu saldo a qualquer momento?</summary><p>A empresa deve manter o controle e deixar você acompanhar o saldo. Sem isso, a Justiça do Trabalho pode considerar o banco de horas inválido e mandar pagar as horas extras.</p></details>
+      <details class="bt-faq"><summary>Hora extra no domingo entra no banco?</summary><p>Só se o acordo prever, e muitas convenções contam essas horas em dobro. A calculadora soma uma por uma.</p></details>
+      <details class="bt-faq"><summary>Os meus horários ficam salvos?</summary><p>Não. Tudo é calculado no seu aparelho e some quando você fecha a página. Anote o saldo final para usar como saldo anterior na próxima semana.</p></details>
+      <details class="bt-faq"><summary>E se eu faltei o dia todo?</summary><p>Se a falta for compensada pelo banco, deixe o dia em branco com a caixa marcada. Se for descontada do salário, veja a <a class="text-link underline" href="/calculadora-desconto-faltas/">calculadora de desconto de faltas</a>.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

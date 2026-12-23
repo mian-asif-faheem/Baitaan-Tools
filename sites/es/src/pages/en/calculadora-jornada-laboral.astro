@@ -1,0 +1,91 @@
+---
+import Layout from "../../components/Layout.astro";
+import ToolPage from "@bt/ui/ToolPage.astro";
+import JornadaCalc from "../../components/JornadaCalc.tsx";
+import BarChart from "@bt/ui/BarChart.astro";
+import { JORNADA_YEARS, jornada, jornadaLimits } from "@bt/tools/mx";
+
+const mxn = new Intl.NumberFormat("en-US", { style: "currency", currency: "MXN" });
+const years = JORNADA_YEARS.map((y) => ({ y, d: jornadaLimits(y), m: jornadaLimits(y, "mixta"), n: jornadaLimits(y, "nocturna") }));
+const D = 400; // $12,000 a month ÷ 30
+const ex = jornada({ dailySalary: D, hoursWorked: 48, year: 2027 });
+const ex58 = jornada({ dailySalary: D, hoursWorked: 58, year: 2027 });
+const by48 = JORNADA_YEARS.map((y) => ({ y, r: jornada({ dailySalary: D, hoursWorked: 48, year: y }) }));
+const MIN27 = 348.12; // CONASAMI, DOF 21 Dec 2026, general zone
+const wages = [MIN27, 400, 500, 700, 1000].map((d) => ({ d, r: jornada({ dailySalary: d, hoursWorked: 48, year: 2027 }), one: jornada({ dailySalary: d, hoursWorked: 47, year: 2027 }), tri: jornada({ dailySalary: d, hoursWorked: 56, year: 2027 }) }));
+---
+<Layout
+  bleed
+  lang="en"
+  title="Mexico overtime calculator 2027: the 46-hour week | Baitaan"
+  description="Work out the overtime you are owed in Mexico under the 46-hour week of 2027: double and triple hours by shift, and how the limit falls to 40 hours in 2030."
+>
+  <ToolPage
+    heading="Mexico working hours and overtime calculator 2027"
+    lead={`From 1 January 2027 the longest ordinary working week in Mexico falls from 48 to 46 hours. Anything above it is overtime: if you stay at 48 hours on MXN 12,000 a month, that is 2 hours at double pay, ${mxn.format(ex.overtimePay)} more a week.`}
+    updated="Updated: December 2026 · Rules for 2026 to 2030"
+    sourcesHeading="Sources"
+    sources={[
+      { href: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFT.pdf", label: "Federal Labour Law (LFT), articles 58 to 69" },
+      { href: "https://www.dof.gob.mx/", label: "Official Gazette (DOF): amendment of 1 May 2026 (40-hour week)" },
+      { href: "https://www.gob.mx/conasami", label: "CONASAMI: minimum wages for 2027 (DOF, 21 December 2026)" },
+    ]}
+  >
+    <JornadaCalc client:load lang="en" />
+
+    <Fragment slot="guide">
+      <h2>The longest working week, year by year</h2>
+      <p>The amendment to the Federal Labour Law takes two hours off the week every 1 January. Night shifts were already at 42 hours and mixed shifts at 45, so those change later.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Year</th><th class="py-2 text-end font-medium">Day shift</th><th class="py-2 text-end font-medium">Mixed</th><th class="py-2 text-end font-medium">Night</th><th class="py-2 text-end font-medium">Double-pay limit</th></tr></thead>
+          <tbody>{years.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.y}</td><td class="py-2 text-end tabular-nums">{r.d.week} h</td><td class="py-2 text-end tabular-nums">{r.m.week} h</td><td class="py-2 text-end tabular-nums">{r.n.week} h</td><td class="py-2 text-end tabular-nums">{r.d.doubleCap} h</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>The daily maximum doesn't change: 8 hours on a day shift, 7.5 mixed and 7 at night. Day work is between 6:00 and 20:00, night work between 20:00 and 6:00. A shift is mixed if it takes in both, with less than three and a half hours at night; with more, it counts as a night shift.</p>
+
+      <h2>How overtime is paid</h2>
+      <ol class="ms-5 list-decimal space-y-2">
+        <li><strong>Your hourly wage:</strong> the daily wage divided by the hours of your shift. MXN 12,000 a month is 400 a day and {mxn.format(ex.hourly)} an hour on a day shift.</li>
+        <li><strong>Double pay:</strong> the first 9 overtime hours of the week in 2027. They can't be more than 4 in a day, or on more than 4 days of the week.</li>
+        <li><strong>Triple pay:</strong> the hours above that limit. The law doesn't allow more than 4 of them a week.</li>
+        <li><strong>Daily limit:</strong> ordinary hours and overtime together can't pass 12 hours.</li>
+      </ol>
+      <p>Overtime is paid on top of your normal wage. The amendment also bans cutting wages or benefits because the week is shorter.</p>
+
+      <h2>Example: 48 hours a week in 2027</h2>
+      <p>Someone earns MXN 12,000 a month and the company keeps the Monday to Saturday schedule of 8 hours a day. In 2026 that was a normal week. In 2027, hours 47 and 48 are overtime: 2 × {mxn.format(ex.hourly)} × 2 = <strong>{mxn.format(ex.overtimePay)}</strong> a week.</p>
+      <p>At 58 hours there are {ex58.overtime} overtime hours: {ex58.doubleHours} at double pay ({mxn.format(ex58.doublePay)}) and {ex58.tripleHours} at triple ({mxn.format(ex58.triplePay)}). That is <strong>{mxn.format(ex58.overtimePay)}</strong> on top of the wage.</p>
+
+      <h2>If your schedule stays at 48 hours</h2>
+      <BarChart caption="Extra pay a week for 48 hours of work on MXN 12,000 a month, by year." bars={by48.map((b) => ({ label: String(b.y), values: [b.r.overtimePay], display: [`${mxn.format(b.r.overtimePay)} (${b.r.overtime} h)`] }))} />
+      <p>Always paying the extra hours doesn't make a fixed 48-hour schedule legal: article 66 only allows longer hours in extraordinary circumstances, and nobody has to work more than the law permits.</p>
+
+      <h2>What overtime is worth by wage</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Daily wage</th><th class="py-2 text-end font-medium">Normal hour</th><th class="py-2 text-end font-medium">Double hour</th><th class="py-2 text-end font-medium">2 double hours</th><th class="py-2 text-end font-medium">10 overtime hours</th></tr></thead>
+          <tbody>{wages.map((w) => (<tr class="border-t border-hair"><td class="py-2">{mxn.format(w.d)}</td><td class="py-2 text-end tabular-nums">{mxn.format(w.r.hourly)}</td><td class="py-2 text-end tabular-nums">{mxn.format(w.one.overtimePay)}</td><td class="py-2 text-end tabular-nums">{mxn.format(w.r.overtimePay)}</td><td class="py-2 text-end tabular-nums">{mxn.format(w.tri.overtimePay)}</td></tr>))}</tbody>
+        </table>
+      </div>
+      <p>The first row is the general minimum wage for 2027. The last column adds 9 hours at double pay and one at triple, on a day shift.</p>
+
+      <h2>What to check on your payslip</h2>
+      <ul class="ms-5 list-disc space-y-1">
+        <li>Overtime is listed separately, with how many hours are double and how many triple.</li>
+        <li>Your daily wage has not gone down with the shorter week.</li>
+        <li>The hours recorded match the hours you worked. Keep your own note of when you start and finish.</li>
+        <li>Work on a Sunday carries a premium of at least 25% if it is part of your schedule, and a public holiday is paid separately: see the <a class="text-link underline" href="/en/calculadora-dias-habiles/">2027 holidays</a>.</li>
+      </ul>
+      <p>Half of the pay for overtime within the legal limits is free of ISR, up to 5 UMA a week (MXN 586.55 with the 2026 UMA). On the minimum wage, all of it is. For the tax on your wage use the <a class="text-link underline" href="/en/calculadora-isr/">ISR calculator</a>, and if you leave with overtime unpaid, add it to your <a class="text-link underline" href="/en/calculadora-finiquito/">finiquito</a>.</p>
+
+      <h2>Frequently asked questions</h2>
+      <details class="bt-faq"><summary>When does the 46-hour week start?</summary><p>On 1 January 2027. It then falls to 44 hours in 2028, 42 in 2029 and 40 in 2030.</p></details>
+      <details class="bt-faq"><summary>Can my pay be cut because I work fewer hours?</summary><p>No. The amendment says the shorter week can't reduce wages or benefits.</p></details>
+      <details class="bt-faq"><summary>Does the reform give two days off a week?</summary><p>It doesn't make them obligatory. The law still requires at least one paid rest day for every six days of work. Employers and workers can agree to spread the hours over five days.</p></details>
+      <details class="bt-faq"><summary>Can I refuse overtime?</summary><p>Nobody has to work longer than the law permits. Within the limit, overtime is only for extraordinary circumstances at the company.</p></details>
+      <details class="bt-faq"><summary>Can someone under 18 work overtime?</summary><p>No, it is banned.</p></details>
+      <details class="bt-faq"><summary>My contract is for 40 hours. When does overtime start?</summary><p>From hour 41, if your contract sets a shorter week than the law. Enter your contract hours in the calculator.</p></details>
+    </Fragment>
+  </ToolPage>
+</Layout>

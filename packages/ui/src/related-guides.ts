@@ -35,6 +35,12 @@ const BY_TOOL: Record<string, Key[]> = {
   "calculadora-isr": ["bonus"],
   "calculadora-fgts": ["severance"],
   "rateb-alijaza-uae": ["severance", "eid"],
+  "calculadora-jornada-laboral": ["holidays"],
+  "calculadora-ptu": ["bonus"],
+  "calculadora-clt-pj": ["bonus", "severance"],
+  "calculadora-desconto-faltas": ["holidays"],
+  "calculadora-banco-de-horas": ["severance"],
+  "hasibat-ayyam-alamal": ["holidays", "eid"],
 };
 
 /** Guides for a page path such as "/en/calculadora-finiquito/". */
