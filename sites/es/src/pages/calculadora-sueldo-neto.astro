@@ -20,7 +20,7 @@ const periods = [10000, 12000, 15000, 20000, 25000, 30000].map((g) => {
 });
 const minWages = [
   { es: "General", en: "General", a: MX_2026.minimumWage.general, b: MX_2027.minimumWage.general },
-  { es: "Zona Libre de la Frontera Norte", en: "Northern Border Free Zone", a: MX_2026.minimumWage.frontera, b: MX_2027.minimumWage.frontera },
+  { es: "Frontera norte", en: "Northern border", a: MX_2026.minimumWage.frontera, b: MX_2027.minimumWage.frontera },
 ];
 ---
 <Layout
@@ -159,8 +159,8 @@ const minWages = [
       <p>El 1 de enero de 2027 el salario mínimo general sube 10.5% y el de la frontera norte, 5%. Si es tu único ingreso, recibes el sueldo completo: no te retienen ISR y tu patrón paga tus cuotas del IMSS.</p>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Zona</th><th class="py-2 ps-3 text-end font-medium">Diario 2026</th><th class="py-2 ps-3 text-end font-medium">Diario 2027</th><th class="py-2 ps-3 text-end font-medium">Quincena 2027</th><th class="py-2 ps-3 text-end font-medium">Mensual 2027</th></tr></thead>
-          <tbody>{minWages.map((w) => (<tr class="border-t border-hair"><td class="py-2">{w.es}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format(w.a)}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format(w.b)}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format(w.b * 15)}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format((w.b * 365) / 12)}</td></tr>))}</tbody>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Zona</th><th class="py-2 ps-3 text-end font-medium">Diario 2026</th><th class="py-2 ps-3 text-end font-medium">Diario 2027</th><th class="py-2 ps-3 text-end font-medium">Mensual 2027</th></tr></thead>
+          <tbody>{minWages.map((w) => (<tr class="border-t border-hair"><td class="py-2">{w.es}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format(w.a)}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format(w.b)}</td><td class="py-2 ps-3 text-end tabular-nums">{mxn.format((w.b * 365) / 12)}</td></tr>))}</tbody>
         </table>
       </div>
       <p>El mensual es el diario por 365 entre 12, como lo publica la CONASAMI. Si te pagan por 30 días, son {mxn.format(MX_2027.minimumWage.general * 30)}.</p>

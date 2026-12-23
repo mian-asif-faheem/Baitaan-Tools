@@ -21,7 +21,7 @@ const periods = [10000, 12000, 15000, 20000, 25000, 30000].map((g) => {
 });
 const minWages = [
   { es: "General", en: "General", a: MX_2026.minimumWage.general, b: MX_2027.minimumWage.general },
-  { es: "Zona Libre de la Frontera Norte", en: "Northern Border Free Zone", a: MX_2026.minimumWage.frontera, b: MX_2027.minimumWage.frontera },
+  { es: "Frontera norte", en: "Northern border", a: MX_2026.minimumWage.frontera, b: MX_2027.minimumWage.frontera },
 ];
 ---
 <Layout
@@ -162,8 +162,8 @@ const minWages = [
       <p>On 1 January 2027 the general minimum wage rises 10.5% and the northern border one 5%. If it is your only income you keep all of it: no ISR is withheld and your employer pays your IMSS contributions.</p>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Zone</th><th class="py-2 ps-3 text-end font-medium">Daily 2026</th><th class="py-2 ps-3 text-end font-medium">Daily 2027</th><th class="py-2 ps-3 text-end font-medium">15 days 2027</th><th class="py-2 ps-3 text-end font-medium">Monthly 2027</th></tr></thead>
-          <tbody>{minWages.map((w) => (<tr class="border-t border-hair"><td class="py-2">{w.en}</td><td class="py-2 ps-3 text-end tabular-nums">{fmt.format(w.a)}</td><td class="py-2 ps-3 text-end tabular-nums">{fmt.format(w.b)}</td><td class="py-2 ps-3 text-end tabular-nums">{fmt.format(w.b * 15)}</td><td class="py-2 ps-3 text-end tabular-nums">{fmt.format((w.b * 365) / 12)}</td></tr>))}</tbody>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Zone</th><th class="py-2 ps-3 text-end font-medium">Daily 2026</th><th class="py-2 ps-3 text-end font-medium">Daily 2027</th><th class="py-2 ps-3 text-end font-medium">Monthly 2027</th></tr></thead>
+          <tbody>{minWages.map((w) => (<tr class="border-t border-hair"><td class="py-2">{w.en}</td><td class="py-2 ps-3 text-end tabular-nums">{fmt.format(w.a)}</td><td class="py-2 ps-3 text-end tabular-nums">{fmt.format(w.b)}</td><td class="py-2 ps-3 text-end tabular-nums">{fmt.format((w.b * 365) / 12)}</td></tr>))}</tbody>
         </table>
       </div>
       <p>The monthly figure is the daily one times 365 divided by 12, as CONASAMI publishes it. Paid for 30 days, it is {fmt.format(MX_2027.minimumWage.general * 30)}.</p>
