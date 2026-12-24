@@ -1,11 +1,13 @@
 import { useMemo, useState } from "preact/hooks";
 import { cltYear, pjEquivalent, pjYear, type PjRegime } from "@bt/tools/br";
+import { usePayYear, YearToggle } from "./pay-year";
 import { getT, locale, type Lang } from "../i18n";
 import { Check, NumberField, Note, Result, Rows, Toggle, money } from "./form";
 
 export default function CltPjCalc({ lang = "pt" }: { lang?: Lang }) {
   const L = getT(lang).pj;
   const brl = money(lang);
+  const { rates, note, year, setYear } = usePayYear(lang);
   const pct = (n: number) => n.toLocaleString(locale(lang), { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 2 });
   const [gross, setGross] = useState("6000");
   const [benefits, setBenefits] = useState("800");
@@ -19,14 +21,14 @@ export default function CltPjCalc({ lang = "pt" }: { lang?: Lang }) {
     const g = Number(gross), b = Number(billing), m = Math.trunc(Number(months));
     if (!(g > 0) || !(m >= 1 && m <= 12)) return null;
     try {
-      const clt = cltYear({ gross: g, benefits: Math.max(0, Number(benefits) || 0), includeFgts: fgts });
+      const clt = cltYear({ gross: g, benefits: Math.max(0, Number(benefits) || 0), includeFgts: fgts }, rates);
       const opts = { months: m, regime, accountant: Math.max(0, Number(accountant) || 0) };
-      const pj = b > 0 && b * m <= 4_800_000 ? pjYear({ ...opts, monthlyBilling: b }) : null;
-      return { clt, pj, b, equal: pjEquivalent(clt.net, opts) };
+      const pj = b > 0 && b * m <= 4_800_000 ? pjYear({ ...opts, monthlyBilling: b }, rates) : null;
+      return { clt, pj, b, equal: pjEquivalent(clt.net, opts, rates) };
     } catch {
       return null;
     }
-  }, [gross, benefits, billing, months, accountant, regime, fgts]);
+  }, [gross, benefits, billing, months, accountant, regime, fgts, rates]);
 
   const diff = r?.pj ? r.pj.net - r.clt.net : 0;
   const sub = r?.pj
@@ -35,6 +37,7 @@ export default function CltPjCalc({ lang = "pt" }: { lang?: Lang }) {
   return (
     <div class="bt-tool">
       <form class="bt-panel grid gap-6 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+        <YearToggle class="sm:col-span-2" lang={lang} value={year} onChange={setYear} />
         <NumberField label={L.clt} value={gross} onInput={setGross} min={0} />
         <NumberField label={L.benefits} hint={L.benefitsHint} value={benefits} onInput={setBenefits} min={0} />
         <NumberField label={L.billing} value={billing} onInput={setBilling} min={0} />
@@ -87,7 +90,7 @@ export default function CltPjCalc({ lang = "pt" }: { lang?: Lang }) {
       ) : (
         <Result label={L.result} amount="—" />
       )}
-      <Note>{L.disclaimer}</Note>
+      <Note>{L.disclaimer}{note}</Note>
     </div>
   );
 }

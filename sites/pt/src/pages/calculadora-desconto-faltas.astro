@@ -11,7 +11,7 @@ const f2 = faltas({ monthlySalary: S, absences: 2, weeks: 1 });
 const f22 = faltas({ monthlySalary: S, absences: 2, weeks: 2 });
 const fh = faltas({ monthlySalary: S, absences: 1, weeks: 1, holidays: 1 });
 const late = faltas({ monthlySalary: S, absences: 0, weeks: 0, lateHours: 2 });
-const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthlySalary: s, absences: 1, weeks: 1 }), b: faltas({ monthlySalary: s, absences: 2, weeks: 1 }), c: faltas({ monthlySalary: s, absences: 3, weeks: 3 }) }));
+const table = [1621, 1743, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthlySalary: s, absences: 1, weeks: 1 }), b: faltas({ monthlySalary: s, absences: 2, weeks: 1 }), c: faltas({ monthlySalary: s, absences: 3, weeks: 3 }) }));
 ---
 <Layout
   bleed
@@ -58,7 +58,7 @@ const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthl
           <tbody>{table.map((r) => (<tr class="border-t border-hair"><td class="py-2">{brl.format(r.s)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.a.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.b.total)}</td><td class="py-2 text-end tabular-nums">{brl.format(r.c.total)}</td></tr>))}</tbody>
         </table>
       </div>
-      <p>A primeira linha é o salário mínimo de 2026.</p>
+      <p>As duas primeiras linhas são os salários mínimos de 2026 e de 2027.</p>
 
       <h2>O efeito nas férias</h2>
       <p>As faltas sem justificativa dos 12 meses do período aquisitivo reduzem os dias de férias, segundo o artigo 130 da CLT:</p>

@@ -134,7 +134,7 @@ export default function RescisaoCalc({ lang = "pt" }: { lang?: Lang }) {
       ) : (
         <Result class="sm:col-span-2" label={L.result} amount="—" />
       )}
-      <Note>{L.disclaimer}</Note>
+      <Note>{L.disclaimer}{end >= "2027-01-01" && ` ${C.note2027}`}</Note>
     </div>
   );
 }

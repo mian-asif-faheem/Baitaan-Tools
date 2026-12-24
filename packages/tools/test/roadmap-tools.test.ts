@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MX_2026, MX_2027, calculoIsr, finiquito, jornada, jornadaLimits, mxRatesOn, ptu, sueldoNeto } from "../src/mx";
-import { bancoDeHoras, cltYear, faltas, fullTimeWeek, hText, horasExtras, hm, pjEquivalent, pjYear, simplesEffectiveRate, workedMinutes } from "../src/br";
+import { BR_2026, BR_2027, brRatesOn, netSalary, rescisao, bancoDeHoras, cltYear, faltas, fullTimeWeek, hText, horasExtras, hm, pjEquivalent, pjYear, simplesEffectiveRate, workedMinutes } from "../src/br";
 import { gulfHolidays, gulfHolidaysBetween, GULF_WEEKEND } from "../src/holidays/gulf";
 import { workingDays } from "../src/holidays";
 
@@ -176,5 +176,22 @@ describe("BR shorter week (EC 141/2026)", () => {
   });
   it("a full-time hour late costs 1/210", () => {
     expect(faltas({ monthlySalary: 2100, absences: 0, weeks: 0, lateHours: 2 }).lateCut).toBe(20);
+  });
+});
+
+describe("BR minimum wage 2027", () => {
+  it("applies from 1 January 2027", () => {
+    expect([brRatesOn("2026-12-31").minimumWage, brRatesOn("2027-01-01").minimumWage]).toEqual([1621, 1743]);
+    expect(BR_2027.inss.slice(1)).toEqual(BR_2026.inss.slice(1));
+  });
+  it("published net: 1,743 → 1,612.27 in 2027 and 1,610.44 by the 2026 table", () => {
+    expect(netSalary({ gross: 1743 }, BR_2027).net).toBe(1612.27);
+    expect(netSalary({ gross: 1743 }).net).toBe(1610.44);
+    expect(netSalary({ gross: 5000 }, BR_2027).irrf).toBe(0);
+  });
+  it("PJ minimum pró-labore and termination pay follow the year", () => {
+    expect(pjYear({ monthlyBilling: 10000, regime: "minimo" }, BR_2027).proLabore).toBe(1743);
+    const d = (endDate: string) => rescisao({ monthlySalary: 3000, startDate: "2024-01-01", endDate, tipo: "justaCausa" }).deductions[0].amount;
+    expect(d("2026-12-31") - d("2027-01-31")).toBeCloseTo(1.83, 2);
   });
 });

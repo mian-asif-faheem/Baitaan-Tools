@@ -56,7 +56,9 @@
     "irReduction": "Law 15.270 reduction",
     "net": "Net amount",
     "gross": "Gross total",
-    "days": "days"
+    "days": "days",
+    "year": "Year of the pay",
+    "note2027": "For 2027 this already uses the minimum wage of R$ 1,743 and the first INSS band up to that amount. The other INSS bands are the latest published; we will update them when the January table comes out."
   },
   "net": {
     "gross": "Gross salary (R$)",

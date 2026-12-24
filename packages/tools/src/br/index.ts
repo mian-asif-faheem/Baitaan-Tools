@@ -1,6 +1,7 @@
 import { BR_2026 } from "./rates-2026";
 
 export { BR_2026 };
+export { BR_2027, brRatesOn } from "./rates-2027";
 export { round2, inss, irrf, type BrRates, type IrrfInput, type IrrfResult } from "./core";
 import { inss, irrf, round2, type BrRates } from "./core";
 

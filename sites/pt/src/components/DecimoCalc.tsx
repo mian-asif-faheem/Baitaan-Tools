@@ -1,5 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { decimoTerceiro } from "@bt/tools/br";
+import { usePayYear } from "./pay-year";
 import { getT, type Lang } from "../i18n";
 import { NumberField, Result, Rows, money, Note } from "./form";
 
@@ -9,6 +10,7 @@ export default function DecimoCalc({ lang = "pt" }: { lang?: Lang }) {
   const L = t.decimo;
   const C = t.common;
   const brl = money(lang);
+  const { rates, note } = usePayYear(lang);
   const [salary, setSalary] = useState("3000");
   const [months, setMonths] = useState("12");
   const [extras, setExtras] = useState("0");
@@ -23,8 +25,8 @@ export default function DecimoCalc({ lang = "pt" }: { lang?: Lang }) {
       monthsWorked: m,
       averageExtras: Math.max(0, Number(extras) || 0),
       dependents: Math.max(0, Math.floor(Number(deps) || 0)),
-    });
-  }, [salary, months, extras, deps]);
+    }, rates);
+  }, [salary, months, extras, deps, rates]);
 
   return (
     <div class="bt-tool">
@@ -52,7 +54,7 @@ export default function DecimoCalc({ lang = "pt" }: { lang?: Lang }) {
       ) : (
         <Result class="sm:col-span-2" label={L.result} amount="—" />
       )}
-      <Note>{L.disclaimer}</Note>
+      <Note>{L.disclaimer}{note}</Note>
     </div>
   );
 }

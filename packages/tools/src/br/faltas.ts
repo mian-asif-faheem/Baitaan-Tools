@@ -6,7 +6,8 @@
  * Holidays: art. 130 CLT scale by absences in the 12-month period. 13th salary: a month counts with 15 or more
  * days worked (Lei 4.090/1962 art. 1 § 2).
  */
-import { round2 } from "./core";
+import { round2, type BrRates } from "./core";
+import { BR_2026 } from "./rates-2026";
 import { feriasDays } from "./ferias";
 import { netSalary } from "./index";
 
@@ -25,7 +26,7 @@ export interface FaltasInput {
   dependents?: number;
 }
 
-export function faltas({ monthlySalary, absences, weeks, holidays = 0, lateHours = 0, divisor = 210, previousAbsences = 0, dependents = 0 }: FaltasInput) {
+export function faltas({ monthlySalary, absences, weeks, holidays = 0, lateHours = 0, divisor = 210, previousAbsences = 0, dependents = 0 }: FaltasInput, rates: BrRates = BR_2026) {
   if (!(monthlySalary > 0)) throw new RangeError("monthlySalary must be positive");
   const n = Math.min(30, Math.max(0, Math.floor(absences)));
   const w = Math.min(n, 5, Math.max(n > 0 ? 1 : 0, Math.floor(weeks)));
@@ -38,8 +39,8 @@ export function faltas({ monthlySalary, absences, weeks, holidays = 0, lateHours
   const lateCut = round2((monthlySalary / divisor) * Math.max(0, lateHours));
   const total = Math.min(monthlySalary, round2(absenceCut + dsrCut + holidayCut + lateCut));
   const gross = round2(monthlySalary - total);
-  const usual = netSalary({ gross: monthlySalary, dependents }).net;
-  const net = gross > 0 ? netSalary({ gross, dependents }).net : 0;
+  const usual = netSalary({ gross: monthlySalary, dependents }, rates).net;
+  const net = gross > 0 ? netSalary({ gross, dependents }, rates).net : 0;
   const allAbsences = n + Math.max(0, Math.floor(previousAbsences));
   return { daily: round2(daily), weeks: w, absenceCut, dsrCut, holidayCut, lateCut, total, gross, usual, net, netLoss: round2(usual - net), allAbsences, feriasDays: feriasDays(allAbsences), losesThirteenth: 30 - n < 15 };
 }

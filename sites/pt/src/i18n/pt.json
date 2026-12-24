@@ -56,7 +56,9 @@
     "irReduction": "Redução da Lei 15.270",
     "net": "Valor líquido",
     "gross": "Total bruto",
-    "days": "dias"
+    "days": "dias",
+    "year": "Ano do pagamento",
+    "note2027": "Para 2027, já usa o salário mínimo de R$ 1.743 e a primeira faixa do INSS até esse valor. As outras faixas do INSS são as últimas publicadas; atualizaremos quando sair a tabela de janeiro."
   },
   "net": {
     "gross": "Salário bruto (R$)",

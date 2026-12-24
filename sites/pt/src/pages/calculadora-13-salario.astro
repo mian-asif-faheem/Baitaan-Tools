@@ -3,12 +3,13 @@ import Layout from "../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import DecimoCalc from "../components/DecimoCalc.tsx";
-import { decimoTerceiro, decimoTerceiroGross } from "@bt/tools/br";
+import { BR_2027, decimoTerceiro, decimoTerceiroGross } from "@bt/tools/br";
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const examples = [2000, 3000, 5000, 6000, 8000].map((s) => ({ s, ...decimoTerceiro({ monthlySalary: s, monthsWorked: 12 }) }));
 const byMonths = [3, 6, 9, 12].map((m) => ({ m, ...decimoTerceiroGross(3000, m) }));
 const minWage = decimoTerceiro({ monthlySalary: 1621, monthsWorked: 12 });
+const minWage27 = decimoTerceiro({ monthlySalary: 1743, monthsWorked: 12 }, BR_2027);
 const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
 const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
 import { decimoTerceiro as xD13 } from "@bt/tools/br";
@@ -141,7 +142,7 @@ const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySa
 
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>A isenção do IR até R$ 5 mil vale para o 13º?</summary><p>Sim. A Lei 15.270/2025 diz expressamente que a redução também se aplica ao IR do 13º salário. Entre R$ 5.000 e R$ 7.350 o imposto é reduzido; acima disso vale a tabela normal.</p></details>
-      <details class="bt-faq"><summary>Quanto é o 13º de quem ganha um salário mínimo em 2026?</summary><p>Com o salário mínimo de R$ 1.621, o 13º do ano inteiro é de {brl.format(minWage.gross)}: a 1ª parcela é de {brl.format(minWage.firstInstallment)} e a 2ª, depois do INSS de {brl.format(minWage.inss)}, é de <strong>{brl.format(minWage.secondInstallment)}</strong>. Não há IR.</p></details>
+      <details class="bt-faq"><summary>Quanto é o 13º de quem ganha um salário mínimo em 2026?</summary><p>Com o salário mínimo de R$ 1.621, o 13º do ano inteiro é de {brl.format(minWage.gross)}: a 1ª parcela é de {brl.format(minWage.firstInstallment)} e a 2ª, depois do INSS de {brl.format(minWage.inss)}, é de <strong>{brl.format(minWage.secondInstallment)}</strong>. Não há IR. Com o mínimo de 2027, de R$ 1.743, o 13º será de {brl.format(minWage27.gross)}, ou {brl.format(minWage27.net)} depois do INSS.</p></details>
       <details class="bt-faq"><summary>Por que a 2ª parcela é menor que a 1ª?</summary><p>Porque o INSS e o IR são calculados sobre o 13º inteiro, mas descontados só na 2ª parcela. A 1ª parcela vem sem nenhum desconto.</p></details>
       <details class="bt-faq"><summary>O 13º tem desconto de FGTS?</summary><p>Não. A empresa deposita 8% do 13º no seu FGTS, mas esse valor não sai do seu bolso.</p></details>
       <details class="bt-faq"><summary>E se a empresa não pagar no prazo?</summary><p>A empresa pode ser multada pela fiscalização do trabalho. Fale com o RH por escrito, procure o seu sindicato ou faça uma denúncia ao Ministério do Trabalho. Você pode cobrar na Justiça do Trabalho até 5 anos depois, desde que dentro de 2 anos após sair da empresa.</p></details>

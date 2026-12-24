@@ -5,7 +5,7 @@ import AdSlot from "@bt/ui/AdSlot.astro";
 import HorasExtrasCalc from "../components/HorasExtrasCalc.tsx";
 const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
 const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
-const xHe = [1621, 2100, 3000, 4000, 6000].map((s) => ({ s, h42: s / 210, h40: s / 200 }));
+const xHe = [1621, 1743, 2100, 3000, 4000, 6000].map((s) => ({ s, h42: s / 210, h40: s / 200 }));
 ---
 <Layout
   bleed

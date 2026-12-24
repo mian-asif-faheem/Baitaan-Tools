@@ -3,13 +3,14 @@ import Layout from "../../components/Layout.astro";
 import ToolPage from "@bt/ui/ToolPage.astro";
 import AdSlot from "@bt/ui/AdSlot.astro";
 import DecimoCalc from "../../components/DecimoCalc.tsx";
-import { decimoTerceiro, decimoTerceiroGross } from "@bt/tools/br";
+import { BR_2027, decimoTerceiro, decimoTerceiroGross } from "@bt/tools/br";
 import { money } from "../../components/form";
 
 const brl = money("en");
 const examples = [2000, 3000, 5000, 6000, 8000].map((s) => ({ s, ...decimoTerceiro({ monthlySalary: s, monthsWorked: 12 }) }));
 const byMonths = [3, 6, 9, 12].map((m) => ({ m, ...decimoTerceiroGross(3000, m) }));
 const minWage = decimoTerceiro({ monthlySalary: 1621, monthsWorked: 12 });
+const minWage27 = decimoTerceiro({ monthlySalary: 1743, monthsWorked: 12 }, BR_2027);
 const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(n));
 const xP = (r: number) => `${(r * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
 import { decimoTerceiro as xD13 } from "@bt/tools/br";
@@ -143,7 +144,7 @@ const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySa
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Does the R$ 5,000 income tax exemption apply to the 13th?</summary><p>Yes. Law 15.270/2025 says explicitly that the reduction also applies to income tax on the 13th salary. Between R$ 5,000 and R$ 7,350 the tax is reduced; above that the normal table applies.</p></details>
-      <details class="bt-faq"><summary>How much is the 13th on the 2026 minimum wage?</summary><p>On the minimum wage of R$ 1,621, a full year's 13th is {brl.format(minWage.gross)}: the 1st installment is {brl.format(minWage.firstInstallment)} and the 2nd, after INSS of {brl.format(minWage.inss)}, is <strong>{brl.format(minWage.secondInstallment)}</strong>. There is no income tax.</p></details>
+      <details class="bt-faq"><summary>How much is the 13th on the 2026 minimum wage?</summary><p>On the minimum wage of R$ 1,621, a full year's 13th is {brl.format(minWage.gross)}: the 1st installment is {brl.format(minWage.firstInstallment)} and the 2nd, after INSS of {brl.format(minWage.inss)}, is <strong>{brl.format(minWage.secondInstallment)}</strong>. There is no income tax. On the 2027 minimum of R$ 1,743 the 13th will be {brl.format(minWage27.gross)}, or {brl.format(minWage27.net)} after INSS.</p></details>
       <details class="bt-faq"><summary>Why is the 2nd installment smaller than the 1st?</summary><p>Because INSS and income tax are worked out on the whole 13th but taken only from the 2nd installment. The 1st comes with no deductions.</p></details>
       <details class="bt-faq"><summary>Is FGTS deducted from the 13th?</summary><p>No. The employer deposits 8% of the 13th into your FGTS, but that money doesn't come out of your pay.</p></details>
       <details class="bt-faq"><summary>What if my employer pays late?</summary><p>The employer can be fined by labour inspectors. Raise it with HR in writing, contact your union or report it to the Ministry of Labour. You can claim it in the Labour Court for up to 5 years, as long as you do so within 2 years of leaving the job.</p></details>

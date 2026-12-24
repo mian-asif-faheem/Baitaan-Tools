@@ -1,5 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { ferias } from "@bt/tools/br";
+import { usePayYear } from "./pay-year";
 import { getT, type Lang } from "../i18n";
 import { Check, NumberField, Result, Rows, money, Note } from "./form";
 
@@ -9,6 +10,7 @@ export default function FeriasCalc({ lang = "pt" }: { lang?: Lang }) {
   const L = t.ferias;
   const C = t.common;
   const brl = money(lang);
+  const { rates, note } = usePayYear(lang);
   const [salary, setSalary] = useState("3000");
   const [extras, setExtras] = useState("0");
   const [absences, setAbsences] = useState("0");
@@ -26,8 +28,8 @@ export default function FeriasCalc({ lang = "pt" }: { lang?: Lang }) {
       daysSold: Math.max(0, Number(sold) || 0),
       dependents: Math.max(0, Math.floor(Number(deps) || 0)),
       applyReduction: reduction,
-    });
-  }, [salary, extras, absences, sold, deps, reduction]);
+    }, rates);
+  }, [salary, extras, absences, sold, deps, reduction, rates]);
 
   return (
     <div class="bt-tool">
@@ -70,7 +72,7 @@ export default function FeriasCalc({ lang = "pt" }: { lang?: Lang }) {
       ) : (
         <Result class="sm:col-span-2" label={L.result} amount="—" />
       )}
-      <Note>{L.disclaimer}</Note>
+      <Note>{L.disclaimer}{note}</Note>
     </div>
   );
 }

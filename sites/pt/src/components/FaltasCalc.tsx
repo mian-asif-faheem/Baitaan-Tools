@@ -1,5 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { faltas } from "@bt/tools/br";
+import { usePayYear } from "./pay-year";
 import { getT, type Lang } from "../i18n";
 import JornadaToggle, { type Divisor } from "./JornadaToggle";
 import { NumberField, Note, Result, Rows, money } from "./form";
@@ -9,6 +10,7 @@ export default function FaltasCalc({ lang = "pt" }: { lang?: Lang }) {
   const L = t.faltas;
   const C = t.common;
   const brl = money(lang);
+  const { rates, note } = usePayYear(lang);
   const [salary, setSalary] = useState("3000");
   const [absences, setAbsences] = useState("1");
   const [weeks, setWeeks] = useState("1");
@@ -22,8 +24,8 @@ export default function FaltasCalc({ lang = "pt" }: { lang?: Lang }) {
     const s = Number(salary);
     if (!(s > 0)) return null;
     const n = (v: string) => Math.max(0, Number(v) || 0);
-    return faltas({ monthlySalary: s, absences: n(absences), weeks: n(weeks), holidays: n(holidays), lateHours: n(late), divisor: Number(divisor), previousAbsences: n(previous), dependents: n(dependents) });
-  }, [salary, absences, weeks, holidays, late, divisor, previous, dependents]);
+    return faltas({ monthlySalary: s, absences: n(absences), weeks: n(weeks), holidays: n(holidays), lateHours: n(late), divisor: Number(divisor), previousAbsences: n(previous), dependents: n(dependents) }, rates);
+  }, [salary, absences, weeks, holidays, late, divisor, previous, dependents, rates]);
 
   return (
     <div class="bt-tool">
@@ -56,7 +58,7 @@ export default function FaltasCalc({ lang = "pt" }: { lang?: Lang }) {
       ) : (
         <Result label={L.result} amount="—" />
       )}
-      <Note>{L.disclaimer}</Note>
+      <Note>{L.disclaimer}{note}</Note>
     </div>
   );
 }

@@ -5,7 +5,8 @@ import AdSlot from "@bt/ui/AdSlot.astro";
 import SalarioLiquidoCalc from "../components/SalarioLiquidoCalc.tsx";
 const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
 const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
-import { BR_2026 as xRates, netSalary as xNet } from "@bt/tools/br";
+import { BR_2026 as xRates, BR_2027, netSalary as xNet } from "@bt/tools/br";
+const xMin26 = xNet({ gross: 1621 }), xMin27 = xNet({ gross: 1743 }, BR_2027);
 import XBarChart from "@bt/ui/BarChart.astro";
 const xInssRows = xRates.inss.map((b, i) => ({ from: i === 0 ? 0 : xRates.inss[i - 1].upTo + 0.01, to: b.upTo, rate: b.rate }));
 const xIrRows = xRates.irrf.map((b, i) => ({ from: i === 0 ? 0 : xRates.irrf[i - 1].upTo + 0.01, to: b.upTo, rate: b.rate, deduct: b.deduct }));
@@ -24,6 +25,7 @@ const xSal = [1621, 2000, 3000, 4000, 5000, 6000, 7350, 8000, 10000, 15000].map(
     sources={[
       { href: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm", label: "Lei nº 15.270/2025 (redução do IR)" },
       { href: "https://www.gov.br/inss/", label: "INSS: tabela de contribuição 2026" },
+      { href: "https://www.in.gov.br/web/dou/-/decreto-n-13.219-de-23-de-dezembro-de-2026-752400372", label: "Decreto nº 13.219/2026: salário mínimo de 2027" },
     ]}
   >
     <SalarioLiquidoCalc client:load />
@@ -40,6 +42,16 @@ const xSal = [1621, 2000, 3000, 4000, 5000, 6000, 7350, 8000, 10000, 15000].map(
 
       <AdSlot unit="0000000000" label="Publicidade" />
 
+      <h2>Salário mínimo 2027</h2>
+      <p>A partir de 1º de janeiro de 2027, o salário mínimo sobe de R$ 1.621 para R$ 1.743, alta de 7,5%. A primeira faixa do INSS acompanha o mínimo, então quem ganha o piso continua pagando 7,5%.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium"></th><th class="py-2 ps-3 text-end font-medium">2026</th><th class="py-2 ps-3 text-end font-medium">2027</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Por mês</td><td class="py-2 text-end tabular-nums">{xR(1621)}</td><td class="py-2 text-end tabular-nums">{xR(1743)}</td></tr><tr class="border-t border-hair"><td class="py-2">Por dia</td><td class="py-2 text-end tabular-nums">{xR(1621 / 30)}</td><td class="py-2 text-end tabular-nums">{xR(1743 / 30)}</td></tr><tr class="border-t border-hair"><td class="py-2">Por hora (42 h semanais)</td><td class="py-2 text-end tabular-nums">{xR(1621 / 210)}</td><td class="py-2 text-end tabular-nums">{xR(1743 / 210)}</td></tr><tr class="border-t border-hair"><td class="py-2">INSS</td><td class="py-2 text-end tabular-nums">{xR(xMin26.inss)}</td><td class="py-2 text-end tabular-nums">{xR(xMin27.inss)}</td></tr><tr class="border-t border-hair"><td class="py-2">Líquido</td><td class="py-2 text-end tabular-nums">{xR(xMin26.net)}</td><td class="py-2 text-end tabular-nums">{xR(xMin27.net)}</td></tr></tbody>
+        </table>
+      </div>
+      <p>O valor de 2026 por hora vale para o trabalho desde 16 de dezembro. As outras faixas do INSS e o teto de 2027 saem em janeiro.</p>
+
       <h2>Quem ganha entre R$ 5 mil e R$ 7.350</h2>
       <p>Nessa faixa o imposto não é zerado, mas cai. A redução é de R$ 978,62 menos 13,3145% do salário bruto do mês (e não da base de cálculo). Ela é subtraída do imposto calculado pela tabela. Acima de R$ 7.350 vale a tabela normal.</p>
       <!-- TODO (native review): add FAQ from Google's "As pessoas também perguntam". -->
@@ -48,7 +60,7 @@ const xSal = [1621, 2000, 3000, 4000, 5000, 6000, 7350, 8000, 10000, 15000].map(
 
       <h2>Tabela do INSS 2026</h2>
 
-      <p>A alíquota de cada faixa vale só para a parte do salário dentro dela. A contribuição máxima é a do teto.</p>
+      <p>A alíquota de cada faixa vale só para a parte do salário dentro dela. A contribuição máxima é a do teto. Em 2027 a primeira faixa vai até R$ 1.743; as demais serão publicadas em janeiro.</p>
 
       <div class="overflow-x-auto">
 

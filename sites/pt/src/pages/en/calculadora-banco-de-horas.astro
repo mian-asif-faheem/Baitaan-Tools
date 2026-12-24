@@ -8,7 +8,7 @@ const brl = new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" 
 const day = (start: string, end: string) => ({ start, end, pause: 60, expected: true });
 const days = [day("08:00", "18:30"), day("08:00", "17:00"), day("08:00", "16:00"), day("08:00", "19:00"), day("08:00", "17:00")];
 const ex = bancoDeHoras({ days, target: 480, previous: 240, monthlySalary: 3000, divisor: 200 });
-const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) => (s / 210) * 1.5 * h) }));
+const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1743, 3000, 5000].map((s) => (s / 210) * 1.5 * h) }));
 ---
 <Layout
   bleed
@@ -49,7 +49,7 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
       <h2>What the balance is worth</h2>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Balance</th><th class="py-2 text-end font-medium">Salary of R$ 1,621</th><th class="py-2 text-end font-medium">Salary of R$ 3,000</th><th class="py-2 text-end font-medium">Salary of R$ 5,000</th></tr></thead>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Balance</th><th class="py-2 text-end font-medium">Salary of R$ 1,743</th><th class="py-2 text-end font-medium">Salary of R$ 3,000</th><th class="py-2 text-end font-medium">Salary of R$ 5,000</th></tr></thead>
           <tbody>{value.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.h} h</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[0])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[1])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[2])}</td></tr>))}</tbody>
         </table>
       </div>

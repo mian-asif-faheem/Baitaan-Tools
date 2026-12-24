@@ -12,10 +12,10 @@
  *
  * A month counts for 13º and férias proporcionais when 15 or more days fall in it
  * (Lei 4.090 art. 1 § 2; CLT art. 146 parágrafo único).
- * INSS/IRRF: charged on saldo de salário and 13º, each separately. Indemnified notice and
+ * INSS/IRRF: by the tables in force on the last day, charged on saldo de salário and 13º, each separately. Indemnified notice and
  * indemnified férias are free of INSS and IR.
  */
-import { BR_2026 } from "./rates-2026";
+import { brRatesOn } from "./rates-2027";
 import { inss, irrf, round2, type BrRates } from "./core";
 
 export type TipoRescisao = "semJustaCausa" | "pedidoDemissao" | "justaCausa" | "acordo";
@@ -109,7 +109,7 @@ export interface RescisaoLine {
   detail?: string;
 }
 
-export function rescisao(input: RescisaoInput, rates: BrRates = BR_2026) {
+export function rescisao(input: RescisaoInput, rates: BrRates = brRatesOn(input.endDate)) {
   const {
     monthlySalary,
     tipo,

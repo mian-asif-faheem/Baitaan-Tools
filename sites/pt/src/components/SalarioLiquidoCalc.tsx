@@ -1,5 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { netSalary } from "@bt/tools/br";
+import { usePayYear, YearToggle } from "./pay-year";
 import { getT, type Lang } from "../i18n";
 import { money, NumberField, Note, Result, Rows } from "./form";
 
@@ -8,6 +9,7 @@ export default function SalarioLiquidoCalc({ lang = "pt" }: { lang?: Lang }) {
   const t = getT(lang);
   const L = t.net;
   const brl = money(lang);
+  const { rates, note, year, setYear } = usePayYear(lang);
   const [gross, setGross] = useState("5000");
   const [deps, setDeps] = useState("0");
   const [other, setOther] = useState("0");
@@ -15,8 +17,8 @@ export default function SalarioLiquidoCalc({ lang = "pt" }: { lang?: Lang }) {
   const r = useMemo(() => {
     const g = Number(gross);
     if (!(g > 0)) return null;
-    return netSalary({ gross: g, dependents: Math.max(0, Math.floor(Number(deps) || 0)), otherDeductions: Math.max(0, Number(other) || 0) });
-  }, [gross, deps, other]);
+    return netSalary({ gross: g, dependents: Math.max(0, Math.floor(Number(deps) || 0)), otherDeductions: Math.max(0, Number(other) || 0) }, rates);
+  }, [gross, deps, other, rates]);
 
   const rows: [string, number, boolean?][] = r
     ? [
@@ -32,6 +34,7 @@ export default function SalarioLiquidoCalc({ lang = "pt" }: { lang?: Lang }) {
   return (
     <div class="bt-tool">
       <form class="bt-panel grid gap-6 sm:grid-cols-3" onSubmit={(e) => e.preventDefault()}>
+        <YearToggle class="sm:col-span-3" lang={lang} value={year} onChange={setYear} />
         <NumberField label={L.gross} value={gross} onInput={setGross} min={0} />
         <NumberField label={L.dependents} value={deps} onInput={setDeps} min={0} step="1" />
         <NumberField label={L.other} hint={L.otherHint} value={other} onInput={setOther} min={0} />
@@ -43,7 +46,7 @@ export default function SalarioLiquidoCalc({ lang = "pt" }: { lang?: Lang }) {
       ) : (
         <Result label={L.result} amount="—" />
       )}
-      <Note>{L.disclaimer}</Note>
+      <Note>{L.disclaimer}{note}</Note>
     </div>
   );
 }
