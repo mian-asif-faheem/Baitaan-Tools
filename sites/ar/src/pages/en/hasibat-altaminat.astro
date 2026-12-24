@@ -54,7 +54,7 @@ const table = [4000, 6000, 8000, 10000, 15000, 20000].map((b) => ({ b, e: gosi({
       <h2>Example: SAR 10,000 basic and SAR 2,500 housing</h2>
       <ol class="ms-5 list-decimal space-y-2">
         <li><strong>Contributory wage:</strong> 10,000 + 2,500 = {sar(ex.contributoryWage)}. The SAR 1,000 transport allowance doesn't count.</li>
-        <li><strong>Existing system:</strong> annuities 9% = {sar(ex.employee.annuities)}, SANED 0.75% = {sar(ex.employee.saned)}. Deducted from pay: <strong>{sar(ex.employee.total)}</strong>; net pay {sar(ex.netPay)}.</li>
+        <li><strong>Existing system:</strong> annuities 9% = {sar(ex.employee.annuities)}, SANED 0.75% = {sar(ex.employee.saned)}. Deducted from pay: <strong>{sar(ex.employee.total)}</strong>; net pay {sar(ex.netPay)} (from a gross of SAR 13,500 including the transport allowance).</li>
         <li><strong>New system:</strong> annuities {pct(exNew.annuityRate)} = {sar(exNew.employee.annuities)}, so the deduction is <strong>{sar(exNew.employee.total)}</strong>.</li>
         <li><strong>Employer:</strong> pays {sar(ex.employer.total)} on the existing system and {sar(exNew.employer.total)} on the new one.</li>
         <li><strong>If the employee were non-Saudi:</strong> nothing deducted; the employer pays {sar(exExpat.employer.total)}.</li>

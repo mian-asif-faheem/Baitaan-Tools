@@ -20,7 +20,7 @@ const nx = [1449, 1450].map((y) => ({ y, fitr: G({ year: y, month: 10, day: 1 })
   description="مواعيد إجازة عيد الفطر وعيد الأضحى 1448 (2027) للقطاع الخاص في السعودية والإمارات، وعدد الأيام، وحكم العمل يوم العيد وموافقة العيد للعطلة الأسبوعية."
   heading="إجازة العيدين 1448 في السعودية والإمارات"
   lead="إجازة القطاع الخاص في السعودية أربعة أيام لكل عيد. وفي الإمارات إجازة عيد الفطر ثلاثة أيام (أربعة إذا كان رمضان ثلاثين يومًا)، وإجازة عيد الأضحى مع يوم عرفة 4 أيام."
-  updated="آخر تحديث: ديسمبر 2026"
+  updated="آخر تحديث: ديسمبر 2026" disclaimer="هذه معلومات عامة مبنية على الأنظمة الرسمية، وليست استشارة قانونية؛ والمواعيد الملزمة هي ما تعلنه الجهات المختصة رسميًا."
   tools={[{ href: "/kam-baqi-ala-eid-alfitr/", label: "كم باقي على عيد الفطر" }, { href: "/kam-baqi-ala-eid-aladha/", label: "كم باقي على عيد الأضحى" }]}
   sources={[{ href: "https://hrsd.gov.sa/en/knowledge-centre/articles/322", label: "وزارة الموارد البشرية والتنمية الاجتماعية: نظام العمل" }, { href: "https://uaelegislation.gov.ae/en/legislations/2595/download", label: "قرار مجلس الوزراء رقم 27 لسنة 2024 بشأن العطلات الرسمية (الإمارات)" }, { href: "https://www.ummulqura.org.sa/", label: "تقويم أم القرى" }]}
 >
@@ -37,7 +37,7 @@ const nx = [1449, 1450].map((y) => ({ y, fitr: G({ year: y, month: 10, day: 1 })
 <h2>العيدان في السنتين القادمتين</h2>
 <table><thead><tr><th>السنة</th><th>عيد الفطر</th><th>يوم عرفة</th></tr></thead>
 <tbody>{nx.map((r) => (<tr><td>{r.y} هـ</td><td>{D(r.fitr)}</td><td>{D(r.arafah)}</td></tr>))}</tbody></table>
-<p class="bt-panel"><strong>كم باقي على العيد؟</strong> تابع العدّ التنازلي لـ<a class="text-link underline" href="/kam-baqi-ala-eid-alfitr/">عيد الفطر</a> و<a class="text-link underline" href="/kam-baqi-ala-eid-aladha/">عيد الأضحى</a>، وراجع <a class="text-link underline" href="/maqalat/almunasabat-alislamiya-1448/">المناسبات الإسلامية 1448 ومواعيدها</a>.</p>
+<p class="bt-panel"><strong>كم باقي على العيد؟</strong> تابع العدّ التنازلي لـ<a class="text-link underline" href="/kam-baqi-ala-eid-alfitr/">عيد الفطر</a> و<a class="text-link underline" href="/kam-baqi-ala-eid-aladha/">عيد الأضحى</a>، وراجع <a class="text-link underline" href="/maqalat/almunasabat-alislamiya-1448/">المناسبات الإسلامية 1448 ومواعيدها</a>، وحوّل أي تاريخ <a class="text-link underline" href="/tahweel-altareekh/">بأداة تحويل التاريخ بين الهجري والميلادي</a>.</p>
 <h2>أسئلة شائعة</h2><details class="bt-faq"><summary>هل إجازة العيد مدفوعة الأجر؟</summary><p>نعم، فالعطلات الرسمية في البلدين مدفوعة الأجر كاملاً، ولا تُخصم من رصيد الإجازة السنوية.</p></details>
 <details class="bt-faq"><summary>أعمل بنظام الورديات، فهل أستحق إجازة العيد؟</summary><p>نعم، وإذا اقتضى العمل حضورك في العيد فتستحق مقابل العمل في العطلة: أجر إضافي في السعودية، ويوم بديل أو زيادة 50% على الأقل في الإمارات.</p></details>
 <details class="bt-faq"><summary>متى تُعلن الإجازة رسميًا؟</summary><p>تعلن الوزارات المختصة مواعيد إجازة العيد عادةً قبل العيد بأسابيع، ثم يُؤكَّد موعد أول أيامها بعد ترائي الهلال.</p></details>

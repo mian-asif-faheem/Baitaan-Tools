@@ -55,7 +55,7 @@ const table = [4000, 6000, 8000, 10000, 15000, 20000].map((b) => ({ b, e: gosi({
       <h2>مثال: أجر أساسي قدره 10,000 ريال وبدل سكن قدره 2,500 ريال</h2>
       <ol class="ms-5 list-decimal space-y-2">
         <li><strong>الأجر الخاضع للاشتراك:</strong> 10,000 + 2,500 = {sar(ex.contributoryWage)}. بدل النقل (1,000 ريال) لا يدخل.</li>
-        <li><strong>النظام الحالي:</strong> المعاشات 9% = {sar(ex.employee.annuities)}، وساند 0.75% = {sar(ex.employee.saned)}. إجمالي ما يُستقطع من الراتب: <strong>{sar(ex.employee.total)}</strong>، فيكون صافي الراتب {sar(ex.netPay)}.</li>
+        <li><strong>النظام الحالي:</strong> المعاشات 9% = {sar(ex.employee.annuities)}، وساند 0.75% = {sar(ex.employee.saned)}. إجمالي ما يُستقطع من الراتب: <strong>{sar(ex.employee.total)}</strong>، فيكون صافي الراتب {sar(ex.netPay)} (من إجمالي 13,500 ريال شاملًا بدل النقل).</li>
         <li><strong>النظام الجديد:</strong> المعاشات {pct(exNew.annuityRate)} = {sar(exNew.employee.annuities)}، فيصبح الخصم <strong>{sar(exNew.employee.total)}</strong>.</li>
         <li><strong>صاحب العمل:</strong> يدفع {sar(ex.employer.total)} في النظام الحالي و{sar(exNew.employer.total)} في الجديد.</li>
         <li><strong>أما إذا كان العامل غير سعودي:</strong> فلا يُستقطع من أجره شيء، ويدفع صاحب العمل {sar(exExpat.employer.total)}.</li>

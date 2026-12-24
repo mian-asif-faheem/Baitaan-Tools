@@ -14,7 +14,7 @@ const occ = [
   [1448, 7, 27, "27 رجب", "27 Rajab"],
   [1448, 8, 15, "منتصف شعبان", "Mid-Shaban"],
   [1448, 9, 1, "أول رمضان", "First day of Ramadan"],
-  [1448, 9, 27, "ليلة 27 رمضان (مساء اليوم السابق)", "Night of 27 Ramadan (the evening before)"],
+  [1448, 9, 27, "ليلة 27 رمضان (مساء اليوم السابق)", "Night of 27 Ramadan"],
   [1448, 10, 1, "عيد الفطر", "Eid al-Fitr"],
   [1448, 12, 8, "يوم التروية", "Day of Tarwiyah"],
   [1448, 12, 9, "يوم عرفة", "Day of Arafah"],
@@ -36,7 +36,7 @@ const nxt = [1449, 1450, 1451].map((y) => ({ y, ram: G({ year: y, month: 9, day:
 >
 <h2>The full table</h2>
 <table><thead><tr><th>Occasion</th><th>Hijri</th><th>Gregorian</th></tr></thead>
-<tbody>{occ.map((o) => (<tr><td>{o.e}</td><td>{o.h}</td><td>{D(o.g)}</td></tr>))}</tbody></table>
+<tbody>{occ.map((o) => (<tr><td>{o.e}</td><td>{o.h}</td><td>{o.h === "27/9/1448" ? `Evening of ${D(new Date(+o.g - DAY))}` : D(o.g)}</td></tr>))}</tbody></table>
 <h2>Why a date can move by a day</h2>
 <p>Umm al-Qura is calculated in advance, but the start of Ramadan, Shawwal and Dhu al-Hijjah is announced after the crescent is sought on the evening of the 29th of the month before. If it isn't seen, the month runs to 30 days and the date moves a day later. Countries that follow their own sighting can differ by a day.</p>
 <h2>Occasions and public holidays</h2>
