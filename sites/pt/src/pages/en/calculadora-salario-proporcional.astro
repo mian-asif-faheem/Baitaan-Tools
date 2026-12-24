@@ -14,6 +14,7 @@ const xPr = [5, 10, 12, 15, 20, 25, 30].map((dd) => ({ dd, a: (2000 / 30) * dd, 
   description="Pay for the days worked in your first or last month, and the deduction for absences with the lost paid rest day (DSR) in Brazil. Free, no sign-up."
 >
   <ToolPage
+    methodText="With the 30-day commercial month and Law 605/1949 (weekly rest), checked against the examples on this page. If you spot a mistake,"
     heading="Proportional salary calculator (Brazil)"
     lead="To work out the salary for part of a month, divide the salary by 30 and multiply by the days worked. Each unexcused absence takes off one day and also that week's paid rest day."
     updated="Updated: December 2026"
@@ -75,7 +76,6 @@ const xPr = [5, 10, 12, 15, 20, 25, 30].map((dd) => ({ dd, a: (2000 / 30) * dd, 
       <details class="bt-faq"><summary>Does a doctor's note count as an absence?</summary><p>No. The first 15 days off with a medical certificate are paid by the employer as normal; from day 16, INSS pays.</p></details>
       <details class="bt-faq"><summary>I started mid-month. Is INSS charged on the full salary?</summary><p>No. INSS and income tax are worked out only on the proportional amount you received that month.</p></details>
 
-      <details class="bt-faq"><summary>I started mid-month. Do I pay INSS on the whole month?</summary><p>No. INSS and income tax are worked out on the part-month pay you actually received.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

@@ -7,7 +7,8 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   site: "https://pt.baitaandessigns.com",
   integrations: [preact(), sitemap({
-      filter: (page) => !/\/404\/?$/.test(page),
+      // 404s, and the English about/contact/privacy/terms copies (noindex, see BaseLayout).
+      filter: (page) => !/\/404\/?$|\/en\/(about|acerca|sobre|contact|contacto|contato|privacy|privacidad|privacidade|terms|terminos|termos)\/?$/.test(page),
       serialize: (item) => ({ ...item, lastmod: lastmod("pt", item.url) }),
     })],
   vite: { plugins: [tailwindcss()] },

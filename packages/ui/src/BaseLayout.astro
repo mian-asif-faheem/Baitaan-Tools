@@ -153,6 +153,11 @@ const closeLabel = chrome.menuClose ?? "Close";
 // hreflang: this page's own versions, widened to the matching pages on the other sites when the
 // page is in a cross-site cluster (home pages, PDF tools). Every page in a cluster lists the same set.
 const nativePath = site === "root" ? here : (versions.find((v) => v.code !== "en")?.href ?? here);
+// The English about, contact, privacy and terms pages on the country sites repeat the main site's text.
+// They stay for readers but are kept out of search results, so the main site's versions are the ones indexed.
+const SHARED = /^\/en\/(about|acerca|sobre|contact|contacto|contato|privacy|privacidad|privacidade|terms|terminos|termos)\/$/;
+const sharedCopy = site !== "root" && SHARED.test(here);
+const hasSharedCopy = site !== "root" && versions.some((v) => SHARED.test(v.href));
 const cluster = CLUSTERS.find((c) => c[site as SiteKey] === nativePath);
 const alternates: { hreflang: string; href: string }[] = cluster
   ? [
@@ -166,7 +171,7 @@ const alternates: { hreflang: string; href: string }[] = cluster
       ),
       { hreflang: "x-default", href: cluster.root ? SITES.root.url + cluster.root : abs(xDefault.href) },
     ]
-  : versions.length > 1
+  : versions.length > 1 && !hasSharedCopy
     ? [
         ...versions.map((v) => ({ hreflang: v.code === "en" ? (EN_REGION[site as SiteKey] ?? "en") : v.hreflang, href: abs(v.href) })),
         { hreflang: "x-default", href: abs(xDefault.href) },
@@ -193,6 +198,7 @@ const head = { code, versions: versions.map((v) => ({ code: v.code, href: v.href
     {preload.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {!langRedirect && <meta name="robots" content="noindex" />}
+    {sharedCopy && <meta name="robots" content="noindex, follow" />}
     <script is:inline define:vars={{ head }}>
       (function () {
         var doc = document.documentElement;

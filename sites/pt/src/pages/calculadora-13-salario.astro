@@ -6,14 +6,10 @@ import DecimoCalc from "../components/DecimoCalc.tsx";
 import { BR_2027, decimoTerceiro, decimoTerceiroGross } from "@bt/tools/br";
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-const examples = [2000, 3000, 5000, 6000, 8000].map((s) => ({ s, ...decimoTerceiro({ monthlySalary: s, monthsWorked: 12 }) }));
+const examples = [1621, 2000, 3000, 5000, 6000, 7000, 8000, 10000].map((s) => ({ s, ...decimoTerceiro({ monthlySalary: s, monthsWorked: 12 }) }));
 const byMonths = [3, 6, 9, 12].map((m) => ({ m, ...decimoTerceiroGross(3000, m) }));
 const minWage = decimoTerceiro({ monthlySalary: 1621, monthsWorked: 12 });
 const minWage27 = decimoTerceiro({ monthlySalary: 1743, monthsWorked: 12 }, BR_2027);
-const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
-const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
-import { decimoTerceiro as xD13 } from "@bt/tools/br";
-const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySalary: s, monthsWorked: 12 }) }));
 ---
 <Layout
   bleed
@@ -21,6 +17,7 @@ const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySa
   description="Calcule o 13º salário 2026: valor da 1ª parcela, descontos de INSS e IR na 2ª parcela com a isenção até R$ 5 mil, e 13º proporcional. Grátis e sem cadastro."
 >
   <ToolPage
+    methodText="Com as Leis 4.090/1962 e 4.749/1965 e as tabelas do INSS e do IR, e conferido com os exemplos desta página. Se encontrar um erro,"
     heading="Calculadora de 13º salário 2026"
     lead="A 1ª parcela do 13º é metade do valor, sem descontos, paga até 30 de novembro. A 2ª parcela, que devia cair até sexta-feira, 18 de dezembro de 2026, já vem com o INSS e o IR do 13º inteiro descontados. Se a sua não caiu, veja abaixo o que fazer. Em 2026, quem tem 13º de até R$ 5.000 não paga IR."
     updated="Atualizado: dezembro de 2026"
@@ -111,25 +108,6 @@ const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySa
 
       <!-- extra-content-2026-12 -->
 
-      <h2>13º de 2026 por salário (ano completo)</h2>
-
-      <div class="overflow-x-auto">
-
-        <table class="w-full text-sm">
-
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário</th><th class="py-2 text-end font-medium">1ª parcela</th><th class="py-2 text-end font-medium">INSS</th><th class="py-2 text-end font-medium">IRRF</th><th class="py-2 text-end font-medium">2ª parcela</th></tr></thead>
-
-          <tbody>
-
-            {x13.map(({ s, r }) => (<tr class="border-t border-hair"><td class="py-2">{xR(s)}</td><td class="py-2 text-end tabular-nums">{xR(r.firstInstallment)}</td><td class="py-2 text-end tabular-nums">{xR(r.inss)}</td><td class="py-2 text-end tabular-nums">{xR(r.irrf)}</td><td class="py-2 text-end font-semibold tabular-nums">{xR(r.secondInstallment)}</td></tr>))}
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-
       <h2>Por que a 2ª parcela é menor?</h2>
 
       <p>A 1ª parcela é metade do 13º, sem descontos. O INSS e o IR são calculados sobre o 13º inteiro, mas descontados de uma vez só na 2ª parcela. Por isso ela sempre vem menor que a primeira.</p>
@@ -137,15 +115,13 @@ const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySa
 
       <h2>Se a empresa não pagar</h2>
 
-      <p>Converse primeiro com o RH e guarde os holerites. Se não resolver, procure o sindicato da categoria, faça uma denúncia ao Ministério do Trabalho pelo gov.br ou entre com uma ação na Justiça do Trabalho, que pode ser feita em até 2 anos depois de sair da empresa, cobrando os últimos 5 anos.</p>
+      <p>Converse primeiro com o RH e guarde os holerites. Se não resolver, procure o sindicato da categoria, faça uma denúncia ao Ministério do Trabalho pelo gov.br ou entre com uma ação na Justiça do Trabalho, que pode ser feita em até 2 anos depois de sair da empresa, cobrando os últimos 5 anos. A empresa também pode ser multada pela fiscalização do trabalho.</p>
 
 
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>A isenção do IR até R$ 5 mil vale para o 13º?</summary><p>Sim. A Lei 15.270/2025 diz expressamente que a redução também se aplica ao IR do 13º salário. Entre R$ 5.000 e R$ 7.350 o imposto é reduzido; acima disso vale a tabela normal.</p></details>
       <details class="bt-faq"><summary>Quanto é o 13º de quem ganha um salário mínimo em 2026?</summary><p>Com o salário mínimo de R$ 1.621, o 13º do ano inteiro é de {brl.format(minWage.gross)}: a 1ª parcela é de {brl.format(minWage.firstInstallment)} e a 2ª, depois do INSS de {brl.format(minWage.inss)}, é de <strong>{brl.format(minWage.secondInstallment)}</strong>. Não há IR. Com o mínimo de 2027, de R$ 1.743, o 13º será de {brl.format(minWage27.gross)}, ou {brl.format(minWage27.net)} depois do INSS.</p></details>
-      <details class="bt-faq"><summary>Por que a 2ª parcela é menor que a 1ª?</summary><p>Porque o INSS e o IR são calculados sobre o 13º inteiro, mas descontados só na 2ª parcela. A 1ª parcela vem sem nenhum desconto.</p></details>
       <details class="bt-faq"><summary>O 13º tem desconto de FGTS?</summary><p>Não. A empresa deposita 8% do 13º no seu FGTS, mas esse valor não sai do seu bolso.</p></details>
-      <details class="bt-faq"><summary>E se a empresa não pagar no prazo?</summary><p>A empresa pode ser multada pela fiscalização do trabalho. Fale com o RH por escrito, procure o seu sindicato ou faça uma denúncia ao Ministério do Trabalho. Você pode cobrar na Justiça do Trabalho até 5 anos depois, desde que dentro de 2 anos após sair da empresa.</p></details>
       <details class="bt-faq"><summary>Horas extras entram no 13º?</summary><p>Sim. A média mensal de horas extras, comissões e adicionais do ano entra no cálculo.</p></details>
       <details class="bt-faq"><summary>Fui demitido. Recebo 13º?</summary><p>Sim, o proporcional entra na rescisão, exceto na demissão por justa causa. Veja na <a class="text-link underline" href="/calculadora-rescisao/">calculadora de rescisão</a>.</p></details>
     </Fragment>

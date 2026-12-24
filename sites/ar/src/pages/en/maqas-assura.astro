@@ -13,6 +13,8 @@ import t from "../../i18n/en.json";
   description="Crop your photo to 4×6, 3.5×4.5 or 5×5 cm and download a sheet ready to print on 10×15 or A4. Free, and your photo is never uploaded."
 >
   <ToolPage
+    methodTitle="Privacy"
+    methodText="Each photo is cropped in your browser to the exact size at 300 dpi and is not uploaded to any server. If something doesn’t work,"
     heading="Photo size for printing"
     lead="Choose a photo from your phone, fit your face in the frame and download a 10×15 or A4 sheet with several copies at the size you need, ready to print."
     updated="Updated: December 2026"
@@ -22,16 +24,6 @@ import t from "../../i18n/en.json";
     <PhotoTool client:visible presets={PRESETS_AR} t={t.photo} sheets={["10x15", "a4"]} filePrefix="photo" />
 
     <Fragment slot="guide">
-      <h2>Available sizes</h2>
-      <ul>
-        <li><strong>4 × 6 cm:</strong> the common size for paperwork in Saudi Arabia and the Gulf.</li>
-        <li><strong>3.5 × 4.5 cm:</strong> used for many visas and international documents.</li>
-        <li><strong>5 × 5 cm:</strong> the US visa size (2 × 2 inches).</li>
-      </ul>
-      <p>Always check what the issuing office asks for, since many official documents now take the photo at the service centre.</p>
-
-      <AdSlot unit="0000000000" label="Advertisement" />
-
       <h2>Tips for an accepted photo</h2>
       <ul>
         <li>White or light background, with no shadows.</li>
@@ -39,6 +31,8 @@ import t from "../../i18n/en.json";
         <li>Natural light from the front, for example next to a window.</li>
         <li>Print at actual size (100%), then cut along the grey lines.</li>
       </ul>
+
+      <AdSlot unit="0000000000" label="Advertisement" />
 
       <h2>Sizes in centimetres and pixels</h2>
       <p>Pixels are at 300 dots per inch, the usual print resolution. The last two columns show how many copies the tool fits on each sheet.</p>
@@ -56,7 +50,7 @@ import t from "../../i18n/en.json";
       <ul class="ms-5 list-disc space-y-1">
         <li><strong>4 × 6 cm:</strong> the size most often asked for on paper forms in Saudi Arabia and the Gulf: government offices, universities and employers.</li>
         <li><strong>3.5 × 4.5 cm:</strong> passports and visas of many countries, including the Schengen visa.</li>
-        <li><strong>5 × 5 cm:</strong> the US visa, which also takes a square digital photo of at least 600 × 600 pixels.</li>
+        <li><strong>5 × 5 cm (2 × 2 inches):</strong> the US visa, which also takes a square digital photo of at least 600 × 600 pixels.</li>
       </ul>
       <p>Many Gulf government services now take a digital photo uploaded through their app or taken at the service centre. Check what the office asks for first, and use this tool when you need printed photos.</p>
       <!-- extra-content-2026-12 -->

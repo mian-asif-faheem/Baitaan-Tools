@@ -13,6 +13,7 @@ const xPr = [5, 10, 12, 15, 20, 25, 30].map((dd) => ({ dd, a: (2000 / 30) * dd, 
   description="Calcule o salário proporcional aos dias trabalhados no mês de admissão ou demissão, e o desconto de faltas com a perda do DSR. Grátis e sem cadastro."
 >
   <ToolPage
+    methodText="Com o mês comercial de 30 dias e a Lei 605/1949 (descanso semanal), e conferido com os exemplos desta página. Se encontrar um erro,"
     heading="Calculadora de salário proporcional"
     lead="Para saber o salário de parte do mês, divida o salário por 30 e multiplique pelos dias trabalhados. Cada falta sem justificativa desconta um dia e também o descanso remunerado daquela semana."
     updated="Atualizado: dezembro de 2026"
@@ -74,7 +75,6 @@ const xPr = [5, 10, 12, 15, 20, 25, 30].map((dd) => ({ dd, a: (2000 / 30) * dd, 
       <details class="bt-faq"><summary>Atestado médico conta como falta?</summary><p>Não. Os primeiros 15 dias de afastamento com atestado são pagos pela empresa normalmente; a partir do 16º dia quem paga é o INSS.</p></details>
       <details class="bt-faq"><summary>Entrei no meio do mês. O INSS é sobre o salário inteiro?</summary><p>Não. O INSS e o IR são calculados só sobre o valor proporcional que você recebeu no mês.</p></details>
 
-      <details class="bt-faq"><summary>Fui admitido no meio do mês. Pago INSS sobre o mês inteiro?</summary><p>Não. O INSS e o IR são calculados sobre o salário proporcional que você recebeu naquele mês.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

@@ -7,14 +7,10 @@ import { BR_2027, decimoTerceiro, decimoTerceiroGross } from "@bt/tools/br";
 import { money } from "../../components/form";
 
 const brl = money("en");
-const examples = [2000, 3000, 5000, 6000, 8000].map((s) => ({ s, ...decimoTerceiro({ monthlySalary: s, monthsWorked: 12 }) }));
+const examples = [1621, 2000, 3000, 5000, 6000, 7000, 8000, 10000].map((s) => ({ s, ...decimoTerceiro({ monthlySalary: s, monthsWorked: 12 }) }));
 const byMonths = [3, 6, 9, 12].map((m) => ({ m, ...decimoTerceiroGross(3000, m) }));
 const minWage = decimoTerceiro({ monthlySalary: 1621, monthsWorked: 12 });
 const minWage27 = decimoTerceiro({ monthlySalary: 1743, monthsWorked: 12 }, BR_2027);
-const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(n));
-const xP = (r: number) => `${(r * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
-import { decimoTerceiro as xD13 } from "@bt/tools/br";
-const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySalary: s, monthsWorked: 12 }) }));
 ---
 <Layout
   bleed
@@ -23,6 +19,7 @@ const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySa
   description="Work out your 2026 13th salary in Brazil: the 1st installment, INSS and income tax on the 2nd with the R$ 5,000 exemption. Free, no sign-up."
 >
   <ToolPage
+    methodText="With Laws 4.090/1962 and 4.749/1965 and the INSS and income tax tables, checked against the examples on this page. If you spot a mistake,"
     heading="13th salary calculator 2026 (Brazil)"
     lead="The 1st installment of the 13th salary is half the amount, with no deductions, paid by 30 November. The 2nd installment, due by Friday, 18 December 2026, comes with INSS and income tax for the whole 13th taken off. If yours hasn’t arrived, see below what to do. In 2026, a 13th of up to R$ 5,000 pays no income tax."
     updated="Updated: December 2026"
@@ -113,25 +110,6 @@ const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySa
 
       <!-- extra-content-2026-12 -->
 
-      <h2>13th salary 2026 by salary (full year)</h2>
-
-      <div class="overflow-x-auto">
-
-        <table class="w-full text-sm">
-
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salary</th><th class="py-2 text-end font-medium">1st instalment</th><th class="py-2 text-end font-medium">INSS</th><th class="py-2 text-end font-medium">IRRF</th><th class="py-2 text-end font-medium">2nd instalment</th></tr></thead>
-
-          <tbody>
-
-            {x13.map(({ s, r }) => (<tr class="border-t border-hair"><td class="py-2">{xR(s)}</td><td class="py-2 text-end tabular-nums">{xR(r.firstInstallment)}</td><td class="py-2 text-end tabular-nums">{xR(r.inss)}</td><td class="py-2 text-end tabular-nums">{xR(r.irrf)}</td><td class="py-2 text-end font-semibold tabular-nums">{xR(r.secondInstallment)}</td></tr>))}
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-
       <h2>Why the second instalment is smaller</h2>
 
       <p>The first instalment is half the 13th, with no deductions. INSS and income tax are worked out on the whole 13th but taken all at once from the second instalment, so it is always smaller than the first.</p>
@@ -139,15 +117,13 @@ const x13 = [1621, 3000, 5000, 7000, 10000].map((s) => ({ s, r: xD13({ monthlySa
 
       <h2>If the employer doesn't pay</h2>
 
-      <p>Talk to HR first and keep your payslips. If that doesn't work, contact your union, report it to the Ministry of Labour through gov.br, or file a claim with the Labour Court, which you can do up to 2 years after leaving the job, covering the last 5 years.</p>
+      <p>Talk to HR first and keep your payslips. If that doesn't work, contact your union, report it to the Ministry of Labour through gov.br, or file a claim with the Labour Court, which you can do up to 2 years after leaving the job, covering the last 5 years. The employer can also be fined by labour inspectors.</p>
 
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Does the R$ 5,000 income tax exemption apply to the 13th?</summary><p>Yes. Law 15.270/2025 says explicitly that the reduction also applies to income tax on the 13th salary. Between R$ 5,000 and R$ 7,350 the tax is reduced; above that the normal table applies.</p></details>
       <details class="bt-faq"><summary>How much is the 13th on the 2026 minimum wage?</summary><p>On the minimum wage of R$ 1,621, a full year's 13th is {brl.format(minWage.gross)}: the 1st installment is {brl.format(minWage.firstInstallment)} and the 2nd, after INSS of {brl.format(minWage.inss)}, is <strong>{brl.format(minWage.secondInstallment)}</strong>. There is no income tax. On the 2027 minimum of R$ 1,743 the 13th will be {brl.format(minWage27.gross)}, or {brl.format(minWage27.net)} after INSS.</p></details>
-      <details class="bt-faq"><summary>Why is the 2nd installment smaller than the 1st?</summary><p>Because INSS and income tax are worked out on the whole 13th but taken only from the 2nd installment. The 1st comes with no deductions.</p></details>
       <details class="bt-faq"><summary>Is FGTS deducted from the 13th?</summary><p>No. The employer deposits 8% of the 13th into your FGTS, but that money doesn't come out of your pay.</p></details>
-      <details class="bt-faq"><summary>What if my employer pays late?</summary><p>The employer can be fined by labour inspectors. Raise it with HR in writing, contact your union or report it to the Ministry of Labour. You can claim it in the Labour Court for up to 5 years, as long as you do so within 2 years of leaving the job.</p></details>
       <details class="bt-faq"><summary>Does overtime count toward the 13th?</summary><p>Yes. The monthly average of overtime, commissions and allowances over the year is included.</p></details>
       <details class="bt-faq"><summary>I was dismissed. Do I get a 13th?</summary><p>Yes, the proportional 13th is part of your termination pay, except when you are dismissed for just cause. See the <a class="text-link underline" href="/en/calculadora-rescisao/">termination calculator</a>.</p></details>
     </Fragment>

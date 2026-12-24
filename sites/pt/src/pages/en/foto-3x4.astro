@@ -13,6 +13,8 @@ import t from "../../i18n/en.json";
   description="Make a Brazilian 3x4 photo on your phone and download a 10x15 or A4 sheet ready to print. Free, no sign-up, and your photo is never uploaded."
 >
   <ToolPage
+    methodTitle="Privacy"
+    methodText="Each photo is cropped in your browser to the exact size at 300 dpi and is not uploaded to any server. If something doesn’t work,"
     heading="3x4 photo online"
     lead="Choose a photo from your phone, fit your face in the frame and download a 10x15 sheet with several 3x4 photos to print at a print shop or at home."
     updated="Updated: December 2026"
@@ -35,14 +37,6 @@ import t from "../../i18n/en.json";
 
       <AdSlot unit="0000000000" label="Advertisement" />
 
-      <h2>Tips for a good photo</h2>
-      <ul>
-        <li>White or light background, with no shadows.</li>
-        <li>Face the camera, no sunglasses, cap or hat.</li>
-        <li>Natural light from the front, near a window.</li>
-        <li>Phone at eye level, about a metre away.</li>
-      </ul>
-
       <h2>Photo sizes and how many fit on a sheet</h2>
       <p>Pixels are for printing at 300 dpi. The last two columns show how many photos the tool fits on each sheet.</p>
       <div class="overflow-x-auto">
@@ -55,7 +49,7 @@ import t from "../../i18n/en.json";
           </tbody>
         </table>
       </div>
-      <p>The Brazilian passport doesn't use a printed photo: the Federal Police take it at the appointment. For the US visa, the photo is also sent as a square digital file of at least 600 × 600 pixels.</p>
+      <p>The Brazilian passport doesn't use a printed photo: the Federal Police take it at the appointment. For the US visa, the photo is also sent as a square digital file of at least 600 × 600 pixels. The exact size is 2 × 2 inches (5.08 cm), which is why it is 600 pixels at 300 dpi.</p>
       <!-- extra-content-2026-12 -->
       <h2>How to take the photo with your phone</h2>
       <ol class="ms-5 list-decimal space-y-1">
@@ -71,7 +65,6 @@ import t from "../../i18n/en.json";
       <details class="bt-faq"><summary>What if the photo is rejected?</summary><p>The usual reasons are a shadowed or coloured background, a tilted face, glasses reflecting light and printing with “fit to page”, which changes the size. Retake the photo by a window and print at 100%.</p></details>
       <details class="bt-faq"><summary>Is my photo sent anywhere?</summary><p>No. Cropping and the sheet are done in your browser, and the photo never leaves your device.</p></details>
       <details class="bt-faq"><summary>What resolution is the sheet made at?</summary><p>300 dpi, the photo printing resolution. Any print shop or photo kiosk prints it at real size, as long as you choose 100%.</p></details>
-      <details class="bt-faq"><summary>Should I print at home or at a print shop?</summary><p>At a print shop or photo kiosk, photo paper makes the picture sharper and the size exact. At home, use glossy photo paper and print at actual size.</p></details>
     </Fragment>
   </ToolPage>
 </Layout>

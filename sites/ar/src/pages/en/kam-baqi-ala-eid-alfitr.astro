@@ -24,6 +24,7 @@ const xFitr = Array.from({ length: 5 }, (_, i) => 1448 + i).map((y) => ({ y, eid
   description={`Countdown in days and hours to Eid al-Fitr ${y} AH (1 Shawwal), with the expected date from the Umm al-Qura calendar.`}
 >
   <ToolPage
+    methodText="The date comes from the Umm al-Qura calendar and can move by a day once the moon sighting is announced. If you spot a mistake,"
     heading={`How long until Eid al-Fitr ${gYear}?`}
     lead={`Eid al-Fitr is the first day of Shawwal. This is its expected date for ${y} AH under the Umm al-Qura calendar; it is announced officially after the Shawwal moon sighting on the evening of 29 Ramadan.`}
     updated="The countdown updates every second"

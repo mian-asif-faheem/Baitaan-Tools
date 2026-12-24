@@ -23,6 +23,7 @@ const xQ = [5000, 7500, 10000, 15000].map((v) => xIsr({ income: v, period: "quin
   description="Calcula el ISR que te retienen en 2026 por sueldos y salarios: tarifa mensual, quincenal o semanal del SAT, subsidio para el empleo y tasa efectiva."
 >
   <ToolPage
+    methodText="Con la tarifa mensual del Anexo 8 de la RMF y el decreto del subsidio para el empleo, y comprobado con los ejemplos de esta página. Si ves un error,"
     heading="Calculadora de ISR 2026 por sueldos y salarios"
     lead={`El ISR que te retiene tu patrón sale de la tarifa del artículo 96 de la Ley del ISR: un porcentaje sobre lo que ganas por encima del límite inferior de tu renglón, más una cuota fija. Con $15,000 al mes son ${mxn.format(ex.isr)}.`}
     updated="Actualizado: diciembre de 2026 · Tarifa ISR 2026 (Anexo 8 RMF)"

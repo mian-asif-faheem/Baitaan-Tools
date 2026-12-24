@@ -12,6 +12,8 @@ import t from "../i18n/es.json";
   description="Recorta tu foto al tamaño infantil (2.5 × 3 cm), pasaporte o credencial y descarga una hoja lista para imprimir. Gratis y sin subir tu foto."
 >
   <ToolPage
+    methodTitle="Privacidad"
+    methodText="Cada foto se recorta en tu navegador a la medida exacta, a 300 dpi, y no se sube a ningún servidor. Si algo no funciona,"
     heading="Foto tamaño infantil y otros tamaños"
     lead="Sube una foto con tu celular, ajústala al tamaño que necesitas y descarga una hoja de 10 × 15 cm o tamaño carta lista para imprimir. Tu foto no sale de tu dispositivo."
     updated="Actualizado: diciembre de 2026"
@@ -21,17 +23,6 @@ import t from "../i18n/es.json";
     <PhotoTool client:visible presets={PRESETS_MX_ES} t={t.photo} sheets={["10x15", "carta"]} />
 
     <Fragment slot="guide">
-      <h2>Tamaños de foto más usados</h2>
-      <ul>
-        <li><strong>Infantil:</strong> 2.5 × 3 cm. Escuelas, credenciales y trámites.</li>
-        <li><strong>Pasaporte:</strong> 3.5 × 4.5 cm. Visas y documentos de muchos países.</li>
-        <li><strong>Credencial:</strong> 3.5 × 5 cm.</li>
-        <li><strong>Título o cédula:</strong> 6 × 9 cm.</li>
-        <li><strong>DNI y pasaporte de España:</strong> 2.6 × 3.2 cm.</li>
-        <li><strong>Visa de Estados Unidos:</strong> 5 × 5 cm (2 × 2 pulgadas).</li>
-      </ul>
-      <p>Para el pasaporte mexicano no necesitas llevar foto: la Secretaría de Relaciones Exteriores la toma en la oficina.</p>
-
       <h2>Cómo imprimir tus fotos</h2>
       <ol class="ms-5 list-decimal space-y-1">
         <li>Elige «Hoja para imprimir» de 10 × 15 cm si vas a imprimir en una tienda de revelado, o «Carta» para tu impresora.</li>
@@ -51,7 +42,7 @@ import t from "../i18n/es.json";
       <p>Cada institución puede pedir algo distinto (fondo blanco o color, con o sin lentes). Revisa sus requisitos antes de imprimir.</p>
 
       <h2>Cuántas fotos caben en cada hoja</h2>
-      <p>Los pixeles son para imprimir a 300 dpi. Las dos últimas columnas dicen cuántas fotos acomoda la herramienta en cada hoja.</p>
+      <p>Los píxeles son para imprimir a 300 dpi. Las dos últimas columnas dicen cuántas fotos acomoda la herramienta en cada hoja.</p>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Tamaño</th><th class="py-2 text-end font-medium">Pixeles</th><th class="py-2 text-end font-medium">Hoja 10 × 15 cm</th><th class="py-2 text-end font-medium">Hoja carta</th></tr></thead>
@@ -66,12 +57,14 @@ import t from "../i18n/es.json";
       </div>
       <h2>¿Qué tamaño piden para cada trámite?</h2>
       <ul class="ms-5 list-disc space-y-1">
-        <li><strong>Infantil:</strong> inscripciones escolares, credenciales de escuela y de trabajo, solicitudes de empleo y la mayoría de los formularios en papel.</li>
-        <li><strong>Credencial:</strong> algunas credenciales de clubes, gimnasios y empresas. Si no te dicen el tamaño, casi siempre es infantil.</li>
-        <li><strong>Título:</strong> títulos impresos de algunas escuelas y universidades; varias lo piden en óvalo y con ropa formal, así que confirma con tu institución.</li>
+        <li><strong>Infantil (2.5 × 3 cm):</strong> inscripciones escolares, credenciales de escuela y de trabajo, solicitudes de empleo y la mayoría de los formularios en papel.</li>
+        <li><strong>Credencial (3.5 × 5 cm):</strong> algunas credenciales de clubes, gimnasios y empresas. Si no te dicen el tamaño, casi siempre es infantil.</li>
+        <li><strong>Título o cédula (6 × 9 cm):</strong> títulos impresos de algunas escuelas y universidades; varias lo piden en óvalo y con ropa formal, así que confirma con tu institución.</li>
         <li><strong>Pasaporte y visas:</strong> el pasaporte mexicano no lleva foto impresa, pero muchas visas de otros países sí piden 3.5 × 4.5 cm.</li>
+        <li><strong>Visa de Estados Unidos:</strong> 2 × 2 pulgadas (5.08 cm), por eso son 600 × 600 píxeles a 300 dpi.</li>
+        <li><strong>DNI y pasaporte de España:</strong> 2.6 × 3.2 cm.</li>
       </ul>
-      <p>La credencial del INE y el pasaporte mexicano tampoco piden foto: te la toman en el módulo o en la oficina.</p>
+      <p>Para la credencial del INE y el pasaporte mexicano no lleves foto: te la toman en el módulo o en la oficina.</p>
       <!-- extra-content-2026-12 -->
       <h2>Así quedan las fotos en la hoja de 10 × 15 cm</h2>
       <p>Dibujo a escala real. La línea punteada es la orilla de la hoja y cada rectángulo es una foto para recortar.</p>
