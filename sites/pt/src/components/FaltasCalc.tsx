@@ -1,6 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { faltas } from "@bt/tools/br";
 import { getT, type Lang } from "../i18n";
+import JornadaToggle, { type Divisor } from "./JornadaToggle";
 import { NumberField, Note, Result, Rows, money } from "./form";
 
 export default function FaltasCalc({ lang = "pt" }: { lang?: Lang }) {
@@ -13,6 +14,7 @@ export default function FaltasCalc({ lang = "pt" }: { lang?: Lang }) {
   const [weeks, setWeeks] = useState("1");
   const [holidays, setHolidays] = useState("0");
   const [late, setLate] = useState("0");
+  const [divisor, setDivisor] = useState<Divisor>("210");
   const [previous, setPrevious] = useState("0");
   const [dependents, setDependents] = useState("0");
 
@@ -20,8 +22,8 @@ export default function FaltasCalc({ lang = "pt" }: { lang?: Lang }) {
     const s = Number(salary);
     if (!(s > 0)) return null;
     const n = (v: string) => Math.max(0, Number(v) || 0);
-    return faltas({ monthlySalary: s, absences: n(absences), weeks: n(weeks), holidays: n(holidays), lateHours: n(late), previousAbsences: n(previous), dependents: n(dependents) });
-  }, [salary, absences, weeks, holidays, late, previous, dependents]);
+    return faltas({ monthlySalary: s, absences: n(absences), weeks: n(weeks), holidays: n(holidays), lateHours: n(late), divisor: Number(divisor), previousAbsences: n(previous), dependents: n(dependents) });
+  }, [salary, absences, weeks, holidays, late, divisor, previous, dependents]);
 
   return (
     <div class="bt-tool">
@@ -33,6 +35,7 @@ export default function FaltasCalc({ lang = "pt" }: { lang?: Lang }) {
         <NumberField label={L.late} value={late} onInput={setLate} min={0} />
         <NumberField label={L.previous} hint={L.previousHint} value={previous} onInput={setPrevious} min={0} step="1" />
         <NumberField label={C.dependents} value={dependents} onInput={setDependents} min={0} step="1" />
+        {Number(late) > 0 && <JornadaToggle lang={lang} value={divisor} onChange={setDivisor} options={["210", "200", "180", "220"]} followDate />}
       </form>
       {r ? (
         <Result label={L.result} value={r.total} format={brl.format} sub={L.netLoss.replace("{v}", brl.format(r.netLoss))}>

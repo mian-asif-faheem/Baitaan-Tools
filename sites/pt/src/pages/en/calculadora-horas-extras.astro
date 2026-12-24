@@ -5,7 +5,7 @@ import AdSlot from "@bt/ui/AdSlot.astro";
 import HorasExtrasCalc from "../../components/HorasExtrasCalc.tsx";
 const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(n));
 const xP = (r: number) => `${(r * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
-const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s / 200 }));
+const xHe = [1621, 2100, 3000, 4000, 6000].map((s) => ({ s, h42: s / 210, h40: s / 200 }));
 ---
 <Layout
   bleed
@@ -21,6 +21,7 @@ const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s
     sources={[
       { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, arts. 59 and 73" },
       { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Law 605/1949 (paid weekly rest)" },
+      { href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/novembro/governo-federal-publica-portaria-com-regras-complementares-para-aplicacao-da-escala-5x2", label: "Ministry of Labour: Portaria 2.041/2026 (42-hour week, divisor 210 and two rest days)" },
     ]}
   >
     <HorasExtrasCalc client:load lang="en" />
@@ -28,19 +29,29 @@ const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s
     <Fragment slot="guide">
       <h2>How to calculate overtime</h2>
       <ol class="ms-5 list-decimal space-y-1">
-        <li><strong>Hourly rate:</strong> salary ÷ the divisor for your weekly hours. For 44 hours a week the divisor is 220; for 40 hours, 200.</li>
+        <li><strong>Hourly rate:</strong> salary ÷ the divisor for your weekly hours. For 42 hours a week the divisor is 210; for 40 hours, 200. Up to 15 December 2026, a 44-hour week used 220.</li>
         <li><strong>Overtime hour:</strong> hourly rate × 1.5 (50%) or × 2 (100%, on Sundays and holidays).</li>
-        <li><strong>DSR:</strong> add up overtime and night premium, divide by the working days in the month and multiply by the Sundays and holidays.</li>
+        <li><strong>DSR:</strong> add up overtime and night premium and divide by 6 (Portaria 2.041/2026).</li>
       </ol>
 
       <h2>Example</h2>
-      <p>Salary of R$ 2,200 on a 44-hour week: the hourly rate is R$ 10 and a 50% overtime hour is R$ 15. With 10 overtime hours on working days and 4 on a Sunday, in a month with 25 working days and 5 Sundays and holidays:</p>
+      <p>Salary of R$ 2,100 on a 42-hour week: the hourly rate is R$ 10 and a 50% overtime hour is R$ 15. With 10 overtime hours on working days and 4 on a Sunday:</p>
       <ul>
         <li>50% overtime: 10 × R$ 15 = R$ 150.00</li>
         <li>100% overtime: 4 × R$ 20 = R$ 80.00</li>
-        <li>DSR: R$ 230 ÷ 25 × 5 = R$ 46.00</li>
-        <li><strong>Total: R$ 276.00</strong></li>
+        <li>DSR: R$ 230 ÷ 6 = R$ 38.33</li>
+        <li><strong>Total: R$ 268.33</strong></li>
       </ul>
+
+      <h2>What changed on 16 December 2026</h2>
+      <p>Constitutional Amendment 141/2026 cut the longest working week from 44 to 42 hours and gave everyone two paid rest days a week, with no cut in pay. The same salary now covers fewer hours, so each hour is worth 4.76% more.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Period</th><th class="py-2 text-end font-medium">Week</th><th class="py-2 text-end font-medium">Divisor</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Up to 15 Dec 2026</td><td class="py-2 text-end">44 h</td><td class="py-2 text-end tabular-nums">220</td></tr><tr class="border-t border-hair"><td class="py-2">16 Dec 2026 to 15 Dec 2027</td><td class="py-2 text-end">42 h</td><td class="py-2 text-end tabular-nums">210</td></tr><tr class="border-t border-hair"><td class="py-2">From 16 Dec 2027</td><td class="py-2 text-end">40 h</td><td class="py-2 text-end tabular-nums">200</td></tr></tbody>
+        </table>
+      </div>
+      <p>The two rest days together are worth one day's pay, so the overtime effect on them is one sixth. Up to 15 December the sum used the month's working days, Sundays and holidays; for those hours choose “Up to 15 Dec 2026” in the calculator. Contracts already at 40 hours or less keep the same divisor.</p>
 
       <h2>Night premium and the shorter night hour</h2>
       <p>For urban workers, night hours run from 10 pm to 5 am. Each night hour counts as 52 minutes and 30 seconds, so 7 clock hours count as 8 hours. The premium is at least 20% of the normal hourly rate: in the example above, 8 × R$ 2 = R$ 16 per night.</p>
@@ -55,11 +66,11 @@ const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s
 
         <table class="w-full text-sm">
 
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salary</th><th class="py-2 text-end font-medium">Hour (44 h)</th><th class="py-2 text-end font-medium">50% overtime</th><th class="py-2 text-end font-medium">100% overtime</th><th class="py-2 text-end font-medium">Hour (40 h)</th></tr></thead>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salary</th><th class="py-2 text-end font-medium">Hour (42 h)</th><th class="py-2 text-end font-medium">50% overtime</th><th class="py-2 text-end font-medium">100% overtime</th><th class="py-2 text-end font-medium">Hour (40 h)</th></tr></thead>
 
           <tbody>
 
-            {xHe.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.s)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44 * 1.5)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44 * 2)}</td><td class="py-2 text-end tabular-nums">{xR(r.h40)}</td></tr>))}
+            {xHe.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.s)}</td><td class="py-2 text-end tabular-nums">{xR(r.h42)}</td><td class="py-2 text-end tabular-nums">{xR(r.h42 * 1.5)}</td><td class="py-2 text-end tabular-nums">{xR(r.h42 * 2)}</td><td class="py-2 text-end tabular-nums">{xR(r.h40)}</td></tr>))}
 
           </tbody>
 

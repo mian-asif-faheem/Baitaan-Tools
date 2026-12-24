@@ -27,6 +27,7 @@ const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthl
       { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Lei 605/1949 (descanso semanal remunerado), arts. 6º e 7º" },
       { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, arts. 58, 130, 131 e 473" },
       { href: "https://www.planalto.gov.br/ccivil_03/leis/l4090.htm", label: "Lei 4.090/1962 (13º salário), art. 1º" },
+      { href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/novembro/governo-federal-publica-portaria-com-regras-complementares-para-aplicacao-da-escala-5x2", label: "Ministério do Trabalho: Portaria 2.041/2026 (jornada de 42 horas, divisor 210 e dois repousos)" },
     ]}
   >
     <FaltasCalc client:load />
@@ -37,9 +38,9 @@ const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthl
         <li><strong>O dia:</strong> salário mensal ÷ 30. Com R$ 3.000, são {brl.format(f1.daily)}.</li>
         <li><strong>O descanso da semana (DSR):</strong> quem falta sem justificativa perde também o descanso remunerado daquela semana: mais {brl.format(f1.dsrCut)}.</li>
         <li><strong>Feriado na mesma semana:</strong> o pagamento do feriado também se perde.</li>
-        <li><strong>Atrasos:</strong> cada hora vale o salário ÷ 220 na jornada de 44 horas semanais.</li>
+        <li><strong>Atrasos:</strong> cada hora vale o salário ÷ 210 na jornada de 42 horas semanais (÷ 220 até 15 de dezembro de 2026).</li>
       </ol>
-      <p>Perde-se um descanso por semana, não por falta. Duas faltas na mesma semana custam menos do que duas em semanas diferentes.</p>
+      <p>Perde-se um descanso por semana, não por falta. Duas faltas na mesma semana custam menos do que duas em semanas diferentes. Desde 16 de dezembro de 2026 são dois dias de descanso por semana, mas os dois juntos valem um dia de salário: a falta continua tirando um só valor de descanso, não dois (Portaria 2.041/2026, art. 12).</p>
 
       <h2>Exemplos com salário de R$ 3.000</h2>
       <div class="overflow-x-auto">

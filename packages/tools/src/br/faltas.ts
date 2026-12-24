@@ -1,7 +1,8 @@
 /**
  * Brazil — pay lost for unjustified absences.
  * Day's pay = monthly salary ÷ 30. An unjustified absence also loses the paid weekly rest (DSR) of that week, and the
- * pay for a holiday in it (Lei 605/1949, arts. 6 and 7). One DSR per week, however many days were missed in it.
+ * pay for a holiday in it (Lei 605/1949, arts. 6 and 7). One DSR per week, however many days were missed in it,
+ * also with the two weekly rest days of EC 141/2026 (Portaria MTE 2.041/2026, art. 12).
  * Holidays: art. 130 CLT scale by absences in the 12-month period. 13th salary: a month counts with 15 or more
  * days worked (Lei 4.090/1962 art. 1 § 2).
  */
@@ -24,7 +25,7 @@ export interface FaltasInput {
   dependents?: number;
 }
 
-export function faltas({ monthlySalary, absences, weeks, holidays = 0, lateHours = 0, divisor = 220, previousAbsences = 0, dependents = 0 }: FaltasInput) {
+export function faltas({ monthlySalary, absences, weeks, holidays = 0, lateHours = 0, divisor = 210, previousAbsences = 0, dependents = 0 }: FaltasInput) {
   if (!(monthlySalary > 0)) throw new RangeError("monthlySalary must be positive");
   const n = Math.min(30, Math.max(0, Math.floor(absences)));
   const w = Math.min(n, 5, Math.max(n > 0 ? 1 : 0, Math.floor(weeks)));

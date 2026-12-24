@@ -7,8 +7,8 @@ import { bancoDeHoras, hText } from "@bt/tools/br";
 const brl = new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" });
 const day = (start: string, end: string) => ({ start, end, pause: 60, expected: true });
 const days = [day("08:00", "18:30"), day("08:00", "17:00"), day("08:00", "16:00"), day("08:00", "19:00"), day("08:00", "17:00")];
-const ex = bancoDeHoras({ days, target: 480, previous: 240, monthlySalary: 3000 });
-const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) => (s / 220) * 1.5 * h) }));
+const ex = bancoDeHoras({ days, target: 480, previous: 240, monthlySalary: 3000, divisor: 200 });
+const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) => (s / 210) * 1.5 * h) }));
 ---
 <Layout
   bleed
@@ -23,6 +23,7 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
     sourcesHeading="Sources"
     sources={[
       { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, articles 58, 59, 66 and 71" },
+      { href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/novembro/governo-federal-publica-portaria-com-regras-complementares-para-aplicacao-da-escala-5x2", label: "Ministry of Labour: Portaria 2.041/2026 (42-hour week, divisor 210 and two rest days)" },
     ]}
   >
     <BancoHorasCalc client:load lang="en" />
@@ -43,7 +44,7 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
           <tbody><tr class="border-t border-hair"><td class="py-2">Monday</td><td class="py-2 text-end tabular-nums">{days[0].start}</td><td class="py-2 text-end tabular-nums">{days[0].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[0].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[0].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Tuesday</td><td class="py-2 text-end tabular-nums">{days[1].start}</td><td class="py-2 text-end tabular-nums">{days[1].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[1].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[1].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Wednesday</td><td class="py-2 text-end tabular-nums">{days[2].start}</td><td class="py-2 text-end tabular-nums">{days[2].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[2].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[2].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Thursday</td><td class="py-2 text-end tabular-nums">{days[3].start}</td><td class="py-2 text-end tabular-nums">{days[3].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[3].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[3].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Friday</td><td class="py-2 text-end tabular-nums">{days[4].start}</td><td class="py-2 text-end tabular-nums">{days[4].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[4].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[4].diff)}</td></tr></tbody>
         </table>
       </div>
-      <p>With an hour for lunch and an 8-hour day, the week ends at {hText(ex.week)}. Adding 4 hours already in the bank, the balance is <strong>{hText(ex.balance)}</strong>. If the contract ended today, those hours would be worth {brl.format(ex.payout)} on a salary of R$ 3,000.</p>
+      <p>With an hour for lunch and an 8-hour day (40 a week), the week ends at {hText(ex.week)}. Adding 4 hours already in the bank, the balance is <strong>{hText(ex.balance)}</strong>. If the contract ended today, those hours would be worth {brl.format(ex.payout)} on a salary of R$ 3,000.</p>
 
       <h2>What the balance is worth</h2>
       <div class="overflow-x-auto">
@@ -52,7 +53,7 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
           <tbody>{value.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.h} h</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[0])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[1])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[2])}</td></tr>))}</tbody>
         </table>
       </div>
-      <p>Salary ÷ 220 × 1.5, the minimum 50% premium. A collective agreement can set more. For hours paid in the month, with night work and the DSR, use the <a class="text-link underline" href="/en/calculadora-horas-extras/">overtime calculator</a>.</p>
+      <p>Salary ÷ 210 × 1.5, for a 42-hour week and the minimum 50% premium. A collective agreement can set more. For hours paid in the month, with night work and the DSR, use the <a class="text-link underline" href="/en/calculadora-horas-extras/">overtime calculator</a>.</p>
 
       <h2>How long you have to use the hours</h2>
       <div class="overflow-x-auto">
@@ -71,8 +72,8 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
         <li>Small variations of up to 5 minutes each time you clock in or out, and 10 a day, don't count.</li>
       </ul>
 
-      <h2>An 8:00 or an 8:48 day?</h2>
-      <p>On a 44-hour week, someone who works Monday to Friday does 8 hours and 48 minutes a day so as not to work on Saturday. On 40 hours a week it is 8 hours. If you work Saturdays, it is 8 hours from Monday to Friday and 4 on Saturday: in that case add up Saturday separately.</p>
+      <h2>An 8:00 or an 8:24 day?</h2>
+      <p>Since 16 December 2026 the longest week is 42 hours, with two rest days. Over five days that is 8 hours and 24 minutes a day. On 40 hours a week it is 8 hours. Up to 15 December, a 44-hour week meant 8 hours and 48 minutes. A balance built up to that date follows the agreement already in place; later hours count against the new limit.</p>
 
       <h2>Frequently asked questions</h2>
       <details class="bt-faq"><summary>Can the employer deduct negative hours?</summary><p>It depends on the agreement. Hours you owe for absences or lateness can be deducted; hours missing because the company sent you home are more disputed. Check the hour bank agreement.</p></details>

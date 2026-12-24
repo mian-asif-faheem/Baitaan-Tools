@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MX_2026, MX_2027, calculoIsr, finiquito, jornada, jornadaLimits, mxRatesOn, ptu, sueldoNeto } from "../src/mx";
-import { bancoDeHoras, cltYear, faltas, hText, hm, pjEquivalent, pjYear, simplesEffectiveRate, workedMinutes } from "../src/br";
+import { bancoDeHoras, cltYear, faltas, fullTimeWeek, hText, horasExtras, hm, pjEquivalent, pjYear, simplesEffectiveRate, workedMinutes } from "../src/br";
 import { gulfHolidays, gulfHolidaysBetween, GULF_WEEKEND } from "../src/holidays/gulf";
 import { workingDays } from "../src/holidays";
 
@@ -108,7 +108,7 @@ describe("BR banco de horas", () => {
   });
   it("credits, debits and pays out", () => {
     const d = (start: string, end: string, expected = true) => ({ start, end, pause: 60, expected });
-    const r = bancoDeHoras({ days: [d("08:00", "18:30"), d("08:00", "17:00"), d("", ""), d("09:00", "13:00", false)], target: 480, previous: 600, monthlySalary: 2200 });
+    const r = bancoDeHoras({ days: [d("08:00", "18:30"), d("08:00", "17:00"), d("", ""), d("09:00", "13:00", false)], target: 480, previous: 600, monthlySalary: 2200, divisor: 220 });
     expect(r.rows.map((x) => x.diff)).toEqual([90, 0, -480, 180]);
     expect(r.balance).toBe(600 - 210);
     expect(r.payout).toBe(97.5); // 6.5 h × 10 × 1.5
@@ -159,5 +159,22 @@ describe("MX minimum wage 2027", () => {
     expect(calculoIsr({ income: 10_588.65 }, MX_2027).isr).toBe(0);
     expect(calculoIsr({ income: 5294.32, period: "quincenal" }, MX_2027).isr).toBe(0);
     expect(calculoIsr({ income: 10_588.65 }, MX_2026).isr).toBeGreaterThan(0);
+  });
+});
+
+describe("BR shorter week (EC 141/2026)", () => {
+  it("44, 42 and 40 hours by date", () => {
+    expect(["2026-12-15", "2026-12-16", "2027-12-15", "2027-12-16"].map((d) => fullTimeWeek(d).divisor)).toEqual([220, 210, 210, 200]);
+  });
+  it("hourly minimum matches the decrees: 7.37, 7.72, 8.30, 8.72", () => {
+    const h = (s: number, d: number) => horasExtras({ monthlySalary: s, divisor: d }).hourly;
+    expect([h(1621, 220), h(1621, 210), h(1743, 210), h(1743, 200)]).toEqual([7.37, 7.72, 8.3, 8.72]);
+  });
+  it("overtime reflex on the rest days is one sixth", () => {
+    const r = horasExtras({ monthlySalary: 2100, hours50: 10, hours100: 4 });
+    expect([r.hourly, r.he50, r.he100, r.dsr, r.total]).toEqual([10, 150, 80, 38.33, 268.33]);
+  });
+  it("a full-time hour late costs 1/210", () => {
+    expect(faltas({ monthlySalary: 2100, absences: 0, weeks: 0, lateHours: 2 }).lateCut).toBe(20);
   });
 });

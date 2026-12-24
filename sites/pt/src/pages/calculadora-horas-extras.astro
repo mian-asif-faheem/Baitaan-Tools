@@ -5,12 +5,12 @@ import AdSlot from "@bt/ui/AdSlot.astro";
 import HorasExtrasCalc from "../components/HorasExtrasCalc.tsx";
 const xR = (n: number) => (n === Infinity ? "—" : new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n));
 const xP = (r: number) => `${(r * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
-const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s / 200 }));
+const xHe = [1621, 2100, 3000, 4000, 6000].map((s) => ({ s, h42: s / 210, h40: s / 200 }));
 ---
 <Layout
   bleed
   title="Calculadora de horas extras e adicional noturno 2026 | Baitaan"
-  description="Calcule horas extras de 50% e 100%, adicional noturno com hora reduzida e o reflexo no DSR. Para jornadas de 44, 40, 36 e 30 horas. Grátis e sem cadastro."
+  description="Calcule horas extras de 50% e 100%, adicional noturno com hora reduzida e o reflexo no DSR. Já com a jornada de 42 horas e o divisor 210. Grátis e sem cadastro."
 >
   <ToolPage
     heading="Calculadora de horas extras e adicional noturno"
@@ -20,6 +20,7 @@ const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s
     sources={[
       { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, arts. 59 e 73" },
       { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Lei 605/1949 (repouso semanal remunerado)" },
+      { href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/novembro/governo-federal-publica-portaria-com-regras-complementares-para-aplicacao-da-escala-5x2", label: "Ministério do Trabalho: Portaria 2.041/2026 (jornada de 42 horas, divisor 210 e dois repousos)" },
     ]}
   >
     <HorasExtrasCalc client:load />
@@ -27,19 +28,29 @@ const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s
     <Fragment slot="guide">
       <h2>Como calcular a hora extra</h2>
       <ol class="ms-5 list-decimal space-y-1">
-        <li><strong>Valor da hora:</strong> salário ÷ divisor da jornada. Para 44 h semanais o divisor é 220; para 40 h, 200.</li>
+        <li><strong>Valor da hora:</strong> salário ÷ divisor da jornada. Para 42 h semanais o divisor é 210; para 40 h, 200. Até 15 de dezembro de 2026, a semana de 44 h usava 220.</li>
         <li><strong>Hora extra:</strong> valor da hora × 1,5 (50%) ou × 2 (100%, em domingos e feriados).</li>
-        <li><strong>DSR:</strong> some as horas extras e o adicional noturno, divida pelos dias úteis do mês e multiplique pelos domingos e feriados.</li>
+        <li><strong>DSR:</strong> some as horas extras e o adicional noturno e divida por 6 (Portaria 2.041/2026).</li>
       </ol>
 
       <h2>Exemplo</h2>
-      <p>Salário de R$ 2.200 com jornada de 44 h: a hora vale R$ 10 e a hora extra de 50%, R$ 15. Com 10 horas extras em dias úteis e 4 num domingo, num mês de 25 dias úteis e 5 domingos e feriados:</p>
+      <p>Salário de R$ 2.100 com jornada de 42 h: a hora vale R$ 10 e a hora extra de 50%, R$ 15. Com 10 horas extras em dias úteis e 4 num domingo:</p>
       <ul>
         <li>Horas extras 50%: 10 × R$ 15 = R$ 150,00</li>
         <li>Horas extras 100%: 4 × R$ 20 = R$ 80,00</li>
-        <li>DSR: R$ 230 ÷ 25 × 5 = R$ 46,00</li>
-        <li><strong>Total: R$ 276,00</strong></li>
+        <li>DSR: R$ 230 ÷ 6 = R$ 38,33</li>
+        <li><strong>Total: R$ 268,33</strong></li>
       </ul>
+
+      <h2>O que mudou em 16 de dezembro de 2026</h2>
+      <p>A Emenda Constitucional 141/2026 reduziu a jornada máxima de 44 para 42 horas semanais e garantiu dois dias de descanso remunerado por semana, sem cortar o salário. Como o mesmo salário paga menos horas, cada hora vale 4,76% a mais.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Período</th><th class="py-2 text-end font-medium">Jornada</th><th class="py-2 text-end font-medium">Divisor</th></tr></thead>
+          <tbody><tr class="border-t border-hair"><td class="py-2">Até 15/12/2026</td><td class="py-2 text-end">44 h</td><td class="py-2 text-end tabular-nums">220</td></tr><tr class="border-t border-hair"><td class="py-2">De 16/12/2026 a 15/12/2027</td><td class="py-2 text-end">42 h</td><td class="py-2 text-end tabular-nums">210</td></tr><tr class="border-t border-hair"><td class="py-2">A partir de 16/12/2027</td><td class="py-2 text-end">40 h</td><td class="py-2 text-end tabular-nums">200</td></tr></tbody>
+        </table>
+      </div>
+      <p>Os dois descansos valem, juntos, um dia de salário. Por isso o reflexo das horas extras é de um sexto. Até 15 de dezembro, a conta usava os dias úteis e os domingos e feriados do mês; para essas horas, escolha “Até 15/12/2026” na calculadora. Quem já tinha contrato de 40 horas ou menos continua com o mesmo divisor.</p>
 
       <h2>Adicional noturno e hora reduzida</h2>
       <p>Para trabalhadores urbanos, o horário noturno vai das 22h às 5h. Cada hora noturna conta como 52 minutos e 30 segundos, então 7 horas de relógio valem 8 horas. O adicional é de pelo menos 20% sobre a hora normal: no exemplo acima, 8 × R$ 2 = R$ 16 por noite.</p>
@@ -54,11 +65,11 @@ const xHe = [1621, 2200, 3000, 4000, 6000].map((s) => ({ s, h44: s / 220, h40: s
 
         <table class="w-full text-sm">
 
-          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário</th><th class="py-2 text-end font-medium">Hora (44 h)</th><th class="py-2 text-end font-medium">Extra 50%</th><th class="py-2 text-end font-medium">Extra 100%</th><th class="py-2 text-end font-medium">Hora (40 h)</th></tr></thead>
+          <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Salário</th><th class="py-2 text-end font-medium">Hora (42 h)</th><th class="py-2 text-end font-medium">Extra 50%</th><th class="py-2 text-end font-medium">Extra 100%</th><th class="py-2 text-end font-medium">Hora (40 h)</th></tr></thead>
 
           <tbody>
 
-            {xHe.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.s)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44 * 1.5)}</td><td class="py-2 text-end tabular-nums">{xR(r.h44 * 2)}</td><td class="py-2 text-end tabular-nums">{xR(r.h40)}</td></tr>))}
+            {xHe.map((r) => (<tr class="border-t border-hair"><td class="py-2">{xR(r.s)}</td><td class="py-2 text-end tabular-nums">{xR(r.h42)}</td><td class="py-2 text-end tabular-nums">{xR(r.h42 * 1.5)}</td><td class="py-2 text-end tabular-nums">{xR(r.h42 * 2)}</td><td class="py-2 text-end tabular-nums">{xR(r.h40)}</td></tr>))}
 
           </tbody>
 

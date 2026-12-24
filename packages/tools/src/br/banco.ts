@@ -43,7 +43,7 @@ export interface BankInput {
   overtimePercent?: number;
 }
 
-export function bancoDeHoras({ days, target, previous = 0, monthlySalary = 0, divisor = 220, overtimePercent = 50 }: BankInput) {
+export function bancoDeHoras({ days, target, previous = 0, monthlySalary = 0, divisor = 210, overtimePercent = 50 }: BankInput) {
   const rows = days.map((d) => {
     const worked = workedMinutes(d);
     return { worked, diff: worked - (d.expected ? target : 0), over10: worked > 600 };

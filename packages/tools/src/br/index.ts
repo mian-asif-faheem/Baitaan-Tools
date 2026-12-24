@@ -55,3 +55,4 @@ export * from "./fgts";
 export * from "./pj";
 export * from "./faltas";
 export * from "./banco";
+export * from "./jornada";

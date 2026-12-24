@@ -7,8 +7,8 @@ import { bancoDeHoras, hText } from "@bt/tools/br";
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const day = (start: string, end: string) => ({ start, end, pause: 60, expected: true });
 const days = [day("08:00", "18:30"), day("08:00", "17:00"), day("08:00", "16:00"), day("08:00", "19:00"), day("08:00", "17:00")];
-const ex = bancoDeHoras({ days, target: 480, previous: 240, monthlySalary: 3000 });
-const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) => (s / 220) * 1.5 * h) }));
+const ex = bancoDeHoras({ days, target: 480, previous: 240, monthlySalary: 3000, divisor: 200 });
+const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) => (s / 210) * 1.5 * h) }));
 ---
 <Layout
   bleed
@@ -22,6 +22,7 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
     sourcesHeading="Fontes"
     sources={[
       { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, arts. 58, 59, 66 e 71" },
+      { href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/novembro/governo-federal-publica-portaria-com-regras-complementares-para-aplicacao-da-escala-5x2", label: "Ministério do Trabalho: Portaria 2.041/2026 (jornada de 42 horas, divisor 210 e dois repousos)" },
     ]}
   >
     <BancoHorasCalc client:load />
@@ -42,7 +43,7 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
           <tbody><tr class="border-t border-hair"><td class="py-2">Segunda</td><td class="py-2 text-end tabular-nums">{days[0].start}</td><td class="py-2 text-end tabular-nums">{days[0].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[0].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[0].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Terça</td><td class="py-2 text-end tabular-nums">{days[1].start}</td><td class="py-2 text-end tabular-nums">{days[1].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[1].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[1].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Quarta</td><td class="py-2 text-end tabular-nums">{days[2].start}</td><td class="py-2 text-end tabular-nums">{days[2].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[2].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[2].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Quinta</td><td class="py-2 text-end tabular-nums">{days[3].start}</td><td class="py-2 text-end tabular-nums">{days[3].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[3].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[3].diff)}</td></tr><tr class="border-t border-hair"><td class="py-2">Sexta</td><td class="py-2 text-end tabular-nums">{days[4].start}</td><td class="py-2 text-end tabular-nums">{days[4].end}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[4].worked)}</td><td class="py-2 text-end tabular-nums">{hText(ex.rows[4].diff)}</td></tr></tbody>
         </table>
       </div>
-      <p>Com uma hora de almoço e jornada de 8 horas, a semana fecha em {hText(ex.week)}. Somando 4 horas que já estavam no banco, o saldo é de <strong>{hText(ex.balance)}</strong>. Se o contrato terminasse hoje, essas horas valeriam {brl.format(ex.payout)} para um salário de R$ 3.000.</p>
+      <p>Com uma hora de almoço e jornada de 8 horas (40 por semana), a semana fecha em {hText(ex.week)}. Somando 4 horas que já estavam no banco, o saldo é de <strong>{hText(ex.balance)}</strong>. Se o contrato terminasse hoje, essas horas valeriam {brl.format(ex.payout)} para um salário de R$ 3.000.</p>
 
       <h2>Quanto vale o saldo em dinheiro</h2>
       <div class="overflow-x-auto">
@@ -51,7 +52,7 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
           <tbody>{value.map((r) => (<tr class="border-t border-hair"><td class="py-2">{r.h} h</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[0])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[1])}</td><td class="py-2 text-end tabular-nums">{brl.format(r.v[2])}</td></tr>))}</tbody>
         </table>
       </div>
-      <p>Salário ÷ 220 × 1,5, o adicional mínimo de 50%. O acordo coletivo pode prever mais. Para horas pagas no mês, com adicional noturno e DSR, use a <a class="text-link underline" href="/calculadora-horas-extras/">calculadora de horas extras</a>.</p>
+      <p>Salário ÷ 210 × 1,5, na jornada de 42 horas e com o adicional mínimo de 50%. O acordo coletivo pode prever mais. Para horas pagas no mês, com adicional noturno e DSR, use a <a class="text-link underline" href="/calculadora-horas-extras/">calculadora de horas extras</a>.</p>
 
       <h2>Prazo para compensar</h2>
       <div class="overflow-x-auto">
@@ -70,8 +71,8 @@ const value = [1, 5, 10, 20, 40].map((h) => ({ h, v: [1621, 3000, 5000].map((s) 
         <li>Pequenas variações de até 5 minutos por marcação, e 10 por dia, não contam.</li>
       </ul>
 
-      <h2>Jornada de 8:00 ou de 8:48?</h2>
-      <p>Na semana de 44 horas, quem trabalha de segunda a sexta faz 8 horas e 48 minutos por dia para não trabalhar no sábado. Com 40 horas semanais, são 8 horas. Na escala com sábado, são 8 horas de segunda a sexta e 4 no sábado: nesse caso, some o sábado à parte.</p>
+      <h2>Jornada de 8:00 ou de 8:24?</h2>
+      <p>Desde 16 de dezembro de 2026, a jornada máxima é de 42 horas semanais, com dois dias de descanso. Em cinco dias, são 8 horas e 24 minutos por dia. Com 40 horas semanais, são 8 horas. Até 15 de dezembro, a semana de 44 horas dava 8 horas e 48 minutos. O saldo formado até essa data segue o acordo que já existia; as horas seguintes contam pelo novo limite.</p>
 
       <h2>Perguntas frequentes</h2>
       <details class="bt-faq"><summary>A empresa pode descontar horas negativas?</summary><p>Depende do acordo. Horas que você deve por faltas ou atrasos podem ser descontadas; horas que faltaram porque a empresa dispensou você são mais discutidas. Veja o que diz o acordo do banco de horas.</p></details>

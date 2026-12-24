@@ -28,6 +28,7 @@ const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthl
       { href: "https://www.planalto.gov.br/ccivil_03/leis/l0605.htm", label: "Law 605/1949 (paid weekly rest), articles 6 and 7" },
       { href: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm", label: "CLT, articles 58, 130, 131 and 473" },
       { href: "https://www.planalto.gov.br/ccivil_03/leis/l4090.htm", label: "Law 4.090/1962 (13th salary), article 1" },
+      { href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/novembro/governo-federal-publica-portaria-com-regras-complementares-para-aplicacao-da-escala-5x2", label: "Ministry of Labour: Portaria 2.041/2026 (42-hour week, divisor 210 and two rest days)" },
     ]}
   >
     <FaltasCalc client:load lang="en" />
@@ -38,9 +39,9 @@ const table = [1621, 2500, 3000, 5000, 8000].map((s) => ({ s, a: faltas({ monthl
         <li><strong>The day:</strong> monthly salary ÷ 30. On R$ 3,000 that is {brl.format(f1.daily)}.</li>
         <li><strong>The week's rest day (DSR):</strong> an unjustified absence also loses that week's paid rest: another {brl.format(f1.dsrCut)}.</li>
         <li><strong>A holiday in the same week:</strong> pay for the holiday is lost too.</li>
-        <li><strong>Lateness:</strong> each hour is worth the salary ÷ 220 on a 44-hour week.</li>
+        <li><strong>Lateness:</strong> each hour is worth the salary ÷ 210 on a 42-hour week (÷ 220 up to 15 December 2026).</li>
       </ol>
-      <p>You lose one rest day per week, not per absence. Two absences in the same week cost less than two in different weeks.</p>
+      <p>You lose one rest day per week, not per absence. Two absences in the same week cost less than two in different weeks. Since 16 December 2026 there are two rest days a week, but together they are worth one day's pay: an absence still costs one rest day's pay, not two (Portaria 2.041/2026, article 12).</p>
 
       <h2>Examples on a salary of R$ 3,000</h2>
       <div class="overflow-x-auto">

@@ -145,7 +145,7 @@
   },
   "horas": {
     "jornada": "Weekly hours",
-    "j44": "44 h (divisor 220)",
+    "j44": "44 h, to 15 Dec 2026 (divisor 220)",
     "j40": "40 h (divisor 200)",
     "j36": "36 h (divisor 180)",
     "j30": "30 h (divisor 150)",
@@ -165,7 +165,11 @@
       "night": "Night premium",
       "dsr": "Paid rest day (DSR) effect"
     },
-    "disclaimer": "Gross amounts. INSS and income tax are charged on them together with the month's salary."
+    "disclaimer": "Gross amounts. INSS and income tax are charged on them together with the month's salary. For December 2026, work out the hours up to the 15th and from the 16th separately.",
+    "j42": "42 h (divisor 210)",
+    "period": "When the hours were worked",
+    "periodNew": "From 16 Dec 2026",
+    "periodOld": "Up to 15 Dec 2026"
   },
   "proporcional": {
     "days": "Days worked in the month",
@@ -408,7 +412,7 @@
     "pause": "Break (min)",
     "expected": "Working day",
     "target": "Hours a day (h:mm)",
-    "targetHint": "8:00 for a 5-day, 40-hour week; 8:48 for 44 hours.",
+    "targetHint": "The week divided by 5: 8:24 for 42 hours, 8:00 for 40.",
     "previous": "Previous balance (h:mm)",
     "previousHint": "Use a minus sign if you owe hours: -2:30.",
     "salary": "Monthly salary, for the value in money (R$)",

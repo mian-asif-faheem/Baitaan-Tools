@@ -81,7 +81,7 @@ describe("13º salário 2026", () => {
 
 describe("horas extras (Patrimo example: R$ 2.200, divisor 220)", () => {
   it("hour R$ 10; 50% = R$ 15; 100% = R$ 20", () => {
-    const r = horasExtras({ monthlySalary: 2200, hours50: 10, hours100: 4, workingDays: 25, restDays: 5 });
+    const r = horasExtras({ monthlySalary: 2200, divisor: 220, dsrRule: "days", hours50: 10, hours100: 4, workingDays: 25, restDays: 5 });
     expect(r.hourly).toBe(10);
     expect(r.overtimeRate).toBe(15);
     expect(r.he50).toBe(150);
@@ -90,7 +90,7 @@ describe("horas extras (Patrimo example: R$ 2.200, divisor 220)", () => {
     expect(r.total).toBe(276);
   });
   it("7 clock hours at night = 8 paid hours; premium R$ 2 × 8 = R$ 16", () => {
-    const r = horasExtras({ monthlySalary: 2200, nightClockHours: 7, restDays: 0 });
+    const r = horasExtras({ monthlySalary: 2200, divisor: 220, nightClockHours: 7 });
     expect(r.nightPaidHours).toBe(8);
     expect(r.night).toBe(16);
   });

@@ -167,7 +167,7 @@ Note: the prop is `unit`, not `slot`. In Astro, `slot="…"` moves an element in
 
 ## Yearly maintenance (every January)
 
-- Brazil: update `packages/tools/src/br/rates-2026.ts` (copy to `rates-2027.ts`) from the new INSS ordinance and Receita Federal table; update the tests with new published examples.
+- Brazil: hourly divisor and weekly limit are dated in `packages/tools/src/br/jornada.ts` (40 h from 16 Dec 2027: update the page text then). Update `packages/tools/src/br/rates-2026.ts` (copy to `rates-2027.ts`) from the new INSS ordinance and Receita Federal table; update the tests with new published examples.
 - Mexico: update `packages/tools/src/mx/rates-2027.ts` (minimum wage done; `mxRatesOn(date)` picks the year): ISR tarifa (Anexo 8 RMF), minimum wage (CONASAMI, 1 January), UMA (INEGI, 1 February), subsidio para el empleo decree. Re-run the tests against new published examples.
 - Gulf: check VAT rates and any change to end-of-service rules. Countdown pages roll over to the next Hijri year by themselves, but the page titles are set at build time, so rebuild after each Ramadan and Eid.
 - Update the "last updated" line on every tool page.

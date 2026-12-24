@@ -1,10 +1,14 @@
 import { useMemo, useState } from "preact/hooks";
 import { bancoDeHoras, hText, hm, type BankDay } from "@bt/tools/br";
 import { getT, type Lang } from "../i18n";
+import JornadaToggle, { type Divisor } from "./JornadaToggle";
 import { NumberField, Note, Result, Rows, fieldClass, money } from "./form";
 
 const week = (): BankDay[] =>
-  Array.from({ length: 7 }, (_, i) => ({ start: i < 5 ? "08:00" : "", end: i === 0 ? "18:30" : i < 5 ? "17:00" : "", pause: i < 5 ? 60 : 0, expected: i < 5 }));
+  Array.from({ length: 7 }, (_, i) => ({ start: i < 5 ? "08:00" : "", end: i === 0 ? "18:30" : i < 5 ? "17:24" : "", pause: i < 5 ? 60 : 0, expected: i < 5 }));
+
+/** Hours a day over five days for each weekly total. */
+const PER_DAY: Record<Divisor, string> = { "220": "8:48", "210": "8:24", "200": "8:00", "180": "7:12", "150": "6:00" };
 
 /** "8:00", "-2:30" or "" → minutes; null when it can't be read. */
 const signed = (s: string) => {
@@ -18,20 +22,26 @@ export default function BancoHorasCalc({ lang = "pt" }: { lang?: Lang }) {
   const L = getT(lang).banco;
   const brl = money(lang);
   const [days, setDays] = useState(week);
-  const [target, setTarget] = useState("8:00");
+  const [target, setTarget] = useState("8:24");
+  const [divisor, setDivisor] = useState<Divisor>("210");
+  const pick = (d: Divisor) => {
+    setDivisor(d);
+    setTarget(PER_DAY[d]);
+  };
   const [previous, setPrevious] = useState("0:00");
   const [salary, setSalary] = useState("3000");
   const set = (i: number, patch: Partial<BankDay>) => setDays((d) => d.map((x, k) => (k === i ? { ...x, ...patch } : x)));
 
   const t = hm(target), p = signed(previous);
   const r = useMemo(
-    () => (t === null || p === null ? null : bancoDeHoras({ days, target: t, previous: p, monthlySalary: Number(salary) || 0 })),
-    [days, t, p, salary],
+    () => (t === null || p === null ? null : bancoDeHoras({ days, target: t, previous: p, monthlySalary: Number(salary) || 0, divisor: Number(divisor) })),
+    [days, t, p, salary, divisor],
   );
 
   return (
     <div class="bt-tool">
       <form class="bt-panel grid gap-6 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+        <JornadaToggle lang={lang} value={divisor} onChange={pick} options={["210", "200", "180", "220"]} followDate />
         <label class="flex flex-col">
           <span class="bt-label">{L.target}</span>
           <input class={fieldClass} value={target} onInput={(e) => setTarget(e.currentTarget.value)} />

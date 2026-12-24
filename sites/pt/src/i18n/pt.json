@@ -145,7 +145,7 @@
   },
   "horas": {
     "jornada": "Jornada semanal",
-    "j44": "44 h (divisor 220)",
+    "j44": "44 h, até 15/12/2026 (divisor 220)",
     "j40": "40 h (divisor 200)",
     "j36": "36 h (divisor 180)",
     "j30": "30 h (divisor 150)",
@@ -165,7 +165,11 @@
       "night": "Adicional noturno",
       "dsr": "Reflexo no DSR"
     },
-    "disclaimer": "Valores brutos. Sobre eles incidem INSS e IR junto com o salário do mês."
+    "disclaimer": "Valores brutos. Sobre eles incidem INSS e IR junto com o salário do mês. Em dezembro de 2026, calcule separadamente as horas feitas até o dia 15 e a partir do dia 16.",
+    "j42": "42 h (divisor 210)",
+    "period": "Quando as horas foram feitas",
+    "periodNew": "Desde 16/12/2026",
+    "periodOld": "Até 15/12/2026"
   },
   "proporcional": {
     "days": "Dias trabalhados no mês",
@@ -408,7 +412,7 @@
     "pause": "Intervalo (min)",
     "expected": "Dia de jornada",
     "target": "Jornada por dia (h:mm)",
-    "targetHint": "8:00 na semana de 5 dias e 40 h; 8:48 na de 44 h.",
+    "targetHint": "É a jornada da semana ÷ 5: 8:24 com 42 h, 8:00 com 40 h.",
     "previous": "Saldo anterior (h:mm)",
     "previousHint": "Use o sinal de menos se você deve horas: -2:30.",
     "salary": "Salário mensal, para o valor em dinheiro (R$)",
