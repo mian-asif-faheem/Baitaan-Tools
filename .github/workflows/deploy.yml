@@ -17,6 +17,7 @@
 #   FTP_PROTOCOL   default ftps (use ftp only if the host has no FTPS)
 #   FTP_PORT       default 21
 #   FTP_SECURITY   default strict (set loose only if FTPS fails with a certificate error)
+#   FTP_TIMEOUT    default 120000 (milliseconds the upload waits for the FTP server; the action's own default is 30000)
 #   PUBLIC_ADSENSE_CLIENT   ca-pub-… once AdSense approves the site; empty means no ads
 #   PUBLIC_AD_PLACEHOLDERS  "off" hides the grey ad-place boxes shown while there are no real ads
 #
@@ -127,6 +128,7 @@ jobs:
           local-dir: sites/root/dist/
           server-dir: ${{ vars.FTP_DIR_ROOT }}
           log-level: minimal
+          timeout: ${{ vars.FTP_TIMEOUT || 120000 }}
 
       - name: Deploy es.baitaandessigns.com
         if: env.HAS_FTP == 'true'
@@ -141,6 +143,7 @@ jobs:
           local-dir: sites/es/dist/
           server-dir: ${{ vars.FTP_DIR_ES }}
           log-level: minimal
+          timeout: ${{ vars.FTP_TIMEOUT || 120000 }}
 
       - name: Deploy pt.baitaandessigns.com
         if: env.HAS_FTP == 'true'
@@ -155,6 +158,7 @@ jobs:
           local-dir: sites/pt/dist/
           server-dir: ${{ vars.FTP_DIR_PT }}
           log-level: minimal
+          timeout: ${{ vars.FTP_TIMEOUT || 120000 }}
 
       - name: Deploy ar.baitaandessigns.com
         if: env.HAS_FTP == 'true'
@@ -169,6 +173,7 @@ jobs:
           local-dir: sites/ar/dist/
           server-dir: ${{ vars.FTP_DIR_AR }}
           log-level: minimal
+          timeout: ${{ vars.FTP_TIMEOUT || 120000 }}
 
       - name: Tell Bing which pages changed (IndexNow)
         if: env.HAS_FTP == 'true'
