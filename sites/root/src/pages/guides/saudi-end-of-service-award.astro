@@ -1,0 +1,90 @@
+---
+import Guide from "./_Guide.astro";
+import { saudiEos } from "@bt/tools/gulf";
+import { SITES } from "@bt/ui/sites";
+const nf = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const f = (n: number) => "SAR " + nf.format(n);
+const full = saudiEos({ monthlyWage: 8000, years: 7.25, reason: "employer" });
+const quit = saudiEos({ monthlyWage: 8000, years: 7.25, reason: "resignation" });
+const basic = saudiEos({ monthlyWage: 6000, years: 7.25, reason: "employer" });
+const three = saudiEos({ monthlyWage: 10000, years: 3, reason: "resignation" });
+const rows = Array.from({ length: 20 }, (_, i) => i + 1).map((y) => ({ y, a: saudiEos({ monthlyWage: 10000, years: y, reason: "employer" }).award, b: saudiEos({ monthlyWage: 10000, years: y, reason: "resignation" }).award }));
+const calc = { href: SITES.ar.url + "/en/nihayat-alkhidma-saudi/", label: "Saudi end-of-service calculator" };
+const faqs = [
+  { q: "Is the award worked out on basic salary or full salary?", a: `On the actual wage: basic pay plus housing, transport and other fixed allowances you receive every month. Commissions and similar variable pay can be left out if you and the employer agreed that. In the example on this page, using basic pay alone would give ${f(basic.award)} instead of ${f(full.award)}.`, links: [calc] },
+  { q: "How much do I get if I resign after three years?", a: `A third of the full award. At SAR 10,000 a month, three years earns a full award of ${f(three.fullAward)}, so resigning pays ${f(three.award)}. Under two years, resigning pays nothing.` },
+  { q: "Do part years count?", a: "Yes. The award is paid for part of a year in proportion to the time worked, so 7 years and 3 months counts as 7.25 years." },
+  { q: "When must the employer pay?", a: "Within one week of the contract ending if the employer ended it or it expired, and within two weeks if you resigned (article 88). If it is late, you can file a labour complaint with the Ministry of Human Resources and Social Development." },
+  { q: "Is there a cap on the Saudi award?", a: "No. Unlike the UAE gratuity, the Saudi award has no ceiling: each year after the fifth adds a full month's wage, however long you have worked.", links: [{ href: "/guides/uae-gratuity-explained/", label: "UAE gratuity explained" }] },
+];
+---
+<Guide
+  title="Saudi end-of-service award: tables for 1–20 years"
+  description="How the Saudi end-of-service award is worked out under Labour Law articles 84 and 85, with a worked example and awards for 1 to 20 years, on resignation and dismissal."
+  heading="Saudi end-of-service award explained, with tables for 1 to 20 years"
+  lead="In Saudi Arabia you earn half a month's wage for each of your first five years and a full month for every year after that. You get all of it when the employer ends the contract or it expires. If you resign, you get nothing before two years, a third up to five years, two thirds up to ten, and the full award from ten. The wage used is your actual wage, allowances included."
+  updated="Last checked: December 2026"
+  modified="2026-12-24"
+  {faqs}
+  sources={[
+    { href: "https://hrsd.gov.sa/en/knowledge-centre/articles/317", label: "Ministry of Human Resources and Social Development: end-of-service award rules" },
+    { href: "https://www.hrsd.gov.sa/", label: "Saudi Labour Law, articles 80, 81, 84, 85, 86, 87 and 88" },
+  ]}
+>
+  <h2>The formula</h2>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>First five years:</strong> half a month's actual wage per year.</li>
+    <li><strong>Each year after five:</strong> a full month's actual wage per year.</li>
+    <li><strong>Part years:</strong> paid in proportion.</li>
+    <li><strong>The wage:</strong> your last actual wage, meaning basic pay plus housing, transport and other fixed allowances.</li>
+  </ul>
+
+  <h2>Resigning or being let go</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>How the job ended</th><th class="n">Share of the award</th></tr></thead>
+      <tbody>
+        <tr><td>Employer ended the contract, or a fixed-term contract expired</td><td class="n">Full</td></tr>
+        <tr><td>You resigned with under 2 years</td><td class="n">None</td></tr>
+        <tr><td>You resigned with 2 to 5 years</td><td class="n">One third</td></tr>
+        <tr><td>You resigned with over 5 and under 10 years</td><td class="n">Two thirds</td></tr>
+        <tr><td>You resigned with 10 years or more</td><td class="n">Full</td></tr>
+        <tr><td>Dismissed for serious misconduct under article 80</td><td class="n">None</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Some departures still pay the full award: leaving because of force majeure, a woman who ends her contract within six months of marrying or three months of giving birth (article 87), and leaving because the employer broke its obligations (article 81).</p>
+
+  <h2>Worked example</h2>
+  <p>A worker on a basic salary of SAR 6,000, a housing allowance of SAR 1,500 and a transport allowance of SAR 500 leaves after 7 years and 3 months. The actual wage is SAR 8,000.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Step</th><th class="n">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>First 5 years: 5 × (SAR 8,000 ÷ 2)</td><td class="n">{f(full.firstPart)}</td></tr>
+        <tr><td>Next 2.25 years: 2.25 × SAR 8,000</td><td class="n">{f(full.restPart)}</td></tr>
+        <tr><td><strong>Full award (employer ended the contract)</strong></td><td class="n"><strong>{f(full.award)}</strong></td></tr>
+        <tr><td><strong>If the worker resigned (two thirds)</strong></td><td class="n"><strong>{f(quit.award)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Awards for 1 to 20 years</h2>
+  <p>For an actual wage of SAR 10,000 a month. For another wage, scale the figures: at SAR 5,000, halve them.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Years</th><th class="n">Employer ends it</th><th class="n">You resign</th></tr></thead>
+      <tbody>{rows.map((r) => (<tr><td>{r.y}</td><td class="n">{f(r.a)}</td><td class="n">{r.b ? f(r.b) : "Nothing"}</td></tr>))}</tbody>
+    </table>
+  </div>
+  <p>There are two big steps for someone who resigns: just after five years the share goes from a third to two thirds, and at ten years it becomes the full award. A few weeks can make a large difference.</p>
+
+  <h2>What to check before you sign the settlement</h2>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>The wage used.</strong> It should include housing and transport. A settlement on basic pay alone is too low.</li>
+    <li><strong>Your start date.</strong> A wrong date shortens the service and the award.</li>
+    <li><strong>How the end is recorded.</strong> Resignation, expiry and termination pay different shares, so check what the termination letter and Qiwa say.</li>
+    <li><strong>The deadline.</strong> One week after the contract ends, or two weeks if you resigned.</li>
+  </ul>
+  <p><a class="text-link underline" href={calc.href}>Work out yours with the Saudi end-of-service calculator</a>: enter your wage, dates and how the job ended.</p>
+</Guide>

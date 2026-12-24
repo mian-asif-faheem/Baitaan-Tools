@@ -1,0 +1,86 @@
+---
+import Guide from "./_Guide.astro";
+import { uaeGratuity } from "@bt/tools/gulf";
+import { SITES } from "@bt/ui/sites";
+const nf = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const f = (n: number) => "AED " + nf.format(n);
+const ex = uaeGratuity({ basicWage: 7000, years: 6.5 });
+const ex365 = uaeGratuity({ basicWage: 7000, years: 6.5, dailyBasis: "365" });
+const gross = uaeGratuity({ basicWage: 12000, years: 6.5 });
+const rows = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 26, 30].map((y) => ({ y, ...uaeGratuity({ basicWage: 10000, years: y }) }));
+const cap = rows[rows.length - 1].cap;
+const calc = { href: SITES.ar.url + "/en/nihayat-alkhidma-uae/", label: "UAE gratuity calculator" };
+const faqs = [
+  { q: "Do I lose part of my gratuity if I resign?", a: `No. Under the 2021 law the gratuity is the same whether you resign or the employer ends the contract, as long as you have completed one year. The old cuts for resigning belonged to contracts under the 1980 law. In the example on this page the worker gets ${f(ex.gratuity)} either way.`, links: [calc] },
+  { q: "Is gratuity calculated on basic or gross salary?", a: `On the basic wage only. Housing, transport and other allowances are left out. In the example, using the gross pay of AED 12,000 would give ${f(gross.gratuity)}, but the law gives ${f(ex.gratuity)} on the AED 7,000 basic.` },
+  { q: "Do I get gratuity if I leave before one year?", a: "No. Gratuity starts once you complete one year of continuous service. After that, part years count in proportion." },
+  { q: "Does unpaid leave count as service?", a: "No. Days of unpaid absence are taken out of the service period before the gratuity is worked out." },
+  { q: "How soon must it be paid?", a: "Within 14 days of the contract ending, together with the rest of your final dues. The employer may deduct money you owe it, such as an unpaid loan." },
+  { q: "What if my employer pays into a savings scheme instead?", a: "Since 2023, private-sector employers can choose to join the voluntary end-of-service savings scheme and pay monthly contributions instead of building up a lump sum. You then receive the savings and their returns when you leave, plus any gratuity earned before your employer joined. Ask HR which applies to you." },
+];
+---
+<Guide
+  title="UAE gratuity explained: contracts and the 2-year cap"
+  description="How UAE end-of-service gratuity works under Federal Decree-Law 33 of 2021: 21 and 30 days of basic wage, resignation, contract types and the two-year cap, with examples."
+  heading="UAE gratuity explained: limited and unlimited contracts, and the two-year cap"
+  lead="In the UAE private sector, expatriate workers earn 21 days of basic wage for each of the first five years and 30 days for each year after, once they have completed one year. The total can't exceed two years' wage. Since 2022 the amount is the same whether you resign or are let go, and every contract is now fixed-term."
+  updated="Last checked: December 2026"
+  modified="2026-12-24"
+  {faqs}
+  sources={[
+    { href: "https://u.ae/en/information-and-services/jobs/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector", label: "UAE Government portal: end-of-service benefits in the private sector" },
+    { href: "https://www.mohre.gov.ae/", label: "Ministry of Human Resources and Emiratisation: Federal Decree-Law No. 33 of 2021, article 51" },
+  ]}
+>
+  <h2>The formula</h2>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>Who qualifies:</strong> expatriate private-sector workers with at least one year of continuous service. UAE nationals are covered by the pension system instead.</li>
+    <li><strong>Years 1 to 5:</strong> 21 days of basic wage per year.</li>
+    <li><strong>Each year after 5:</strong> 30 days of basic wage per year.</li>
+    <li><strong>Part years:</strong> paid in proportion, once the first year is complete.</li>
+    <li><strong>The cap:</strong> the total can't be more than two years' wage.</li>
+    <li><strong>The wage:</strong> your last basic wage, without allowances.</li>
+  </ul>
+
+  <h2>Limited and unlimited contracts</h2>
+  <p>Under the old Labour Law of 1980 there were two kinds of contract. On an unlimited contract, resigning cut the gratuity: a third was paid after one to three years, two thirds after three to five, and the full amount only after five. On a limited contract, resigning before five years could mean no gratuity at all.</p>
+  <p>Federal Decree-Law No. 33 of 2021, in force since 2 February 2022, ended unlimited contracts. Every private-sector contract is now fixed-term, and employers had until 31 December 2023 to convert the old ones. The resignation cuts went with them.</p>
+  <p>DIFC and ADGM have their own employment laws, and the DIFC replaced the gratuity with a savings plan, so this page doesn't apply there. Domestic workers also have a separate law.</p>
+
+  <h2>Worked example</h2>
+  <p>A worker on a basic wage of AED 7,000 (gross AED 12,000 with allowances) leaves after 6 years and 6 months.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Step</th><th class="n">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Daily basic wage (AED 7,000 ÷ 30)</td><td class="n">{f(ex.daily)}</td></tr>
+        <tr><td>First 5 years: 5 × 21 days</td><td class="n">105 days</td></tr>
+        <tr><td>Next 1.5 years: 1.5 × 30 days</td><td class="n">45 days</td></tr>
+        <tr><td><strong>Gratuity ({ex.days} days)</strong></td><td class="n"><strong>{f(ex.gratuity)}</strong></td></tr>
+        <tr><td>Two-year cap (24 × AED 7,000)</td><td class="n">{f(ex.cap)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Some employers work out the daily wage as basic × 12 ÷ 365 instead of basic ÷ 30. That gives {f(ex365.daily)} a day and {f(ex365.gratuity)} here. The calculator offers both.</p>
+
+  <h2>Gratuity by years of service</h2>
+  <p>For a basic wage of AED 10,000 a month. For another wage, scale the figures.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Years</th><th class="n">Days of basic wage</th><th class="n">Gratuity</th></tr></thead>
+      <tbody>{rows.map((r) => (<tr><td>{r.y}</td><td class="n">{r.days}</td><td class="n">{f(r.gratuity)}{r.capped && " (cap)"}</td></tr>))}</tbody>
+    </table>
+  </div>
+
+  <h2>When the two-year cap applies</h2>
+  <p>Two years' basic wage is 720 days on a 30-day month. The formula reaches that after 25.5 years of service, so the cap only matters for very long service. From then on the gratuity stops growing: at AED 10,000 basic it stays at {f(cap)}.</p>
+
+  <h2>What to check before you sign</h2>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>The basic wage on your contract.</strong> A low basic with high allowances means a low gratuity.</li>
+    <li><strong>Unpaid leave.</strong> Check how many days were taken out of your service.</li>
+    <li><strong>Deductions.</strong> The employer can deduct only money you actually owe it.</li>
+    <li><strong>The deadline.</strong> 14 days after the contract ends. Unused leave is paid on top: see the <a class="text-link underline" href={SITES.ar.url + "/en/rateb-alijaza-uae/"}>leave salary calculator</a>.</li>
+  </ul>
+  <p><a class="text-link underline" href={calc.href}>Work out yours with the UAE gratuity calculator</a>: enter your basic wage and dates.</p>
+</Guide>

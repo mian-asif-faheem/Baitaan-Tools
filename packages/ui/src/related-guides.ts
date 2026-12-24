@@ -11,14 +11,18 @@ export const GUIDES = {
   ramadan: { href: G + "ramadan-2027-dates-working-hours/", title: "Ramadan 2027: dates and working hours in Saudi Arabia and the UAE" },
   eid: { href: G + "eid-2027-holidays-saudi-arabia-uae/", title: "Eid al-Fitr and Eid al-Adha 2027: holidays in Saudi Arabia and the UAE" },
   holidays: { href: G + "public-holidays-2027/", title: "Public holidays 2027 in Mexico, Brazil, Saudi Arabia and the UAE" },
+  wage27: { href: G + "minimum-wage-2027-mexico-brazil/", title: "Minimum wage 2027 in Mexico and Brazil" },
+  zakat: { href: G + "zakat-1448-nisab-worked-example/", title: "Zakat 1448: nisab, what counts and a worked example" },
+  saudiEos: { href: G + "saudi-end-of-service-award/", title: "Saudi end-of-service award, with tables for 1 to 20 years" },
+  uaeGratuity: { href: G + "uae-gratuity-explained/", title: "UAE gratuity explained: contracts and the two-year cap" },
 } as const;
 
 type Key = keyof typeof GUIDES;
 const BY_TOOL: Record<string, Key[]> = {
   "calculadora-finiquito": ["severance"],
   "calculadora-rescisao": ["severance"],
-  "nihayat-alkhidma-saudi": ["severance"],
-  "nihayat-alkhidma-uae": ["severance"],
+  "nihayat-alkhidma-saudi": ["saudiEos", "severance"],
+  "nihayat-alkhidma-uae": ["uaeGratuity", "severance"],
   "calculadora-aguinaldo": ["bonus"],
   "calculadora-13-salario": ["bonus"],
   "kam-baqi-ala-ramadan": ["ramadan", "hijri"],
@@ -26,7 +30,7 @@ const BY_TOOL: Record<string, Key[]> = {
   "kam-baqi-ala-eid-aladha": ["eid", "hijri"],
   "tahweel-altareekh": ["hijri"],
   "hisab-alumr-bilhijri": ["hijri"],
-  "hasibat-azzakat": ["ramadan"],
+  "hasibat-azzakat": ["zakat", "ramadan"],
   "alfarq-bayna-tarikhayn": ["holidays"],
   "calculadora-vacaciones": ["holidays"],
   "calculadora-ferias": ["holidays"],
@@ -34,12 +38,14 @@ const BY_TOOL: Record<string, Key[]> = {
   "calculadora-dias-uteis": ["holidays"],
   "calculadora-isr": ["bonus"],
   "calculadora-fgts": ["severance"],
-  "rateb-alijaza-uae": ["severance", "eid"],
+  "rateb-alijaza-uae": ["uaeGratuity", "eid"],
   "calculadora-jornada-laboral": ["holidays"],
   "calculadora-ptu": ["bonus"],
   "calculadora-clt-pj": ["bonus", "severance"],
   "calculadora-desconto-faltas": ["holidays"],
   "calculadora-banco-de-horas": ["severance"],
+  "calculadora-sueldo-neto": ["wage27"],
+  "calculadora-salario-liquido": ["wage27"],
   "hasibat-ayyam-alamal": ["holidays", "eid"],
 };
 

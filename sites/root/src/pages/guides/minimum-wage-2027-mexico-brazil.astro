@@ -1,0 +1,88 @@
+---
+import Guide from "./_Guide.astro";
+import { MX_2026, MX_2027, sueldoNeto } from "@bt/tools/mx";
+import { SITES } from "@bt/ui/sites";
+const nf = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const m = (n: number) => "MXN " + nf.format(n);
+const b = (n: number) => "BRL " + nf.format(n);
+const r2 = (n: number) => Math.round((n + 1e-9) * 100) / 100;
+const month = (d: number) => r2((d * 365) / 12);
+const pct = (x: number, y: number) => (((y / x) - 1) * 100).toFixed(1) + "%";
+const w6 = MX_2026.minimumWage, w7 = MX_2027.minimumWage;
+const mxNet = sueldoNeto({ monthlyGross: month(w7.general) }, MX_2027).net;
+// Brazil: Decreto 13.219 of 23 December 2026. The hourly rate uses 210 hours a month (42-hour week).
+const br6 = 1621, br7 = 1743, inss = r2(br7 * 0.075), fgts = r2(br7 * 0.08);
+const hour210 = r2(br7 / 210), hour200 = r2(br7 / 200);
+const L = {
+  mx: { href: SITES.es.url + "/en/calculadora-sueldo-neto/", label: "Mexico net pay calculator" },
+  ag: { href: SITES.es.url + "/en/calculadora-aguinaldo/", label: "Aguinaldo calculator" },
+};
+const faqs = [
+  { q: "When does the new minimum wage start?", a: "On 1 January 2027 in both countries. Mexico published it in the Diario Oficial on 21 December 2026, and Brazil in the Diário Oficial on 23 December (Decree 13.219). In Brazil, people paid by the month first see it in the salary paid in early February, which covers January." },
+  { q: "Does a minimum-wage worker in Mexico pay income tax?", a: `No. Employers may not withhold ISR from someone who earns only the minimum wage, and the employer pays the worker's share of the IMSS contribution too. So the full ${m(mxNet)} a month reaches the worker.`, links: [L.mx] },
+  { q: "How much is the minimum wage in Brazil after deductions?", a: `About ${b(br7 - inss)}. The only deduction is INSS at 7.5% (${b(inss)}); no income tax is due at this level. The employer also deposits 8% in the worker's FGTS account (${b(fgts)}), which is not taken from the salary.` },
+  { q: "What is the border-zone minimum wage in Mexico?", a: `${m(w7.frontera)} a day in 2027, ${pct(w6.frontera, w7.frontera)} more than in 2026. It applies in the Zona Libre de la Frontera Norte, the municipalities along the border with the United States.` },
+  { q: "Does the minimum wage change other payments?", a: `Yes. In Mexico, the aguinaldo of a minimum-wage worker rises with it: 15 days at ${m(w7.general)} is ${m(r2(w7.general * 15))}. In Brazil, the lowest INSS pension, the BPC benefit and the lowest unemployment insurance payment all follow the new minimum.`, links: [L.ag] },
+];
+---
+<Guide
+  title="Minimum wage 2027: Mexico and Brazil"
+  description="The 2027 minimum wage in Mexico (MXN 348.12 a day, 462.91 on the northern border) and Brazil (BRL 1,743 a month): the rise, the hourly rate and what is left after deductions."
+  heading="Minimum wage 2027 in Mexico and Brazil"
+  lead={`From 1 January 2027 the general minimum wage in Mexico is ${m(w7.general)} a day, up ${pct(w6.general, w7.general)}, or ${m(month(w7.general))} a month. In Brazil it is ${b(br7)} a month, up from ${b(br6)}. Both are now official. Here is what each means after deductions.`}
+  updated="Last checked: 24 December 2026"
+  modified="2026-12-24"
+  {faqs}
+  sources={[
+    { href: "https://www.gob.mx/conasami", label: "Mexico: CONASAMI, minimum wages for 2027 (DOF, 21 December 2026)" },
+    { href: "https://expansion.mx/economia/2026/12/21/la-conasami-publica-en-el-dof-aumento-de-10-5-al-salario-minimo-para-2027", label: "Expansión: CONASAMI publishes the 2027 increase in the DOF" },
+    { href: "https://www.in.gov.br/web/dou/-/decreto-n-13.219-de-23-de-dezembro-de-2026-752400372", label: "Brazil: Decree No. 13.219 of 23 December 2026 (Diário Oficial da União)" },
+    { href: "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/novembro/governo-federal-publica-portaria-com-regras-complementares-para-aplicacao-da-escala-5x2", label: "Brazil: Ministry of Labour, 42-hour week and the 210-hour divisor" },
+  ]}
+>
+  <h2>The figures</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th></th><th class="n">2026</th><th class="n">2027</th><th class="n">Rise</th></tr></thead>
+      <tbody>
+        <tr><td>Mexico, general, per day</td><td class="n">{m(w6.general)}</td><td class="n">{m(w7.general)}</td><td class="n">{pct(w6.general, w7.general)}</td></tr>
+        <tr><td>Mexico, general, per month</td><td class="n">{m(month(w6.general))}</td><td class="n">{m(month(w7.general))}</td><td></td></tr>
+        <tr><td>Mexico, northern border, per day</td><td class="n">{m(w6.frontera)}</td><td class="n">{m(w7.frontera)}</td><td class="n">{pct(w6.frontera, w7.frontera)}</td></tr>
+        <tr><td>Mexico, northern border, per month</td><td class="n">{m(month(w6.frontera))}</td><td class="n">{m(month(w7.frontera))}</td><td></td></tr>
+        <tr><td>Brazil, per month</td><td class="n">{b(br6)}</td><td class="n">{b(br7)}</td><td class="n">{pct(br6, br7)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-sm text-muted">Mexico sets the wage by the day. The monthly figures are the official ones: the daily wage × 365 ÷ 12. Some payrolls use 30 or 30.4 days and show slightly less.</p>
+
+  <h2>Mexico: a 10.5% rise in the general zone</h2>
+  <p>The National Minimum Wage Commission (CONASAMI) raised the general minimum by {m(r2(w7.general - w6.general))} a day in two steps: it added a fixed MXN 11.83 meant to recover lost buying power, then raised the sum by 6.5%. In the northern border zone the rise is 5%. CONASAMI also set separate minimums for 61 professions and trades.</p>
+  <p>At this level no ISR is withheld and the employer pays the worker's IMSS contribution, so a minimum-wage worker takes home the full amount.</p>
+  <p><a class="text-link underline" href={L.mx.href}>Calculate net pay in Mexico for 2026 or 2027</a></p>
+
+  <h2>Brazil: BRL 1,743 a month</h2>
+  <p>Brazil's rule adds two things to the current minimum: inflation (the INPC for the 12 months to November, 4.89%) and real growth based on GDP two years earlier, limited to 2.5%. Applied to {b(br6)}, that gives {b(br7)}.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Item</th><th class="n">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Gross monthly salary</td><td class="n">{b(br7)}</td></tr>
+        <tr><td>Less: INSS at 7.5%</td><td class="n">−{b(inss)}</td></tr>
+        <tr><td>Income tax (IRRF)</td><td class="n">{b(0)}</td></tr>
+        <tr><td><strong>Net salary</strong></td><td class="n"><strong>{b(br7 - inss)}</strong></td></tr>
+        <tr><td>FGTS paid by the employer (8%, not deducted)</td><td class="n">{b(fgts)}</td></tr>
+        <tr><td>Hourly minimum (210 hours a month)</td><td class="n">{b(hour210)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-sm text-muted">INSS assumes the lowest 7.5% band rises to the new minimum, as it does every year. The 2027 INSS table is published in January.</p>
+  <p>The hourly figure also reflects Brazil's shorter week. Since 16 December 2026 the limit is 42 hours instead of 44, with no cut in monthly pay, so the hour is worked out on 210 hours a month instead of 220. On 16 December 2027 the limit falls to 40 hours, and the hourly minimum rises to {b(hour200)}.</p>
+  <p>Some states, such as São Paulo and Paraná, set their own higher minimums for certain jobs, and many collective agreements set a higher floor for their trade.</p>
+
+  <h2>What to check on your payslip in January</h2>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>The new rate.</strong> January's pay should use the 2027 figure from the first day of the month.</li>
+    <li><strong>The hour, in Brazil.</strong> Overtime on a full 42-hour week should be worked out on 210 hours, not 220.</li>
+    <li><strong>Part-time work.</strong> Pay below the monthly figure should match the hours in your contract.</li>
+  </ul>
+</Guide>

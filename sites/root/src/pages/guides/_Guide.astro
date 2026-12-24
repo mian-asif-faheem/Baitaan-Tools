@@ -7,11 +7,13 @@ interface Props {
   heading: string;
   lead: string;
   updated: string;
+  /** ISO date of the last change, for the page data. */
+  modified?: string;
   sources: { href: string; label: string }[];
   /** Optional FAQ block, shown before the sources. `links` are calculator links under the answer. */
   faqs?: { q: string; a: string; links?: { href: string; label: string }[] }[];
 }
-const { title, description, heading, lead, updated, sources, faqs = [] } = Astro.props;
+const { title, description, heading, lead, updated, sources, faqs = [], modified } = Astro.props;
 const url = new URL(Astro.url.pathname, "https://baitaandessigns.com").href;
 const ld = {
   "@context": "https://schema.org",
@@ -20,7 +22,7 @@ const ld = {
   description,
   url,
   inLanguage: "en",
-  dateModified: faqs.length ? "2026-12-08" : "2026-11-25",
+  dateModified: modified ?? (faqs.length ? "2026-12-08" : "2026-11-25"),
   author: { "@type": "Organization", name: "Baitaan", url: "https://baitaandessigns.com/" },
   reviewedBy: { "@type": "Person", name: "Mian Asif Faheem", jobTitle: "Founder", url: "https://baitaandessigns.com/about/#reviewer" },
 };

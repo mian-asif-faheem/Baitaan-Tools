@@ -1,0 +1,101 @@
+---
+import Guide from "./_Guide.astro";
+import { NISAB_GOLD_GRAMS, NISAB_SILVER_GRAMS, zakat } from "@bt/tools/gulf";
+import { SITES } from "@bt/ui/sites";
+
+// Spot prices in SAR per gram, 24 December 2026. Change these three lines and every figure follows.
+const gold = 437.69;
+const silver = 5.09;
+const priceDate = "24 December 2026";
+
+const f = (n: number, d = 2) => "SAR " + new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+const usd = (n: number) => "$" + new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n / 3.75);
+const nG = NISAB_GOLD_GRAMS * gold;
+const nS = NISAB_SILVER_GRAMS * silver;
+const items = { cash: 42000, goldValue: 20 * gold, investments: 30000, receivables: 5000, debts: 12000 };
+const ex = zakat({ ...items, goldPricePerGram: gold });
+const rows = [20000, 50000, 100000, 250000, 500000].map((n) => ({ n, g: zakat({ cash: n, goldPricePerGram: gold }), s: zakat({ cash: n, silverPricePerGram: silver, nisabBasis: "silver" }) }));
+const calc = { href: SITES.ar.url + "/en/hasibat-azzakat/", label: "Zakat calculator" };
+const faqs = [
+  { q: "Which nisab should I use, gold or silver?", a: `Both come from the Prophet's hadith, and scholars differ on which applies to cash. At ${priceDate} prices the gold nisab (85 g) is about ${f(nG, 0)} and the silver nisab (595 g) about ${f(nS, 0)}. The silver nisab brings more people into zakat, and many scholars prefer it as better for the poor; many others use gold for cash savings. If your wealth sits between the two, ask a scholar you trust.`, links: [calc] },
+  { q: "Do I pay zakat on my salary?", a: "Not on the salary as it comes in. Zakat is due on what is left saved on your zakat date, once your savings have been at or above the nisab for a full lunar year. Money you earned and spent during the year carries no zakat." },
+  { q: "Is zakat due on gold jewellery I wear?", a: "Scholars differ. The Hanafi school counts worn jewellery; the Maliki, Shafi'i and Hanbali schools mostly do not, unless it is kept as savings or is excessive. Gold kept as savings, coins and bars always count. Paying on worn jewellery too settles the duty under every view." },
+  { q: "Can I deduct my mortgage or car loan?", a: "Many scholars allow only the part that is due now, such as this month's instalment or bills you must pay, not the whole remaining loan. That is how the example on this page treats debts." },
+  { q: "When should I pay zakat for 1448?", a: "On your own zakat date, the day each lunar year when your wealth is counted. Many people fix it on 1 Ramadan so they pay in the month of giving; under the Umm al-Qura calendar, 1 Ramadan 1448 falls on 8 February 2027, subject to the moon sighting.", links: [{ href: "/guides/ramadan-2027-dates-working-hours/", label: "Ramadan 2027 guide" }] },
+];
+---
+<Guide
+  title="Zakat 1448: nisab, what counts, worked example"
+  description="How to work out zakat for 1448 AH: the gold and silver nisab at December 2026 prices, which assets count, which debts come off, and a full worked example."
+  heading="Zakat 1448: the nisab, what counts and a worked example"
+  lead={`Zakat on wealth is 2.5% of what you have saved, after debts due now, if that amount reaches the nisab and you have held it for a full lunar year. On ${priceDate} the gold nisab was about ${f(nG, 0)} (${usd(nG)}) and the silver nisab about ${f(nS, 0)} (${usd(nS)}).`}
+  updated={`Prices checked: ${priceDate}`}
+  modified="2026-12-24"
+  {faqs}
+  sources={[
+    { href: "https://zatca.gov.sa/", label: "Saudi Arabia: Zakat, Tax and Customs Authority (ZATCA)" },
+    { href: "https://www.alifta.gov.sa/", label: "General Presidency of Scholarly Research and Ifta: zakat rulings and the nisab" },
+    { href: "https://www.cascomining.com/en/gold-price/saudi-arabia", label: `Gold and silver price per gram in SAR (spot, checked ${priceDate})` },
+  ]}
+>
+  <h2>The nisab at current prices</h2>
+  <p>The nisab is the least you must own before zakat is due. It is set in weight, not money: 85 grams of gold or 595 grams of silver. Its value moves with the metal price, so check the price on your own zakat date.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Nisab</th><th class="n">Price a gram</th><th class="n">SAR</th><th class="n">USD</th></tr></thead>
+      <tbody>
+        <tr><td>Gold, 85 g of 24 carat</td><td class="n">{f(gold)}</td><td class="n">{f(nG, 0)}</td><td class="n">{usd(nG)}</td></tr>
+        <tr><td>Silver, 595 g</td><td class="n">{f(silver)}</td><td class="n">{f(nS, 0)}</td><td class="n">{usd(nS)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text-sm text-muted">Spot prices on {priceDate}. The UAE dirham is pegged close to the riyal (AED 3.6725 and SAR 3.75 to the dollar), so the AED figures are about 2% lower.</p>
+
+  <h2>What counts toward zakat</h2>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>Cash:</strong> current and savings accounts, cash at home, and money in digital wallets.</li>
+    <li><strong>Gold and silver kept as savings:</strong> coins, bars and jewellery bought as an investment, at today's value.</li>
+    <li><strong>Shares and funds:</strong> the full market value of shares you trade. For shares held long term, many scholars count only your share of the company's zakatable assets; if you can't find that figure, counting the market value is the cautious choice.</li>
+    <li><strong>Business stock:</strong> goods held for sale, at what they would sell for today.</li>
+    <li><strong>Money owed to you:</strong> loans you expect to be repaid.</li>
+  </ul>
+  <p>What doesn't count: the home you live in, your car, furniture, clothes, tools you work with, and money you expect but don't yet have.</p>
+
+  <h2>Worked example</h2>
+  <p>A family's position on their zakat date, 1 Ramadan 1448, at the prices above.</p>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Item</th><th class="n">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Cash in bank accounts</td><td class="n">{f(items.cash)}</td></tr>
+        <tr><td>Gold kept as savings, 20 g × {f(gold)}</td><td class="n">{f(items.goldValue)}</td></tr>
+        <tr><td>Shares held for trading</td><td class="n">{f(items.investments)}</td></tr>
+        <tr><td>Loan to a relative, expected back</td><td class="n">{f(items.receivables)}</td></tr>
+        <tr><td><strong>Zakatable assets</strong></td><td class="n"><strong>{f(ex.assets)}</strong></td></tr>
+        <tr><td>Less: instalments and bills due now</td><td class="n">−{f(items.debts)}</td></tr>
+        <tr><td><strong>Net zakatable wealth</strong></td><td class="n"><strong>{f(ex.net)}</strong></td></tr>
+        <tr><td>Gold nisab (85 × {f(gold)})</td><td class="n">{f(ex.nisab)}</td></tr>
+        <tr><td><strong>Zakat due (2.5%)</strong></td><td class="n"><strong>{f(ex.zakat)}</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The net is above both nisabs, so the zakat is the same either way: {f(ex.zakat)}. The choice of nisab only matters when your savings fall between {f(nS, 0)} and {f(nG, 0)}.</p>
+
+  <h2>Zakat by amount</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Net zakatable wealth</th><th class="n">With the gold nisab</th><th class="n">With the silver nisab</th></tr></thead>
+      <tbody>{rows.map((r) => (<tr><td>{f(r.n, 0)}</td><td class="n">{r.g.due ? f(r.g.zakat) : "Below the nisab"}</td><td class="n">{f(r.s.zakat)}</td></tr>))}</tbody>
+    </table>
+  </div>
+
+  <h2>Mistakes to avoid</h2>
+  <ul class="ms-5 list-disc space-y-1">
+    <li><strong>Using an old gold price.</strong> By mid-December 2026 gold was about 15% below where it ended 2025, and silver about 40% below, so last year's nisab is too high. Work it out on the day.</li>
+    <li><strong>Deducting a whole long-term loan.</strong> Many scholars allow only what is due now.</li>
+    <li><strong>Using the Gregorian year without adjusting.</strong> The lunar year is about 11 days shorter. If you count by the Gregorian calendar, many scholars suggest 2.577% instead of 2.5%.</li>
+    <li><strong>Mixing up zakat al-mal and zakat al-fitr.</strong> Zakat al-fitr is a fixed amount of staple food (or its value, where that is accepted) for each member of the household, paid before the Eid prayer.</li>
+  </ul>
+  <p>This page follows a widely used method; some points, such as worn jewellery and long-term shares, are debated. It is not a religious ruling. Ask a scholar you trust about your own case.</p>
+  <p><a class="text-link underline" href={calc.href}>Work out yours with the zakat calculator</a>: enter your assets, your debts and the day's gold price.</p>
+</Guide>
