@@ -115,7 +115,29 @@ jobs:
         run: node scripts/indexnow.mjs prepare
 
       - name: Deploy baitaandessigns.com
+        id: ftp_root
         if: env.HAS_FTP == 'true'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          local-dir: sites/root/dist/
+          server-dir: ${{ vars.FTP_DIR_ROOT }}
+          log-level: minimal
+
+      - name: Wait before retrying baitaandessigns.com
+        if: steps.ftp_root.outcome == 'failure'
+        run: |
+          echo "::warning::First upload of baitaandessigns.com failed. Retrying once in 60 seconds."
+          sleep 60
+
+      - name: Retry baitaandessigns.com
+        if: steps.ftp_root.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -129,7 +151,29 @@ jobs:
           log-level: minimal
 
       - name: Deploy es.baitaandessigns.com
+        id: ftp_es
         if: env.HAS_FTP == 'true'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          local-dir: sites/es/dist/
+          server-dir: ${{ vars.FTP_DIR_ES }}
+          log-level: minimal
+
+      - name: Wait before retrying es.baitaandessigns.com
+        if: steps.ftp_es.outcome == 'failure'
+        run: |
+          echo "::warning::First upload of es.baitaandessigns.com failed. Retrying once in 60 seconds."
+          sleep 60
+
+      - name: Retry es.baitaandessigns.com
+        if: steps.ftp_es.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -143,7 +187,29 @@ jobs:
           log-level: minimal
 
       - name: Deploy pt.baitaandessigns.com
+        id: ftp_pt
         if: env.HAS_FTP == 'true'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          local-dir: sites/pt/dist/
+          server-dir: ${{ vars.FTP_DIR_PT }}
+          log-level: minimal
+
+      - name: Wait before retrying pt.baitaandessigns.com
+        if: steps.ftp_pt.outcome == 'failure'
+        run: |
+          echo "::warning::First upload of pt.baitaandessigns.com failed. Retrying once in 60 seconds."
+          sleep 60
+
+      - name: Retry pt.baitaandessigns.com
+        if: steps.ftp_pt.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -157,7 +223,29 @@ jobs:
           log-level: minimal
 
       - name: Deploy ar.baitaandessigns.com
+        id: ftp_ar
         if: env.HAS_FTP == 'true'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ vars.FTP_PORT || 21 }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          local-dir: sites/ar/dist/
+          server-dir: ${{ vars.FTP_DIR_AR }}
+          log-level: minimal
+
+      - name: Wait before retrying ar.baitaandessigns.com
+        if: steps.ftp_ar.outcome == 'failure'
+        run: |
+          echo "::warning::First upload of ar.baitaandessigns.com failed. Retrying once in 60 seconds."
+          sleep 60
+
+      - name: Retry ar.baitaandessigns.com
+        if: steps.ftp_ar.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}

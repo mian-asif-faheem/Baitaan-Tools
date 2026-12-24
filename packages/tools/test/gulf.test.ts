@@ -137,3 +137,13 @@ describe("Arabic text stats", () => {
   it("ignores lone punctuation as words", () => expect(textStats("مرحبا - عالم").words).toBe(2));
   it("empty text", () => expect(textStats("   ").words).toBe(0));
 });
+
+describe("Saudi art. 85 at the five-year boundary", () => {
+  it("exactly five years is a third; past five is two thirds", () => {
+    const q = (years: number) => saudiEos({ monthlyWage: 10000, years, reason: "resignation" });
+    expect(q(5).award).toBe(8333.33);
+    expect(q(5.01).share).toBeCloseTo(2 / 3, 10);
+    expect(q(9.99).share).toBeCloseTo(2 / 3, 10);
+    expect(q(10).share).toBe(1);
+  });
+});
