@@ -160,8 +160,8 @@
     "cookieSettings": "Configuración de cookies",
     "consent": {
       "title": "Usamos cookies",
-      "text": "Las cookies necesarias guardan tu tema, tu idioma y esta elección. Con tu permiso, Google también usa cookies para medir las visitas y personalizar los anuncios. Puedes cambiar tu elección cuando quieras desde el pie de página.",
-      "privacyLabel": "Política de privacidad",
+      "text": "Las cookies necesarias guardan tu tema, tu idioma y esta elección. Con tu permiso, Google usa cookies para personalizar los anuncios. Puedes cambiar tu elección cuando quieras desde el pie de página.",
+      "privacyLabel": "Aviso de privacidad",
       "privacyHref": "/privacidad/",
       "accept": "Aceptar todo",
       "reject": "Rechazar",
@@ -169,8 +169,6 @@
       "save": "Guardar selección",
       "necessary": "Necesarias",
       "necessaryDesc": "Recuerdan tu tema, tu idioma y tu elección de cookies.",
-      "analytics": "Analítica",
-      "analyticsDesc": "Nos ayuda a saber qué herramientas se usan más (Google Analytics).",
       "ads": "Publicidad personalizada",
       "adsDesc": "Permite a Google mostrar anuncios según tus intereses. Si la rechazas, verás anuncios no personalizados.",
       "alwaysOn": "siempre activas"

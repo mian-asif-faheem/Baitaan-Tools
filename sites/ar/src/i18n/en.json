@@ -253,7 +253,7 @@
     "cookieSettings": "Cookie settings",
     "consent": {
       "title": "We use cookies",
-      "text": "Necessary cookies remember your theme, your language and this choice. With your permission, Google also uses cookies to measure visits and personalise ads. You can change your choice at any time from the bottom of the page.",
+      "text": "Necessary cookies remember your theme, your language and this choice. With your permission, Google uses cookies to personalise ads. You can change your choice at any time from the bottom of the page.",
       "privacyLabel": "Privacy policy",
       "privacyHref": "/en/privacy/",
       "accept": "Accept all",
@@ -262,8 +262,6 @@
       "save": "Save choices",
       "necessary": "Necessary",
       "necessaryDesc": "Remember your theme, your language and your cookie choice.",
-      "analytics": "Statistics",
-      "analyticsDesc": "Help us see which tools are used most (Google Analytics).",
       "ads": "Personalised advertising",
       "adsDesc": "Lets Google show ads based on your interests. If you reject it, you'll see non-personalised ads.",
       "alwaysOn": "always on"

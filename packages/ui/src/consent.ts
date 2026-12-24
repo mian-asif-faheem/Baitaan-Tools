@@ -10,8 +10,6 @@ export interface ConsentStrings {
   save: string;
   necessary: string;
   necessaryDesc: string;
-  analytics: string;
-  analyticsDesc: string;
   ads: string;
   adsDesc: string;
   alwaysOn: string;

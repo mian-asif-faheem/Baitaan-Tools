@@ -1,31 +1,8 @@
 ---
 import Layout from "../components/Layout.astro";
+import Legal from "@bt/ui/Legal.astro";
 ---
-<!-- TODO: have this reviewed before applying to AdSense; keep it in line with the root site's policy. -->
-<Layout title="Política de privacidad | Baitaan" description="Cómo tratamos tus datos y qué cookies usamos en Baitaan.">
-  <article class="space-y-4 leading-relaxed text-ink">
-    <h1 class="text-3xl font-bold tracking-tight text-ink">Política de privacidad</h1>
-    <p>Las calculadoras funcionan en tu navegador. Los datos que escribes y los archivos que eliges no se envían a nuestros servidores.</p>
-
-    <h2 class="pt-2 text-xl font-semibold text-ink">Cookies</h2>
-    <p>Usamos estas cookies en es.baitaandessigns.com:</p>
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead><tr class="text-muted"><th class="py-2 text-start font-medium">Cookie</th><th class="py-2 text-start font-medium">Para qué sirve</th><th class="py-2 text-start font-medium">Duración</th></tr></thead>
-        <tbody>
-          <tr class="border-t border-hair"><td class="py-2 font-mono">bt_theme</td><td>Recuerda si elegiste tema claro u oscuro.</td><td>1 año</td></tr>
-          <tr class="border-t border-hair"><td class="py-2 font-mono">bt_lang</td><td>Recuerda si elegiste español o inglés en este sitio.</td><td>1 año</td></tr>
-          <tr class="border-t border-hair"><td class="py-2 font-mono">bt_consent</td><td>Guarda tu elección de cookies.</td><td>6 meses</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Estas tres son necesarias y no sirven para identificarte. Las de Google solo se usan si las aceptas: Google Analytics para medir visitas, y Google AdSense para personalizar anuncios. Si las rechazas, puedes seguir viendo anuncios no personalizados.</p>
-    <p>Puedes cambiar tu elección en cualquier momento con el enlace «Configuración de cookies» al pie de cada página. Más información sobre cómo usa Google los datos en <a class="text-link underline" href="https://policies.google.com/technologies/partner-sites">policies.google.com</a>.</p>
-
-    <h2 class="pt-2 text-xl font-semibold text-ink">Boletín</h2>
-    <p>Si te suscribes al boletín al pie de la página, guardamos tu correo, la fecha y el sitio en el que te suscribiste, solo para avisarte de herramientas nuevas. No lo compartimos con nadie. Para darte de baja o borrar tu correo, escríbenos a hello@baitaandessigns.com.</p>
-
-    <h2 class="pt-2 text-xl font-semibold text-ink">Contacto</h2>
-    <p>hello@baitaandessigns.com</p>
-  </article>
+<!-- Text: packages/ui/src/legal.ts, shared by all four sites. -->
+<Layout title="Aviso de privacidad | Baitaan" description="Cómo tratamos tus datos y qué cookies usamos en Baitaan.">
+  <Legal doc="privacy" lang="es" site="es" />
 </Layout>

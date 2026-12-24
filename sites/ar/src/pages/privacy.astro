@@ -1,31 +1,8 @@
 ---
 import Layout from "../components/Layout.astro";
+import Legal from "@bt/ui/Legal.astro";
 ---
-<!-- TODO: native review before applying to AdSense. -->
+<!-- Text: packages/ui/src/legal.ts, shared by all four sites. -->
 <Layout title="سياسة الخصوصية | بيتان" description="كيف نتعامل مع بياناتك وما ملفات تعريف الارتباط التي نستخدمها في بيتان.">
-  <article class="space-y-4 text-ink">
-    <h1 class="text-3xl font-bold text-ink">سياسة الخصوصية</h1>
-    <p>تعمل الأدوات داخل متصفحك، ولا تُرسَل البيانات التي تكتبها أو الملفات التي تختارها إلى خوادمنا.</p>
-
-    <h2 class="pt-2 text-xl font-semibold text-ink">ملفات تعريف الارتباط</h2>
-    <p>نستخدم ملفات تعريف الارتباط التالية في نطاق <span dir="ltr">ar.baitaandessigns.com</span>:</p>
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead><tr class="text-muted"><th class="py-2 text-start font-medium">الاسم</th><th class="py-2 text-start font-medium">الغرض</th><th class="py-2 text-start font-medium">المدة</th></tr></thead>
-        <tbody>
-          <tr class="border-t border-hair"><td class="py-2 font-mono" dir="ltr">bt_theme</td><td>تتذكر اختيارك للوضع الفاتح أو الداكن.</td><td>سنة</td></tr>
-          <tr class="border-t border-hair"><td class="py-2 font-mono" dir="ltr">bt_lang</td><td>تتذكر اختيارك للعربية أو الإنجليزية في هذا الموقع.</td><td>سنة</td></tr>
-          <tr class="border-t border-hair"><td class="py-2 font-mono" dir="ltr">bt_consent</td><td>تحفظ اختيارك لملفات تعريف الارتباط.</td><td>6 أشهر</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>هذه الملفات الثلاثة ضرورية ولا تُستخدم لتحديد هويتك. أما ملفات تعريف الارتباط الخاصة بـGoogle فلا تُستخدم إلا بموافقتك: Google Analytics لقياس الزيارات، وGoogle AdSense لتخصيص الإعلانات. وإذا رفضتها فقد تظهر لك إعلانات غير مخصصة.</p>
-    <p>يمكنك تغيير موافقتك في أي وقت عبر رابط «إعدادات ملفات تعريف الارتباط» في أسفل كل صفحة. للاطلاع على كيفية استخدام Google للبيانات، راجع <a class="text-link underline" href="https://policies.google.com/technologies/partner-sites">policies.google.com</a>.</p>
-
-    <h2 class="pt-2 text-xl font-semibold text-ink">النشرة البريدية</h2>
-    <p>إذا اشتركت في النشرة البريدية من النموذج أسفل الصفحة، حفظنا بريدك الإلكتروني وتاريخ الاشتراك والصفحة التي اشتركت منها، وذلك فقط لإعلامك بالأدوات الجديدة، ولا نشارك بريدك مع أي جهة. لإلغاء الاشتراك أو حذف بريدك، راسلنا على hello@baitaandessigns.com.</p>
-
-    <h2 class="pt-2 text-xl font-semibold text-ink">للتواصل</h2>
-    <p>hello@baitaandessigns.com</p>
-  </article>
+  <Legal doc="privacy" lang="ar" site="ar" />
 </Layout>

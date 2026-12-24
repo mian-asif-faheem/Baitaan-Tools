@@ -8,6 +8,7 @@
     "./AdSlot.astro": "./src/AdSlot.astro",
     "./ToolPage.astro": "./src/ToolPage.astro",
     "./sites": "./src/sites.ts",
+    "./Legal.astro": "./src/Legal.astro",
     "./PhotoTool.tsx": "./src/tools/PhotoTool.tsx",
     "./PdfCompressTool.tsx": "./src/tools/PdfCompressTool.tsx",
     "./photo-presets": "./src/tools/photo-presets.ts",

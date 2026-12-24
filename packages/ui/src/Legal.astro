@@ -1,0 +1,28 @@
+---
+/** Privacy policy or terms of use, from legal.ts. */
+import { privacy, terms, type LegalLang } from "./legal";
+import type { SiteKey } from "./sites";
+interface Props { doc: "privacy" | "terms"; lang: LegalLang; site: SiteKey }
+const { doc, lang, site } = Astro.props;
+const d = (doc === "privacy" ? privacy : terms)[lang](site);
+---
+<article class="bt-legal-doc space-y-4 leading-relaxed text-ink">
+  <h1 class="text-3xl font-bold tracking-tight text-ink">{d.title}</h1>
+  <p class="text-muted">{d.updated}</p>
+  {d.blocks.map((b) =>
+    "h" in b ? <h2 class="pt-2 text-xl font-semibold text-ink">{b.h}</h2>
+    : "p" in b ? <p set:html={b.p} />
+    : "ul" in b ? <ul class="ms-5 list-disc space-y-1">{b.ul.map((x) => <li set:html={x} />)}</ul>
+    : (
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr class="text-muted">{b.th.map((x) => <th class="py-2 pe-3 text-start font-medium">{x}</th>)}</tr></thead>
+          <tbody>{b.rows.map((r) => <tr class="border-t border-hair">{r.map((x) => <td class="py-2 pe-3 align-top" set:html={x} />)}</tr>)}</tbody>
+        </table>
+      </div>
+    )
+  )}
+</article>
+<style is:global>
+  .bt-legal-doc a { color: var(--color-link, inherit); text-decoration: underline; text-underline-offset: 2px; }
+</style>

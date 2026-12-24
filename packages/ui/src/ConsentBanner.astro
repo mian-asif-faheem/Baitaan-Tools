@@ -46,10 +46,6 @@ const { t } = Astro.props;
         <input type="checkbox" role="switch" class="bt-switch" checked disabled />
       </label>
       <label class="bt-consent__row">
-        <span><span class="block font-semibold">{t.analytics}</span><span class="block text-[13px] text-muted">{t.analyticsDesc}</span></span>
-        <input type="checkbox" role="switch" class="bt-switch" data-bt-consent-analytics />
-      </label>
-      <label class="bt-consent__row">
         <span><span class="block font-semibold">{t.ads}</span><span class="block text-[13px] text-muted">{t.adsDesc}</span></span>
         <input type="checkbox" role="switch" class="bt-switch" data-bt-consent-ads />
       </label>
@@ -70,7 +66,6 @@ const { t } = Astro.props;
     var box = document.querySelector("[data-bt-consent]");
     if (!box || !c) return;
     var details = box.querySelector("[data-bt-consent-details]");
-    var an = box.querySelector("[data-bt-consent-analytics]");
     var ads = box.querySelector("[data-bt-consent-ads]");
     var save = box.querySelector("[data-bt-consent-save]");
     var custom = box.querySelector("[data-bt-consent-customize]");
@@ -80,6 +75,7 @@ const { t } = Astro.props;
       var v = c.get("bt_consent") || "";
       return { set: !!v, analytics: /(^|\|)analytics:1(\||$)/.test(v), ads: /(^|\|)ads:1(\||$)/.test(v) };
     }
+    // Google Analytics is not installed, so analytics is always stored as 0. Add its switch back if it is.
     function store(a, d) {
       c.set("bt_consent", ["v1", "analytics:" + (a ? 1 : 0), "ads:" + (d ? 1 : 0), Math.floor(Date.now() / 1000)].join("|"), days);
       var g = function (on) { return on ? "granted" : "denied"; };
@@ -96,17 +92,16 @@ const { t } = Astro.props;
     }
     function open(showDetails) {
       var s = current();
-      an.checked = s.analytics;
       ads.checked = s.ads;
       details.hidden = !showDetails;
       main.hidden = !!showDetails;
       box.hidden = false;
     }
 
-    box.querySelectorAll("[data-bt-consent-accept]").forEach(function (b) { b.addEventListener("click", function () { store(true, true); }); });
+    box.querySelectorAll("[data-bt-consent-accept]").forEach(function (b) { b.addEventListener("click", function () { store(false, true); }); });
     box.querySelectorAll("[data-bt-consent-reject]").forEach(function (b) { b.addEventListener("click", function () { store(false, false); }); });
     custom.addEventListener("click", function () { open(true); });
-    save.addEventListener("click", function () { store(an.checked, ads.checked); });
+    save.addEventListener("click", function () { store(false, ads.checked); });
     document.querySelectorAll("[data-bt-consent-open]").forEach(function (b) {
       b.addEventListener("click", function () { open(true); });
     });
